@@ -166,7 +166,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 			return array(
 				'records'  => array(),
 				'header'   => array(),
-				'messages' => array( __( 'The uploaded file could not be read.' ) ),
+				'messages' => array( \Localepro\Statamic\Support\Text::t( 'The uploaded file could not be read.' ) ),
 				'invalid'  => 1,
 			);
 		}
@@ -211,7 +211,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			throw new RuntimeException( __( 'The uploaded file could not be read.' ) );
+			throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The uploaded file could not be read.' ) );
 		}
 
 		try {
@@ -388,7 +388,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 		if ( null === $record ) {
 			return sprintf(
 				/* translators: %d: row number, 1-based including the header. */
-				__( 'Row %d does not say which string in which language it translates, and was skipped.' ),
+				\Localepro\Statamic\Support\Text::t( 'Row %d does not say which string in which language it translates, and was skipped.' ),
 				$number
 			);
 		}

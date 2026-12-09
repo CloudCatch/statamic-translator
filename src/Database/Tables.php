@@ -18,6 +18,11 @@ final class Tables
         return self::prefix() . 'translations';
     }
 
+    public static function slugs(): string
+    {
+        return self::prefix() . 'slugs';
+    }
+
     private static function prefix(): string
     {
         return (string) config('localepro.table_prefix', 'localepro_');

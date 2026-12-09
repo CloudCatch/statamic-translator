@@ -6,8 +6,17 @@ namespace Localepro\Statamic\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Localepro\Statamic\Frontend\FloatingSwitcher;
+use Localepro\Statamic\Frontend\Switcher;
+use Localepro\Statamic\Frontend\SwitcherAssets;
+use Localepro\Statamic\HTML\LinkRewriter;
 use Localepro\Statamic\Language\LanguageConfigRepository;
+use Localepro\Statamic\Routing\ExcludedPaths;
+use Localepro\Statamic\Routing\LanguageRedirector;
+use Localepro\Statamic\Routing\Router;
+use Localepro\Statamic\SEO\SeoManager;
 use Localepro\Statamic\Support\Hooks;
+use Localepro\Statamic\Support\Locales;
 use Localepro\Statamic\Support\RequestContext;
 use Localepro\Statamic\Translation\TranslationService;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -17,71 +26,122 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Serves a site in another language.
  *
- * A request for `/es/about` is rewritten to `/about` before routing, so
- * Statamic renders the page it always would. The finished HTML is then
- * translated on the way out. Nothing here touches the content itself.
+ * A request for `/es/about` is rewritten to `/about` before routing, so Statamic renders the
+ * page it always would. The finished HTML is then translated on the way out, its links are
+ * kept inside the language, and its head says which language it is in. Nothing here touches
+ * the content itself.
  */
 final class TranslateResponse
 {
     public function __construct(
         private readonly LanguageConfigRepository $config,
         private readonly RequestContext $context,
-        private readonly TranslationService $translator
+        private readonly Router $router,
+        private readonly ExcludedPaths $excluded,
+        private readonly LinkRewriter $links,
+        private readonly SeoManager $seo,
+        private readonly Switcher $switcher,
+        private readonly FloatingSwitcher $floating,
+        private readonly SwitcherAssets $assets,
+        private readonly TranslationService $translator,
+        private readonly LanguageRedirector $redirector
     ) {
     }
 
     public function handle(Request $request, Closure $next): Response
     {
         $this->context->reset();
+        $this->switcher->reset();
+        $this->assets->reset();
 
-        $locale = $this->localeFor($request);
+        $this->context->configure($this->config->source(), $this->config->enabled());
 
-        if ($locale === null) {
+        if ($this->config->enabled() === [] || ! $this->isFrontendRequest($request)) {
             return $next($request);
         }
 
-        $original = $request->getPathInfo();
-        $this->context->enter($locale, $original);
+        $uri      = $request->getRequestUri();
+        $path     = (string) parse_url($uri, PHP_URL_PATH);
+        $detected = $this->router->detect($path);
 
-        $request  = $this->withoutLanguageSegment($request, $locale);
-        $response = $next($request);
+        if ($detected === null) {
+            // A URL written before a language was renamed goes to where the language lives now.
+            // 301: the old segment is not a second address for the page, it is the address it used to have.
+            $canonical = $this->router->canonicalSlugUrl($uri);
 
-        if (! $this->shouldTranslate($request, $response)) {
-            return $response;
+            if ($canonical !== '') {
+                return redirect()->to($canonical, 301);
+            }
+
+            $this->context->setSourceUrl($request->fullUrl());
+
+            return $this->finish($request, $next($request));
         }
 
-        return $this->translate($request, $response, $locale);
+        $locale = $detected['locale'];
+
+        $this->context->setCurrentLocale($locale);
+        $this->context->setOriginalPath($path);
+
+        // Statamic's own endpoints are never reached through a language, so this URL addresses
+        // nothing. Left alone it would 404 in the language the visitor was reading.
+        if ($this->router->isReservedPath($detected['path'])) {
+            abort(404);
+        }
+
+        $query     = $request->getQueryString();
+        $sourceUrl = url($detected['path']) . ($query !== null && $query !== '' ? '?' . $query : '');
+
+        $this->context->setSourceUrl($sourceUrl);
+        $this->context->setTranslateOutput(true);
+
+        $rule = $this->excluded->matching($sourceUrl, $locale);
+
+        if ($rule !== null) {
+            $this->context->setHideSwitcher($rule['hide_switcher']);
+
+            if ($rule['behavior'] === ExcludedPaths::REDIRECT) {
+                // 302, not 301: a rule is a setting somebody can change this afternoon, and a permanent
+                // redirect would outlive it in every browser cache that saw it.
+                return redirect()->to($sourceUrl, 302);
+            }
+
+            if ($rule['behavior'] === ExcludedPaths::NOT_FOUND) {
+                abort(404);
+            }
+
+            // Not translated: reachable and unchanged, just in the source language.
+            $this->context->setTranslateOutput(false);
+            $this->context->setServesSourceText(true);
+        }
+
+        // Reached by the source slug under the prefix: send it on to the translated address.
+        $canonical = $this->router->translatedSlugRedirect($locale, $path);
+
+        if ($canonical !== null) {
+            return redirect()->to($canonical, 301);
+        }
+
+        $request = $this->withoutLanguageSegment($request, $detected['path']);
+
+        return $this->finish($request, $next($request));
     }
 
     /**
-     * The language named by the first path segment, if it is one we translate into.
+     * Only the public site is translated: never the control panel, the API or a console command.
      */
-    private function localeFor(Request $request): ?string
+    private function isFrontendRequest(Request $request): bool
     {
-        $first = strtok(ltrim($request->getPathInfo(), '/'), '/');
-
-        if ($first === false || $first === '') {
-            return null;
-        }
-
-        $first = strtolower($first);
-
-        foreach ($this->config->enabled() as $locale) {
-            if (strtolower($locale) === $first) {
-                return $locale;
-            }
-        }
-
-        return null;
+        return ! app()->runningInConsole() || app()->runningUnitTests();
     }
 
     /**
      * Rebuild the request as if the language segment was never there.
      */
-    private function withoutLanguageSegment(Request $request, string $locale): Request
+    private function withoutLanguageSegment(Request $request, string $path): Request
     {
-        $path = '/' . ltrim(substr($request->getPathInfo(), strlen($locale) + 1), '/');
-        $uri  = $path . ($request->getQueryString() !== null ? '?' . $request->getQueryString() : '');
+        $query = $request->getQueryString();
+        $uri   = $path . ($query !== null && $query !== '' ? '?' . $query : '');
 
         $server                = $request->server->all();
         $server['REQUEST_URI'] = $uri;
@@ -94,17 +154,126 @@ final class TranslateResponse
         return $rewritten;
     }
 
-    private function shouldTranslate(Request $request, Response $response): bool
+    private function finish(Request $request, Response $response): Response
+    {
+        if ($response->isRedirection()) {
+            return $this->keepLanguageOnRedirect($response);
+        }
+
+        $this->addHeaders($response);
+        $this->redirector->remember($request, $response);
+
+        if (! $this->isTranslatablePage($request, $response)) {
+            return $response;
+        }
+
+        $html = (string) $response->getContent();
+        $locale = $this->context->current();
+
+        if ($this->context->isTranslated()) {
+            if ($this->context->shouldTranslateOutput()) {
+                // A page built from visitor-supplied input, or shown to a signed-in user, may only use
+                // what memory already holds, so an unbounded set of strings can never be billed to a provider.
+                $memoryOnly = $request->query->count() > 0 || $this->signedIn();
+
+                $html = $memoryOnly
+                    ? $this->translator->fromMemory(fn (): string => $this->translator->translateHtml($html, $locale))
+                    : $this->translator->translateHtml($html, $locale);
+            }
+
+            $html = $this->links->rewrite($html, $locale);
+        }
+
+        // Last, so nothing above can touch what the switcher and the head signals contribute. The
+        // corner switcher is asked first: rendering it is what tells the assets a switcher is here.
+        $floating = $this->floatingMarkup();
+        $head     = $this->assets->styleTag();
+        $body     = $this->assets->scriptTag() . $floating;
+
+        $response->setContent($this->seo->apply($html, $head, $body));
+
+        // A page that fell back to source text for a segment must not be stored by a downstream cache.
+        if ($this->translator->isUncacheable()) {
+            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+        }
+
+        return $response;
+    }
+
+    private function floatingMarkup(): string
+    {
+        $markup = $this->floating->markup();
+
+        // Rendering it is what tells the assets a switcher is on the page.
+        return $markup === '' ? '' : $markup . "\n";
+    }
+
+    /**
+     * The page's own redirects stay inside the language the visitor is reading.
+     *
+     * A form posted to `/es/contact` redirects to `/thanks`; without this the visitor lands in the
+     * source language. A rule that redirects out of a language is the exception, or the target would
+     * be put straight back in.
+     */
+    private function keepLanguageOnRedirect(Response $response): Response
+    {
+        if (! $this->context->isTranslated()) {
+            return $response;
+        }
+
+        $location = (string) $response->headers->get('Location');
+
+        if ($location === '' || $this->router->hasLocalePrefix((string) parse_url($location, PHP_URL_PATH))) {
+            return $response;
+        }
+
+        $host = parse_url($location, PHP_URL_HOST);
+
+        if (is_string($host) && strcasecmp($host, (string) parse_url(url('/'), PHP_URL_HOST)) !== 0) {
+            return $response;
+        }
+
+        $rule = $this->excluded->matching($location, $this->context->current());
+
+        if ($rule !== null && $rule['behavior'] !== ExcludedPaths::NOT_TRANSLATED) {
+            return $response;
+        }
+
+        $response->headers->set('Location', $this->router->translatedUrl($location, $this->context->current()));
+
+        return $response;
+    }
+
+    private function addHeaders(Response $response): void
+    {
+        $response->headers->set('Content-Language', Locales::bcp47($this->context->current()));
+
+        if ($this->config->all()['auto_redirect']) {
+            $vary = (string) $response->headers->get('Vary', '');
+
+            foreach (['Accept-Language', 'Cookie'] as $axis) {
+                if (! str_contains(strtolower($vary), strtolower($axis))) {
+                    $vary = $vary === '' ? $axis : $vary . ', ' . $axis;
+                }
+            }
+
+            $response->headers->set('Vary', $vary);
+        }
+    }
+
+    private function isTranslatablePage(Request $request, Response $response): bool
     {
         if (! in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             return false;
         }
 
-        if ($response instanceof BinaryFileResponse || $response instanceof StreamedResponse || $response->isRedirection()) {
+        if ($response instanceof BinaryFileResponse || $response instanceof StreamedResponse) {
             return false;
         }
 
-        if ($response->getStatusCode() < 200 || $response->getStatusCode() >= 500) {
+        $status = $response->getStatusCode();
+
+        if ($status < 200 || $status >= 500) {
             return false;
         }
 
@@ -137,30 +306,6 @@ final class TranslateResponse
         }
 
         return false;
-    }
-
-    private function translate(Request $request, Response $response, string $locale): Response
-    {
-        $html = (string) $response->getContent();
-
-        // A page built from visitor-supplied input, or shown to a signed-in user, may only use what
-        // memory already holds, so an unbounded set of strings can never be billed to a provider.
-        $memoryOnly = $request->query->count() > 0 || $this->signedIn();
-
-        $translated = $memoryOnly
-            ? $this->translator->fromMemory(fn (): string => $this->translator->translateHtml($html, $locale))
-            : $this->translator->translateHtml($html, $locale);
-
-        $response->setContent($translated);
-        $response->headers->set('Content-Language', $locale);
-        $response->headers->set('Vary', trim(($response->headers->get('Vary') ? $response->headers->get('Vary') . ', ' : '') . 'Cookie'), true);
-
-        // A page that fell back to source text for a segment must not be stored by a downstream cache.
-        if ($this->translator->isUncacheable()) {
-            $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
-        }
-
-        return $response;
     }
 
     private function signedIn(): bool

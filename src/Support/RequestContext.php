@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace Localepro\Statamic\Support;
 
+use Localepro\Statamic\Dto\LanguageVersion;
+
 /**
  * What the current request is, as far as translation is concerned.
  *
@@ -11,32 +13,110 @@ namespace Localepro\Statamic\Support;
  */
 final class RequestContext
 {
-    private ?string $locale = null;
-    private string $originalPath = '/';
+    private string $sourceLocale = 'en';
 
-    public function enter(string $locale, string $originalPath): void
+    /** @var string[] */
+    private array $enabled = [];
+
+    private ?string $currentLocale = null;
+    private ?LanguageVersion $version = null;
+    private bool $translateOutput = false;
+    private bool $hideSwitcher = false;
+    private bool $sourceText = false;
+    private string $originalPath = '/';
+    private string $sourceUrl = '';
+
+    /**
+     * @param string[] $enabled
+     */
+    public function configure(string $source, array $enabled): void
     {
-        $this->locale       = $locale;
-        $this->originalPath = $originalPath;
+        $this->sourceLocale = $source;
+        $this->enabled      = $enabled;
     }
 
-    public function reset(): void
+    public function source(): string
     {
-        $this->locale       = null;
-        $this->originalPath = '/';
+        return $this->sourceLocale;
     }
 
     /**
-     * The target language, or null when the request is in the source language.
+     * @return string[]
      */
-    public function locale(): ?string
+    public function enabled(): array
     {
-        return $this->locale;
+        return $this->enabled;
+    }
+
+    public function setCurrentLocale(?string $locale): void
+    {
+        $this->currentLocale = $locale;
+    }
+
+    /**
+     * The language being served: the target when one was asked for, else the source.
+     */
+    public function current(): string
+    {
+        return $this->currentLocale ?? $this->sourceLocale;
     }
 
     public function isTranslated(): bool
     {
-        return $this->locale !== null;
+        return $this->currentLocale !== null && $this->currentLocale !== $this->sourceLocale;
+    }
+
+    public function setVersion(?LanguageVersion $version): void
+    {
+        $this->version = $version;
+    }
+
+    public function version(): ?LanguageVersion
+    {
+        return $this->version;
+    }
+
+    public function setTranslateOutput(bool $translate): void
+    {
+        $this->translateOutput = $translate;
+    }
+
+    /**
+     * Whether the finished page should go through the translator.
+     *
+     * A page already written in the target language is only localised structurally.
+     */
+    public function shouldTranslateOutput(): bool
+    {
+        return $this->translateOutput;
+    }
+
+    public function setHideSwitcher(bool $hide): void
+    {
+        $this->hideSwitcher = $hide;
+    }
+
+    public function hideSwitcher(): bool
+    {
+        return $this->hideSwitcher;
+    }
+
+    public function setServesSourceText(bool $sourceText): void
+    {
+        $this->sourceText = $sourceText;
+    }
+
+    /**
+     * Whether this page is reachable under the language prefix but written in the source language.
+     */
+    public function servesSourceText(): bool
+    {
+        return $this->sourceText;
+    }
+
+    public function setOriginalPath(string $path): void
+    {
+        $this->originalPath = $path;
     }
 
     /**
@@ -45,5 +125,29 @@ final class RequestContext
     public function originalPath(): string
     {
         return $this->originalPath;
+    }
+
+    /**
+     * The address of this request in the source language, language segment removed.
+     */
+    public function setSourceUrl(string $url): void
+    {
+        $this->sourceUrl = $url;
+    }
+
+    public function sourceUrl(): string
+    {
+        return $this->sourceUrl !== '' ? $this->sourceUrl : url('/');
+    }
+
+    public function reset(): void
+    {
+        $this->sourceUrl       = '';
+        $this->currentLocale   = null;
+        $this->version         = null;
+        $this->translateOutput = false;
+        $this->hideSwitcher    = false;
+        $this->sourceText      = false;
+        $this->originalPath    = '/';
     }
 }
