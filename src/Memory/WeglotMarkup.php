@@ -4,6 +4,7 @@ declare( strict_types=1 );
 namespace Localepro\Statamic\Memory;
 
 use Localepro\Statamic\HTML\ElementRules;
+use Localepro\Statamic\HTML\HtmlProcessor;
 use Localepro\Statamic\HTML\InlineMarkup;
 
 

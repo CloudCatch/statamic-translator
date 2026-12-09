@@ -48,9 +48,20 @@ final class InlineMarkup {
 		$allowed = array_map( 'strtolower', ElementRules::inlineTags() );
 		$out     = '';
 
+		// Whatever sits inside a script or style is code, not words, so it goes with its element.
+		$inside_code = false;
+
 		foreach ( HtmlTokenizer::tokenize( $manual ) as $token ) {
 			if ( 'text' === $token['type'] ) {
-				$out .= self::encode( $token['text'] );
+				if ( ! $inside_code ) {
+					$out .= self::encode( $token['text'] );
+				}
+
+				continue;
+			}
+
+			if ( in_array( $token['name'], array( 'script', 'style' ), true ) ) {
+				$inside_code = ! $token['closing'];
 				continue;
 			}
 

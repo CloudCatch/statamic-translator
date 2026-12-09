@@ -6,7 +6,7 @@ This is the Statamic edition of LocalePro (localepro.com), ported from the WordP
 
 ## Status
 
-Phases 1 to 3 of the port are done. A site can be served in other languages end to end.
+Phases 1 to 4 of the port are done. A site can be served in other languages end to end.
 
 A request for `/es/about` is rewritten to `/about` before Statamic routes it. Statamic renders the page as it always does, and the finished HTML is translated on the way out. Every string is looked up in a request dictionary, then the application cache, then the database. Only what none of them hold goes to a provider, in as few requests as possible, and the result is stored so nobody pays for it twice.
 
@@ -35,6 +35,17 @@ A request for `/es/about` is rewritten to `/about` before Statamic routes it. St
 - Blade: `<x-localepro-switcher layout="dropdown" flags="on" />`.
 - List, dropdown and select layouts, names in the language itself, English or both, optional flags, and a corner switcher for sites that place none. Accessible by default.
 
+**Control panel**
+
+A LocalePro section in the menu, with a permission for each part.
+
+- **Translations:** search, filter and sort every stored sentence. Click one to correct it. A correction locks the row, wins over the machine from then on, and shows on the site at once. Lock, revert, translate again or delete, one at a time or in bulk. Anything a person wrote is never replaced by the machine.
+- **URLs:** give each page its own slug per language, with machine-translated suggestions you review before saving. Switch a page off for a language and it answers 404 there and disappears from hreflang, the switcher and the redirect.
+- **Settings:** languages, per-language segment, voice and flag, provider choice, protected terms, glossary, translated base segments, exclusion rules with ordering, and the switcher with a live preview.
+- **Tools:** this month's spend against the ceiling, usage by month, test a provider, resume a paused one, export the memory as JSONL, CSV or XLIFF, import them back (Weglot exports included) with a dry run, inspect and repair the memory.
+
+Provider keys are never stored in the control panel. They live in the environment.
+
 **Commands**
 
 ```bash
@@ -46,7 +57,6 @@ php please localepro:slugs prune
 
 Still to come:
 
-- Phase 4: control panel UI for translations, settings, usage and import and export, plus per-entry language modes.
 - Phase 5: queue warm-up, forms and mail, Bard and Replicator specifics, GraphQL and API responses, SEO Pro sitemaps, static caching.
 - Phase 6: benchmarks, docs and Marketplace packaging.
 
@@ -67,6 +77,15 @@ LOCALEPRO_MONTHLY_CHARACTER_LIMIT=500000
 ```
 
 Publish the config with `php artisan vendor:publish --tag=localepro-config` and run `php artisan migrate`.
+
+## Building the control panel
+
+The compiled assets are committed in `resources/dist`. To change the interface:
+
+```bash
+npm install
+npm run build
+```
 
 ## Development
 

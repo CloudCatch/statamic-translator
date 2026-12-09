@@ -11,6 +11,7 @@ use Localepro\Statamic\Contracts\Logger;
 use Localepro\Statamic\Contracts\Segmenter;
 use Localepro\Statamic\Database\SegmentRepository;
 use Localepro\Statamic\Database\TranslationRepository;
+use Localepro\Statamic\Database\PageModeRepository;
 use Localepro\Statamic\Database\SlugIndexRepository;
 use Localepro\Statamic\Frontend\Flags;
 use Localepro\Statamic\Frontend\FloatingSwitcher;
@@ -56,12 +57,29 @@ use Localepro\Statamic\Support\Sha256Hasher;
 use Localepro\Statamic\Support\TextNormalizer;
 use Localepro\Statamic\Support\UsageTracker;
 use Localepro\Statamic\Translation\TranslationService;
+use Localepro\Statamic\Cache\Invalidator;
+use Localepro\Statamic\Memory\MemoryDoctor;
+use Localepro\Statamic\Memory\MemoryExporter;
+use Localepro\Statamic\Memory\MemoryFormats;
+use Localepro\Statamic\Memory\MemoryImporter;
+use Localepro\Statamic\Support\CpAccess;
+use Statamic\Facades\CP\Nav;
+use Statamic\Facades\Permission;
 use Statamic\Providers\AddonServiceProvider;
 
 class ServiceProvider extends AddonServiceProvider
 {
     protected $tags = [
         LocaleproTag::class,
+    ];
+
+    protected $routes = [
+        'cp' => __DIR__ . '/../routes/cp.php',
+    ];
+
+    protected $vite = [
+        'input'           => ['resources/js/addon.js'],
+        'publicDirectory' => 'resources/dist',
     ];
 
     protected $commands = [
@@ -99,12 +117,18 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(SegmentDeduplicator::class);
         $this->app->scoped(Segmenter::class, HtmlSegmenter::class);
         $this->app->scoped(SlugIndexRepository::class);
+        $this->app->scoped(PageModeRepository::class);
         $this->app->scoped(SubjectResolver::class);
         $this->app->scoped(ExcludedPaths::class);
         $this->app->scoped(Router::class);
         $this->app->scoped(LinkRewriter::class);
         $this->app->scoped(SeoManager::class);
         $this->app->scoped(SlugService::class);
+        $this->app->scoped(Invalidator::class);
+        $this->app->scoped(MemoryFormats::class);
+        $this->app->scoped(MemoryExporter::class);
+        $this->app->scoped(MemoryImporter::class);
+        $this->app->scoped(MemoryDoctor::class);
         $this->app->scoped(LanguageRedirector::class);
 
         $this->app->scoped(SwitcherAssets::class, fn () => new SwitcherAssets(__DIR__ . '/../resources/frontend'));
@@ -172,6 +196,8 @@ class ServiceProvider extends AddonServiceProvider
 
         Blade::component('localepro-switcher', SwitcherComponent::class);
 
+        $this->registerControlPanel();
+
         // The language choice is public and read by browser script; encrypting it would hide it from both.
         EncryptCookies::except(LanguageRedirector::COOKIE);
 
@@ -186,5 +212,59 @@ class ServiceProvider extends AddonServiceProvider
 
         // Global, and first: the language segment has to be gone before Statamic routes the request.
         $this->app->make(Kernel::class)->prependMiddleware(TranslateResponse::class);
+    }
+
+    /**
+     * The control panel's menu and the permissions that gate it.
+     */
+    private function registerControlPanel(): void
+    {
+        Permission::extend(function () {
+            Permission::group('localepro', 'LocalePro', function () {
+                Permission::register(CpAccess::VIEW)->label('View translations');
+                Permission::register(CpAccess::EDIT)->label('Edit, lock and regenerate translations');
+                Permission::register(CpAccess::SLUGS)->label('Manage translated URLs');
+                Permission::register(CpAccess::SETTINGS)->label('Manage settings');
+                Permission::register(CpAccess::TOOLS)->label('Use usage, import and export tools');
+            });
+        });
+
+        Nav::extend(function ($nav) {
+            if (! CpAccess::canSeeAnything()) {
+                return;
+            }
+
+            $children = [];
+
+            foreach ([
+                ['Translations', 'localepro.translations.index', CpAccess::VIEW],
+                ['URLs', 'localepro.urls.index', CpAccess::SLUGS],
+                ['Settings', 'localepro.settings.show', CpAccess::SETTINGS],
+                ['Tools', 'localepro.tools.show', CpAccess::TOOLS],
+            ] as [$label, $route, $permission]) {
+                if (CpAccess::can($permission)) {
+                    $children[] = $nav->item($label)->route($route);
+                }
+            }
+
+            $nav->content('LocalePro')
+                ->section('Tools')
+                ->route($this->firstRoute())
+                ->icon('globe-arrow')
+                ->children($children);
+        });
+    }
+
+    /**
+     * The route name behind the first menu entry, so the parent opens the first page the user may see.
+     */
+    private function firstRoute(): string
+    {
+        return match (true) {
+            CpAccess::can(CpAccess::VIEW)     => 'localepro.translations.index',
+            CpAccess::can(CpAccess::SLUGS)    => 'localepro.urls.index',
+            CpAccess::can(CpAccess::SETTINGS) => 'localepro.settings.show',
+            default                           => 'localepro.tools.show',
+        };
     }
 }

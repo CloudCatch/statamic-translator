@@ -331,7 +331,9 @@ final class LanguageConfigRepository {
 
 		$source_changed = ( $current['source'] ?? '' ) !== $merged['source'];
 
-		$this->persist( $merged );
+		// Only what changed is stored. Writing the whole merged array would freeze today's config
+		// file into the database, and a later change to the file would silently stop applying.
+		$this->persist( $this->changedSettings( $merged, $current, $data ) );
 
 		// Cached translations are keyed by the hash of the source string, so a
 		// new source language rehashes every page. The old entries are then
@@ -801,6 +803,26 @@ final class LanguageConfigRepository {
 		$this->memo        = null;
 		$this->memo_source = null;
 		$this->stored_memo = null;
+	}
+
+	/**
+	 * The settings worth writing: those the caller named, and any whose sanitised value moved.
+	 *
+	 * @param array<string, mixed> $merged  Sanitised settings after the change.
+	 * @param array<string, mixed> $current Sanitised settings before it.
+	 * @param array<string, mixed> $data    What the caller submitted.
+	 * @return array<string, mixed>
+	 */
+	private function changedSettings( array $merged, array $current, array $data ): array {
+		$out = array();
+
+		foreach ( $merged as $key => $value ) {
+			if ( array_key_exists( $key, $data ) || ( $current[ $key ] ?? null ) !== $value ) {
+				$out[ $key ] = $value;
+			}
+		}
+
+		return $out;
 	}
 
 	/**
