@@ -20,6 +20,8 @@ final class LanguageConfigRepository {
 
 	public const OPTION = 'localepro_languages';
 
+	private const CACHE_KEY = 'localepro:settings';
+
 	/**
 	 * Settings changed in this request are held here until the next read.
 	 */
@@ -770,12 +772,26 @@ final class LanguageConfigRepository {
 			}
 		}
 
+		// One cache read in steady state. The rows are small and change only when somebody saves
+		// settings, which forgets them, so a page served from a static cache costs no query at all.
 		try {
-			if ( \Illuminate\Support\Facades\Schema::hasTable( self::table() ) ) {
-				foreach ( \Illuminate\Support\Facades\DB::table( self::table() )->get() as $row ) {
-					if ( array_key_exists( $row->key, self::DEFAULTS ) ) {
-						$stored[ $row->key ] = json_decode( (string) $row->value, true );
+			$rows = \Illuminate\Support\Facades\Cache::remember(
+				self::CACHE_KEY,
+				3600,
+				static function (): array {
+					$out = array();
+
+					foreach ( \Illuminate\Support\Facades\DB::table( self::table() )->get() as $row ) {
+						$out[ (string) $row->key ] = json_decode( (string) $row->value, true );
 					}
+
+					return $out;
+				}
+			);
+
+			foreach ( $rows as $key => $value ) {
+				if ( array_key_exists( $key, self::DEFAULTS ) ) {
+					$stored[ $key ] = $value;
 				}
 			}
 		} catch ( \Throwable ) {
@@ -799,6 +815,8 @@ final class LanguageConfigRepository {
 				array( 'value' => json_encode( $value ), 'updated_at' => $now, 'created_at' => $now )
 			);
 		}
+
+		\Illuminate\Support\Facades\Cache::forget( self::CACHE_KEY );
 
 		$this->memo        = null;
 		$this->memo_source = null;
@@ -829,6 +847,8 @@ final class LanguageConfigRepository {
 	 * Forget what was read, so the next call reads again.
 	 */
 	public function flush(): void {
+		\Illuminate\Support\Facades\Cache::forget( self::CACHE_KEY );
+
 		$this->memo        = null;
 		$this->memo_source = null;
 		$this->stored_memo = null;

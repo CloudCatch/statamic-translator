@@ -31,6 +31,13 @@ use Localepro\Statamic\Console\SlugsCommand;
 use Localepro\Statamic\Language\SlugService;
 use Localepro\Statamic\Listeners\KeepSlugsInStep;
 use Localepro\Statamic\Routing\LanguageRedirector;
+use Localepro\Statamic\Listeners\InvalidateTranslatedPages;
+use Localepro\Statamic\StaticCaching\LanguageAwareApplicationCacher;
+use Localepro\Statamic\StaticCaching\LanguageAwareFileCacher;
+use Localepro\Statamic\StaticCaching\StaticPages;
+use Statamic\Events\UrlInvalidated;
+use Statamic\Facades\StaticCache;
+use Statamic\StaticCaching\Cachers\Writer;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaved;
 use Statamic\Events\TermDeleted;
@@ -92,11 +99,16 @@ class ServiceProvider extends AddonServiceProvider
         EntryDeleted::class => [KeepSlugsInStep::class],
         TermSaved::class    => [KeepSlugsInStep::class],
         TermDeleted::class  => [KeepSlugsInStep::class],
+        UrlInvalidated::class => [InvalidateTranslatedPages::class],
     ];
 
     public function register()
     {
         parent::register();
+
+        // As soon as the manager exists, before anything asks it for a cacher: once a driver is built
+        // it is kept, and a late registration would never be used.
+        $this->app->afterResolving(\Statamic\StaticCaching\StaticCacheManager::class, fn ($manager) => $this->registerStaticCaching($manager));
 
         $this->mergeConfigFrom(__DIR__ . '/../config/localepro.php', 'localepro');
 
@@ -124,6 +136,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(LinkRewriter::class);
         $this->app->scoped(SeoManager::class);
         $this->app->scoped(SlugService::class);
+        $this->app->scoped(StaticPages::class);
         $this->app->scoped(Invalidator::class);
         $this->app->scoped(MemoryFormats::class);
         $this->app->scoped(MemoryExporter::class);
@@ -266,5 +279,19 @@ class ServiceProvider extends AddonServiceProvider
             CpAccess::can(CpAccess::SETTINGS) => 'localepro.settings.show',
             default                           => 'localepro.tools.show',
         };
+    }
+
+    /**
+     * Statamic's static cachers, taught to key pages by the address a visitor asked for.
+     */
+    private function registerStaticCaching($manager): void
+    {
+        $manager->extend('application', function ($app, array $config) {
+            return new LanguageAwareApplicationCacher($this->cacheStore(), $config);
+        });
+
+        $manager->extend('file', function ($app, array $config) {
+            return new LanguageAwareFileCacher(new Writer($config['permissions'] ?? []), $this->cacheStore(), $config);
+        });
     }
 }
