@@ -92,8 +92,8 @@ final class TranslationQaTest extends TestCase {
 	}
 
 	public function test_markup_and_tokens_do_not_count_towards_length(): void {
-		$source = 'Read our <a Data-lt="1">pricing guide</a> today, before the __LTM1__ offer ends.';
-		$text   = 'Lee nuestra <a Data-lt="1">guía de precios</a> hoy, antes de que termine la oferta de __LTM1__.';
+		$source = 'Read our <a data-lt="1">pricing guide</a> today, before the __LTM1__ offer ends.';
+		$text   = 'Lee nuestra <a data-lt="1">guía de precios</a> hoy, antes de que termine la oferta de __LTM1__.';
 
 		$this->assertNull( $this->qa->verdict( $source, $text, 'en', 'es' ) );
 	}

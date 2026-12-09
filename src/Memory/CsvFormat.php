@@ -337,7 +337,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 	}
 
 	/**
-	 * One Data row into a record.
+	 * One data row into a record.
 	 *
 	 * @param array<int, string|null> $fields  Cells.
 	 * @param array<int, string|null> $columns Header map from {@see self::mapColumns()}.

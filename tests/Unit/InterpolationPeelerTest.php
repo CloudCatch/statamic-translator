@@ -115,7 +115,7 @@ final class InterpolationPeelerTest extends TestCase {
 
 	public function test_quotes_inside_markup_markers_are_not_peeled(): void {
 		$this->assertNull(
-			$this->peeler->peel( 'Read our <a Data-lt="0">pricing guide</a> today.' )
+			$this->peeler->peel( 'Read our <a data-lt="0">pricing guide</a> today.' )
 		);
 	}
 

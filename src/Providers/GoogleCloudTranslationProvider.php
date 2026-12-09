@@ -137,7 +137,7 @@ final class GoogleCloudTranslationProvider extends HttpTranslationProvider {
 	}
 
 	/**
-	 * Read the "Data.translations" list and undo v2's HTML escaping.
+	 * Read the "data.translations" list and undo v2's HTML escaping.
 	 *
 	 * @param array<mixed> $body        Decoded response body.
 	 * @param string[]     $ordered_ids Segment ids in request order.
@@ -145,7 +145,7 @@ final class GoogleCloudTranslationProvider extends HttpTranslationProvider {
 	 * @return array<string, string> Segment id => translated text.
 	 */
 	public function parsePayload( array $body, array $ordered_ids, bool $is_html = false ): array {
-		$translations = $body['Data']['translations'] ?? null;
+		$translations = $body['data']['translations'] ?? null;
 		if ( ! is_array( $translations ) ) {
 			return array();
 		}

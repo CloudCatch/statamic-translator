@@ -377,7 +377,7 @@ final class Locales {
 	/**
 	 * Gettext Plural-Forms header when it is not `nplurals=2; plural=n != 1`.
 	 *
-	 * WordPress / GlotPress locale Data. A variant inherits its language unless
+	 * WordPress / GlotPress locale data. A variant inherits its language unless
 	 * it has its own row (`pt-br` is `n > 1`; European `pt` is not).
 	 *
 	 * @var array<string, string>

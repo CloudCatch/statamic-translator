@@ -58,9 +58,9 @@ final class CurrencyProtectorTest extends TestCase {
 			'code and suffix'   => array( 'About USD 500K', 'About __LTM0__' ),
 			'suffix then code'  => array( 'About 500K USD', 'About __LTM0__' ),
 			'suffix then euro'  => array( 'About 375B €', 'About __LTM0__' ),
-			'symbol in marker'  => array( '<sup Data-lt="0">$</sup>375B in services', '__LTM0__ in services' ),
-			'marker mid-text'   => array( 'Over <sup Data-lt="3">$</sup>1.2M raised', 'Over __LTM0__ raised' ),
-			'marker and space'  => array( '<span Data-lt="0"> $ </span> 20 today', '__LTM0__ today' ),
+			'symbol in marker'  => array( '<sup data-lt="0">$</sup>375B in services', '__LTM0__ in services' ),
+			'marker mid-text'   => array( 'Over <sup data-lt="3">$</sup>1.2M raised', 'Over __LTM0__ raised' ),
+			'marker and space'  => array( '<span data-lt="0"> $ </span> 20 today', '__LTM0__ today' ),
 		);
 	}
 
@@ -76,19 +76,19 @@ final class CurrencyProtectorTest extends TestCase {
 		// The marker wraps more than the symbol, so only the money inside it is masked
 		// and both ends of the marker stay where the provider can see them.
 		$this->assertSame(
-			'<em Data-lt="0">__LTM0__ off</em> today',
-			$protector->protect( '<em Data-lt="0">$5 off</em> today' )
+			'<em data-lt="0">__LTM0__ off</em> today',
+			$protector->protect( '<em data-lt="0">$5 off</em> today' )
 		);
 	}
 
 	public function test_a_symbol_in_a_marker_comes_back_with_its_marker(): void {
 		$protector = new CurrencyProtector();
 
-		$protector->protect( '<sup Data-lt="0">$</sup>375B in services comes from reefs' );
+		$protector->protect( '<sup data-lt="0">$</sup>375B in services comes from reefs' );
 
 		$this->assertTrue( $protector->survived( '__LTM0__ en servicios proviene de los arrecifes' ) );
 		$this->assertSame(
-			'<sup Data-lt="0">$</sup>375B en servicios proviene de los arrecifes',
+			'<sup data-lt="0">$</sup>375B en servicios proviene de los arrecifes',
 			$protector->restore( '__LTM0__ en servicios proviene de los arrecifes' )
 		);
 	}

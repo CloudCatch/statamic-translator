@@ -3,7 +3,7 @@ declare( strict_types=1 );
 
 namespace Localepro\Statamic\HTML;
 
-use WP_HTML_Tag_Processor;
+
 
 /**
  * Element facts shared by every pass over the rendered HTML.
@@ -38,7 +38,7 @@ final class ElementRules {
 	/**
 	 * Elements the tokenizer swallows whole.
 	 *
-	 * {@see WP_HTML_Tag_Processor} reports these as a single token: their content is
+	 * {@see HtmlProcessor} reports these as a single token: their content is
 	 * the token's modifiable text and no closing tag is ever emitted.
 	 */
 	private const RAWTEXT = array(
@@ -108,7 +108,7 @@ final class ElementRules {
 	 *
 	 * Ligature icon fonts render the text "search" as a magnifying glass, so a
 	 * translated node becomes the wrong icon or a literal word. Anything a
-	 * particular plugin marks up as Data -- a price, a counter -- is added by
+	 * particular plugin marks up as data -- a price, a counter -- is added by
 	 * that plugin's integration through `localepro_exclude_classes`.
 	 */
 	private const EXCLUDED_CLASSES = array(
@@ -209,11 +209,11 @@ final class ElementRules {
 	/**
 	 * Whether an opening tag can contain tokens that still need skipping.
 	 *
-	 * @param WP_HTML_Tag_Processor $processor Processor positioned on an opening tag.
+	 * @param HtmlProcessor $processor Processor positioned on an opening tag.
 	 * @param string                $tag       Upper-case tag name.
 	 */
-	public static function hasSubtree( WP_HTML_Tag_Processor $processor, string $tag ): bool {
-		return ! $processor->has_self_closing_flag()
+	public static function hasSubtree( HtmlProcessor $processor, string $tag ): bool {
+		return ! $processor->hasSelfClosingFlag()
 			&& ! in_array( $tag, self::VOID, true )
 			&& ! in_array( $tag, self::RAWTEXT, true );
 	}
@@ -230,22 +230,22 @@ final class ElementRules {
 	/**
 	 * Whether the current element opts its subtree out of translation.
 	 *
-	 * An element opts out with `translate="no"`, `Data-localepro-ignore`, an
+	 * An element opts out with `translate="no"`, `data-localepro-ignore`, an
 	 * excluded class such as `notranslate`, or an excluded id such as the admin bar.
 	 *
-	 * @param WP_HTML_Tag_Processor                                          $processor Processor positioned on an opening tag.
+	 * @param HtmlProcessor                                          $processor Processor positioned on an opening tag.
 	 * @param string                                                         $tag       Upper-case tag name.
 	 * @param array{inline: string[], classes: string[], ids: string[]}|null $snapshot  Lists from {@see snapshot()}, or null to ask the filters.
 	 */
-	public static function isExcluded( WP_HTML_Tag_Processor $processor, string $tag = '', ?array $snapshot = null ): bool {
-		$ignore = $processor->get_attribute( 'Data-localepro-ignore' );
+	public static function isExcluded( HtmlProcessor $processor, string $tag = '', ?array $snapshot = null ): bool {
+		$ignore = $processor->attribute( 'data-localepro-ignore' );
 		if ( null !== $ignore ) {
 			return true;
 		}
 
 		// The document-level translate="no" is aimed at Chrome's translate bar and
 		// is written by our own SEO manager, so honouring it here would skip the page.
-		if ( 'HTML' !== $tag && 'no' === strtolower( (string) $processor->get_attribute( 'translate' ) ) ) {
+		if ( 'HTML' !== $tag && 'no' === strtolower( (string) $processor->attribute( 'translate' ) ) ) {
 			return true;
 		}
 
@@ -253,7 +253,7 @@ final class ElementRules {
 			return true;
 		}
 
-		$class = $processor->get_attribute( 'class' );
+		$class = $processor->attribute( 'class' );
 		if ( is_string( $class ) ) {
 			$classes = preg_split( '/\s+/', strtolower( trim( $class ) ) );
 			$classes = false === $classes ? array() : $classes;
@@ -269,11 +269,11 @@ final class ElementRules {
 	/**
 	 * Whether the element's id is on the excluded list.
 	 *
-	 * @param WP_HTML_Tag_Processor $processor Processor positioned on an opening tag.
+	 * @param HtmlProcessor $processor Processor positioned on an opening tag.
 	 * @param string[]|null         $excluded  Excluded ids, or null to ask the filter.
 	 */
-	private static function hasExcludedId( WP_HTML_Tag_Processor $processor, ?array $excluded = null ): bool {
-		$id = $processor->get_attribute( 'id' );
+	private static function hasExcludedId( HtmlProcessor $processor, ?array $excluded = null ): bool {
+		$id = $processor->attribute( 'id' );
 		if ( ! is_string( $id ) || '' === $id ) {
 			return false;
 		}
