@@ -1,0 +1,44 @@
+{
+    "name": "localepro/statamic",
+    "autoload": {
+        "psr-4": {
+            "Localepro\\Statamic\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Localepro\\Statamic\\Tests\\": "tests"
+        }
+    },
+    "require": {
+        "php": "^8.3",
+        "statamic/cms": "^6.0"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^10.8"
+    },
+    "config": {
+        "allow-plugins": {
+            "pixelfear/composer-dist-plugin": true
+        }
+    },
+    "extra": {
+        "statamic": {
+            "name": "LocalePro",
+            "description": "Automatic multilingual translation. Translate remotely once, serve locally forever."
+        },
+        "laravel": {
+            "providers": [
+                "Localepro\\Statamic\\ServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "description": "Automatic multilingual translation for Statamic. Translates final rendered HTML once, stores translations in your own database, serves them locally.",
+    "type": "statamic-addon",
+    "license": "proprietary",
+    "scripts": {
+        "test": "phpunit"
+    }
+}
