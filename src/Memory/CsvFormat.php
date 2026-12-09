@@ -166,7 +166,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 			return array(
 				'records'  => array(),
 				'header'   => array(),
-				'messages' => array( __( 'The uploaded file could not be read.', 'localepro' ) ),
+				'messages' => array( __( 'The uploaded file could not be read.' ) ),
 				'invalid'  => 1,
 			);
 		}
@@ -211,7 +211,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			throw new RuntimeException( __( 'The uploaded file could not be read.', 'localepro' ) );
+			throw new RuntimeException( __( 'The uploaded file could not be read.' ) );
 		}
 
 		try {
@@ -379,7 +379,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 
 		foreach ( array( 'source_text', 'automatic', 'manual' ) as $column ) {
 			if ( isset( $data[ $column ] ) ) {
-				$data[ $column ] = WeglotMarkup::to_markers( $data[ $column ] );
+				$data[ $column ] = WeglotMarkup::toMarkers( $data[ $column ] );
 			}
 		}
 
@@ -388,7 +388,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 		if ( null === $record ) {
 			return sprintf(
 				/* translators: %d: row number, 1-based including the header. */
-				__( 'Row %d does not say which string in which language it translates, and was skipped.', 'localepro' ),
+				__( 'Row %d does not say which string in which language it translates, and was skipped.' ),
 				$number
 			);
 		}

@@ -135,7 +135,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			throw new RuntimeException( __( 'The uploaded file could not be read.', 'localepro' ) );
+			throw new RuntimeException( __( 'The uploaded file could not be read.' ) );
 		}
 
 		try {
@@ -198,7 +198,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 		if ( ! is_array( $data ) ) {
 			return sprintf(
 				/* translators: %d: line number. */
-				__( 'Line %d is not valid JSON and was skipped.', 'localepro' ),
+				__( 'Line %d is not valid JSON and was skipped.' ),
 				$number
 			);
 		}
@@ -213,7 +213,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 		if ( null === $record ) {
 			return sprintf(
 				/* translators: %d: line number. */
-				__( 'Line %d does not say which string in which language it translates, and was skipped.', 'localepro' ),
+				__( 'Line %d does not say which string in which language it translates, and was skipped.' ),
 				$number
 			);
 		}

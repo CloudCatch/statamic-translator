@@ -168,7 +168,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 			return array(
 				'records'  => array(),
 				'header'   => array(),
-				'messages' => array( __( 'The XLIFF file is not well-formed XML and could not be read.', 'localepro' ) ),
+				'messages' => array( __( 'The XLIFF file is not well-formed XML and could not be read.' ) ),
 				'invalid'  => 1,
 			);
 		}
@@ -219,7 +219,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 					$unit_id    = $unit->getAttribute( 'id' );
 					$messages[] = sprintf(
 						/* translators: %s: trans-unit id. */
-						__( 'Translation unit %s is missing a source string or a language, and was skipped.', 'localepro' ),
+						__( 'Translation unit %s is missing a source string or a language, and was skipped.' ),
 						'' !== $unit_id ? $unit_id : '?'
 					);
 					continue;
@@ -256,7 +256,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 		$prolog = file_get_contents( $path, false, null, 0, 4096 );
 
 		if ( false === $prolog ) {
-			throw new RuntimeException( __( 'The uploaded file could not be read.', 'localepro' ) );
+			throw new RuntimeException( __( 'The uploaded file could not be read.' ) );
 		}
 
 		if ( '' === trim( $prolog ) ) {
@@ -267,7 +267,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 		// use for a DTD, and the cost of one is paid before anything can be
 		// inspected.
 		if ( $this->declaresDoctype( $prolog ) ) {
-			throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.', 'localepro' ) );
+			throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 		}
 
 		$previous = libxml_use_internal_errors( true );
@@ -275,7 +275,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 
 		try {
 			if ( ! $reader->open( $path, null, LIBXML_NONET ) ) {
-				throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.', 'localepro' ) );
+				throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 			}
 
 			$reader->setParserProperty( XMLReader::LOADDTD, false );
@@ -322,7 +322,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 				$unit = @$reader->expand( new DOMDocument() );
 
 				if ( ! $unit instanceof DOMElement ) {
-					throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.', 'localepro' ) );
+					throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 				}
 
 				$record = $this->recordFromUnit( $unit, $source_locale, $locale );
@@ -332,7 +332,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 
 					yield sprintf(
 						/* translators: %s: trans-unit id. */
-						__( 'Translation unit %s is missing a source string or a language, and was skipped.', 'localepro' ),
+						__( 'Translation unit %s is missing a source string or a language, and was skipped.' ),
 						'' !== $unit_id ? $unit_id : '?'
 					);
 				} else {
@@ -344,7 +344,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 
 			foreach ( libxml_get_errors() as $error ) {
 				if ( LIBXML_ERR_FATAL === $error->level ) {
-					throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.', 'localepro' ) );
+					throw new RuntimeException( __( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 				}
 			}
 		} finally {
@@ -472,8 +472,8 @@ final class XliffDocument implements StreamingMemoryFormat {
 		$note_node   = $this->child( $unit, 'note' );
 		$alt_node    = $this->child( $unit, 'alt-trans' );
 
-		$source_text = null === $source_node ? '' : WeglotMarkup::to_markers( $this->inlineFromXliff( $source_node ) );
-		$target      = null === $target_node ? null : WeglotMarkup::to_markers( $this->inlineFromXliff( $target_node ) );
+		$source_text = null === $source_node ? '' : WeglotMarkup::toMarkers( $this->inlineFromXliff( $source_node ) );
+		$target      = null === $target_node ? null : WeglotMarkup::toMarkers( $this->inlineFromXliff( $target_node ) );
 		$target      = '' === $target ? null : $target;
 		$meta        = $this->parseNote( null === $note_node ? '' : $note_node->textContent ); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
 
@@ -502,7 +502,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 		if ( null !== $alt_node ) {
 			$alt_target = $this->child( $alt_node, 'target' );
 			if ( null !== $alt_target ) {
-				$automatic = WeglotMarkup::to_markers( $this->inlineFromXliff( $alt_target ) );
+				$automatic = WeglotMarkup::toMarkers( $this->inlineFromXliff( $alt_target ) );
 				$automatic = '' === $automatic ? null : $automatic;
 			}
 		}

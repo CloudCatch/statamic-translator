@@ -152,7 +152,7 @@ final class DeepLTranslationProvider extends HttpTranslationProvider {
 
 			// The site's own vocabulary, as a dictionary DeepL applies itself.
 			// Needs a stated source language, which is why it sits in here.
-			$glossary_id = null === $this->glossary ? '' : $this->glossary->id_for( $source_locale, $target_locale );
+			$glossary_id = null === $this->glossary ? '' : $this->glossary->idFor( $source_locale, $target_locale );
 			if ( '' !== $glossary_id ) {
 				$payload['glossary_id'] = $glossary_id;
 			}
