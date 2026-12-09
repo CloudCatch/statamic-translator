@@ -23,7 +23,7 @@ final class LanguageVersion {
 	public function __construct(
 		public readonly string $locale,
 		public readonly string $mode = self::MODE_AUTO,
-		public readonly ?int $object_id = null
+		public readonly ?string $object_id = null
 	) {}
 
 	/**

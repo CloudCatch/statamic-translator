@@ -11,9 +11,35 @@ use Localepro\Statamic\Contracts\Logger;
 use Localepro\Statamic\Contracts\Segmenter;
 use Localepro\Statamic\Database\SegmentRepository;
 use Localepro\Statamic\Database\TranslationRepository;
+use Localepro\Statamic\Database\SlugIndexRepository;
+use Localepro\Statamic\Frontend\Flags;
+use Localepro\Statamic\Frontend\FloatingSwitcher;
+use Localepro\Statamic\Frontend\Switcher;
+use Localepro\Statamic\Frontend\SwitcherAssets;
+use Localepro\Statamic\Frontend\SwitcherRenderer;
 use Localepro\Statamic\HTML\HtmlSegmenter;
+use Localepro\Statamic\HTML\LinkRewriter;
+use Localepro\Statamic\Routing\ExcludedPaths;
+use Localepro\Statamic\Routing\Router;
+use Localepro\Statamic\Routing\SubjectResolver;
 use Localepro\Statamic\Http\LaravelTransport;
+use Localepro\Statamic\Http\Middleware\RedirectToPreferredLanguage;
 use Localepro\Statamic\Http\Middleware\TranslateResponse;
+use Localepro\Statamic\Console\SlugCommand;
+use Localepro\Statamic\Console\SlugsCommand;
+use Localepro\Statamic\Language\SlugService;
+use Localepro\Statamic\Listeners\KeepSlugsInStep;
+use Localepro\Statamic\Routing\LanguageRedirector;
+use Statamic\Events\EntryDeleted;
+use Statamic\Events\EntrySaved;
+use Statamic\Events\TermDeleted;
+use Statamic\Events\TermSaved;
+use Localepro\Statamic\SEO\SeoManager;
+use Localepro\Statamic\Tags\Localepro as LocaleproTag;
+use Localepro\Statamic\View\Components\Switcher as SwitcherComponent;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
 use Localepro\Statamic\Language\LanguageConfigRepository;
 use Localepro\Statamic\Providers\DeepLTranslationProvider;
 use Localepro\Statamic\Providers\GoogleCloudTranslationProvider;
@@ -34,6 +60,22 @@ use Statamic\Providers\AddonServiceProvider;
 
 class ServiceProvider extends AddonServiceProvider
 {
+    protected $tags = [
+        LocaleproTag::class,
+    ];
+
+    protected $commands = [
+        SlugCommand::class,
+        SlugsCommand::class,
+    ];
+
+    protected $listen = [
+        EntrySaved::class   => [KeepSlugsInStep::class],
+        EntryDeleted::class => [KeepSlugsInStep::class],
+        TermSaved::class    => [KeepSlugsInStep::class],
+        TermDeleted::class  => [KeepSlugsInStep::class],
+    ];
+
     public function register()
     {
         parent::register();
@@ -44,25 +86,46 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->singleton(HttpTransport::class, LaravelTransport::class);
         $this->app->singleton(Hasher::class, Sha256Hasher::class);
         $this->app->singleton(TextNormalizer::class);
-        $this->app->singleton(MetricsCollector::class);
-        $this->app->singleton(RequestContext::class);
-        $this->app->singleton(ConnectorCredentials::class);
-        $this->app->singleton(LanguageConfigRepository::class);
-        $this->app->singleton(ProviderCircuit::class);
-        $this->app->singleton(UsageTracker::class);
-        $this->app->singleton(TranslationBatcher::class);
-        $this->app->singleton(TranslationCache::class);
-        $this->app->singleton(SegmentRepository::class);
-        $this->app->singleton(TranslationRepository::class);
-        $this->app->singleton(SegmentDeduplicator::class);
-        $this->app->singleton(Segmenter::class, HtmlSegmenter::class);
+        $this->app->scoped(MetricsCollector::class);
+        $this->app->scoped(RequestContext::class);
+        $this->app->scoped(ConnectorCredentials::class);
+        $this->app->scoped(LanguageConfigRepository::class);
+        $this->app->scoped(ProviderCircuit::class);
+        $this->app->scoped(UsageTracker::class);
+        $this->app->scoped(TranslationBatcher::class);
+        $this->app->scoped(TranslationCache::class);
+        $this->app->scoped(SegmentRepository::class);
+        $this->app->scoped(TranslationRepository::class);
+        $this->app->scoped(SegmentDeduplicator::class);
+        $this->app->scoped(Segmenter::class, HtmlSegmenter::class);
+        $this->app->scoped(SlugIndexRepository::class);
+        $this->app->scoped(SubjectResolver::class);
+        $this->app->scoped(ExcludedPaths::class);
+        $this->app->scoped(Router::class);
+        $this->app->scoped(LinkRewriter::class);
+        $this->app->scoped(SeoManager::class);
+        $this->app->scoped(SlugService::class);
+        $this->app->scoped(LanguageRedirector::class);
 
-        $this->app->singleton(SpendGuard::class, fn ($app) => new SpendGuard(
+        $this->app->scoped(SwitcherAssets::class, fn () => new SwitcherAssets(__DIR__ . '/../resources/frontend'));
+        $this->app->scoped(Flags::class, fn ($app) => new Flags(
+            $app->make(LanguageConfigRepository::class),
+            __DIR__ . '/../resources/flags/',
+            rtrim(url('/!/localepro/flags'), '/') . '/'
+        ));
+        $this->app->scoped(SwitcherRenderer::class, fn ($app) => new SwitcherRenderer(
+            $app->make(SwitcherAssets::class),
+            $app->make(Flags::class)
+        ));
+        $this->app->scoped(Switcher::class);
+        $this->app->scoped(FloatingSwitcher::class);
+
+        $this->app->scoped(SpendGuard::class, fn ($app) => new SpendGuard(
             $app->make(LanguageConfigRepository::class),
             $app->make(UsageTracker::class)
         ));
 
-        $this->app->singleton(MachineTranslationProviderResolver::class, function ($app) {
+        $this->app->scoped(MachineTranslationProviderResolver::class, function ($app) {
             $credentials = $app->make(ConnectorCredentials::class);
             $batcher     = $app->make(TranslationBatcher::class);
             $transport   = $app->make(HttpTransport::class);
@@ -81,8 +144,8 @@ class ServiceProvider extends AddonServiceProvider
             );
         });
 
-        // Scoped, not shared: a long-running server (Octane, queue workers) must not carry
-        // one request's lock state or metrics into the next.
+        // Everything that remembers anything is scoped, not shared: a long-running server (Octane,
+        // queue workers) must not carry one request's settings, memos or metrics into the next.
         $this->app->scoped(TranslationService::class, fn ($app) => new TranslationService(
             $app->make(Segmenter::class),
             $app->make(SegmentDeduplicator::class),
@@ -105,6 +168,21 @@ class ServiceProvider extends AddonServiceProvider
         ], 'localepro-config');
 
         $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
+        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+
+        Blade::component('localepro-switcher', SwitcherComponent::class);
+
+        // The language choice is public and read by browser script; encrypting it would hide it from both.
+        EncryptCookies::except(LanguageRedirector::COOKIE);
+
+        // Inside the web groups, after the session has started: "is this visitor signed in?" cannot be asked earlier.
+        $router = $this->app['router'];
+
+        foreach (['web', 'statamic.web'] as $group) {
+            if (array_key_exists($group, $router->getMiddlewareGroups())) {
+                $router->pushMiddlewareToGroup($group, RedirectToPreferredLanguage::class);
+            }
+        }
 
         // Global, and first: the language segment has to be gone before Statamic routes the request.
         $this->app->make(Kernel::class)->prependMiddleware(TranslateResponse::class);

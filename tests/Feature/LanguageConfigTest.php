@@ -68,7 +68,7 @@ final class LanguageConfigTest extends TestCase
     public function test_formality_only_accepts_the_two_registers(): void
     {
         $config = new LanguageConfigRepository();
-        $config->save(['formality' => ['de' => 'more', 'es' => 'sideways']]);
+        $config->save(['enabled' => ['de', 'es'], 'formality' => ['de' => 'more', 'es' => 'sideways']]);
 
         $fresh = new LanguageConfigRepository();
 

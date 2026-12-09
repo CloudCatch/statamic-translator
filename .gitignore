@@ -2,3 +2,7 @@ node_modules
 vendor
 composer.lock
 .phpunit.result.cache
+tests/__fixtures__/content/collections/*
+tests/__fixtures__/content/taxonomies/*
+tests/__fixtures__/content/trees/*
+tests/__fixtures__/content/navigation/*

@@ -37,6 +37,33 @@ return [
     // Locale => 'more' | 'less', for providers that support a formal register.
     'formality' => [],
 
+    // Send a first-time visitor to the language their browser asks for. Crawlers are never redirected.
+    'auto_redirect' => (bool) env('LOCALEPRO_AUTO_REDIRECT', false),
+
+    // Choose the URL segment for a language when its code will not do: ['es' => 'espanol'].
+    'slugs' => [],
+
+    // Translate a leading base segment, such as a collection route: ['es' => ['blog' => 'diario']].
+    'archive_slugs' => [],
+
+    // Ordered rules for pages that are not translated. The first match wins.
+    //
+    //   ['kind' => 'path', 'operator' => 'START_WITH', 'value' => '/legal', 'languages' => [], 'behavior' => 'not_translated', 'hide_switcher' => false]
+    //
+    // kind: path, collection or taxonomy. behavior: redirect (to the source page), not_translated
+    // (serve source text under the prefix) or not_found. languages: empty means every language.
+    'excluded_paths' => [],
+
+    // The language switcher, wherever it is placed unless its own tag says otherwise.
+    'switcher_layout'  => 'list',    // list, dropdown or select
+    'switcher_labels'  => 'native',  // native, english, both or code
+    'switcher_flags'   => 'off',     // on or off
+    'switcher_flag_shape' => 'rectangle',
+
+    // A switcher in the corner of every page, for sites that do not place one in a template.
+    'switcher_floating'          => (bool) env('LOCALEPRO_FLOATING_SWITCHER', false),
+    'switcher_floating_position' => 'bottom_right',
+
     'providers' => [
         'deepl'                => ['api_key' => env('LOCALEPRO_DEEPL_API_KEY')],
         'google-translate'     => ['api_key' => env('LOCALEPRO_GOOGLE_TRANSLATION_API_KEY')],

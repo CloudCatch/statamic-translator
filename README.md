@@ -6,25 +6,48 @@ This is the Statamic edition of LocalePro (localepro.com), ported from the WordP
 
 ## Status
 
-Phases 1 and 2 of the port are done: the core translation pipeline works end to end.
+Phases 1 to 3 of the port are done. A site can be served in other languages end to end.
 
 A request for `/es/about` is rewritten to `/about` before Statamic routes it. Statamic renders the page as it always does, and the finished HTML is translated on the way out. Every string is looked up in a request dictionary, then the application cache, then the database. Only what none of them hold goes to a provider, in as few requests as possible, and the result is stored so nobody pays for it twice.
 
-Working now:
+**Translation**
 
-- **Translation pipeline:** byte-preserving HTML segmenter, sentence grouping across inline markup, deduplication, one provider round trip per page, and storage in your own database.
-- **Providers:** DeepL, Google Cloud Translation and Microsoft Translator, with automatic fallback, a per-provider circuit breaker, retry on throttling, and answer checks.
-- **Protection:** protected terms, currency amounts and glossary entries survive translation untouched.
-- **Cost control:** a monthly character ceiling, and providers are never called outside production unless allowed.
-- **Human work wins:** manual and locked translations are never overwritten by machine output.
-- **Safety:** query-string pages and signed-in users only use translations already stored. Live preview and tokenised previews are never translated. A response that fell back to source text is marked uncacheable.
-- **Settings:** defaults in `config/localepro.php`, overridable from the control panel.
+- Byte-preserving HTML segmenter, sentence grouping across inline markup, deduplication, one provider round trip per page, and storage in your own database.
+- DeepL, Google Cloud Translation and Microsoft Translator, with automatic fallback, a per-provider circuit breaker, retry on throttling, and answer checks.
+- Protected terms, currency amounts and glossary entries survive translation untouched.
+- A monthly character ceiling. Providers are never called outside production unless allowed.
+- Manual and locked translations are never overwritten by machine output.
+- Pages built from a query string, or shown to signed-in users, only use stored translations. Live preview and tokenised previews are never translated.
+
+**URLs and SEO**
+
+- Language segments (`/es/`), with a chosen segment per language (`/espanol/`) and a permanent redirect from an old one.
+- Translated slugs for entries and terms, hierarchy aware: `/es/empresa/equipo`. The source slug under a prefix redirects to the translated one.
+- Translated base segments for collection and taxonomy routes.
+- Internal links stay inside the language, including form actions and a page's own redirects.
+- `lang` and `dir` on `<html>`, hreflang for every language plus `x-default`, canonical and `og:url` and `og:locale` corrected, and an opt-out of in-browser translation.
+- Exclusion rules by path, collection or taxonomy, per language, with three outcomes: redirect to the source page, serve source text, or answer 404. A hidden language is left out of hreflang and the switcher.
+- Optional redirect of first-time visitors to the language their browser asks for. Crawlers, signed-in users, forms and AJAX are never redirected, and a visitor's own choice always wins.
+
+**Language switcher**
+
+- Antlers: `{{ localepro:switcher }}`, `{{ localepro:links }}`, `{{ localepro:locale }}`, `{{ localepro:url locale="es" }}` and friends.
+- Blade: `<x-localepro-switcher layout="dropdown" flags="on" />`.
+- List, dropdown and select layouts, names in the language itself, English or both, optional flags, and a corner switcher for sites that place none. Accessible by default.
+
+**Commands**
+
+```bash
+php please localepro:slug /about es "Sobre nosotros"   # set one slug
+php please localepro:slugs list
+php please localepro:slugs suggest --locale=es --dry-run  # machine-translate slug words
+php please localepro:slugs prune
+```
 
 Still to come:
 
-- Phase 3: link rewriting, `hreflang`, canonical URLs, `html lang`, the language switcher, translated slugs, accept-language redirect and exclusion rules.
-- Phase 4: control panel UI for translations, settings, usage and import and export.
-- Phase 5: queue warm-up, forms and mail, Bard and Replicator specifics, GraphQL and API responses, SEO Pro sitemaps.
+- Phase 4: control panel UI for translations, settings, usage and import and export, plus per-entry language modes.
+- Phase 5: queue warm-up, forms and mail, Bard and Replicator specifics, GraphQL and API responses, SEO Pro sitemaps, static caching.
 - Phase 6: benchmarks, docs and Marketplace packaging.
 
 Known limitation until Phase 5: Statamic static caching keys on the rewritten URL, so turn it off for translated sites for now.
@@ -37,6 +60,8 @@ LOCALEPRO_LOCALES=es,fr,de
 LOCALEPRO_DEEPL_API_KEY=...
 # Providers are only called in production. Opt in elsewhere:
 LOCALEPRO_ALLOW_PROVIDER=true
+# Send first-time visitors to their browser's language:
+LOCALEPRO_AUTO_REDIRECT=true
 # Optional ceiling on characters sent to providers each month:
 LOCALEPRO_MONTHLY_CHARACTER_LIMIT=500000
 ```

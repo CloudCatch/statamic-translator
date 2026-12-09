@@ -46,6 +46,7 @@ final class HtmlProcessor
     private array $attributes = [];
 
     private int $tokenStart = 0;
+    private int $attributeInsertAt = 0;
     private int $tokenEnd = 0;
     private int $textStart = 0;
     private int $textEnd = 0;
@@ -256,6 +257,41 @@ final class HtmlProcessor
         return true;
     }
 
+    /**
+     * Set an attribute on the current opening tag, adding it when the tag has none.
+     */
+    public function setOrAddAttribute(string $name, string $value): bool
+    {
+        if ($this->type !== self::TAG || $this->closer) {
+            return false;
+        }
+
+        if (isset($this->attributes[strtolower($name)])) {
+            return $this->setAttribute($name, $value);
+        }
+
+        $escaped       = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $this->edits[] = [$this->attributeInsertAt, $this->attributeInsertAt, sprintf(' %s="%s"', $name, $escaped)];
+
+        return true;
+    }
+
+    /**
+     * Put markup immediately before the current token.
+     */
+    public function insertBefore(string $markup): void
+    {
+        $this->edits[] = [$this->tokenStart, $this->tokenStart, $markup];
+    }
+
+    /**
+     * Put markup immediately after the current token.
+     */
+    public function insertAfter(string $markup): void
+    {
+        $this->edits[] = [$this->tokenEnd, $this->tokenEnd, $markup];
+    }
+
     public function updatedHtml(): string
     {
         if ($this->edits === []) {
@@ -459,6 +495,15 @@ final class HtmlProcessor
         }
 
         $close = $i < $this->length ? $i + 1 : $this->length;
+
+        // New attributes go just before the closing ">", or before the "/" of a self-closing tag.
+        $insertAt = $i < $this->length ? $i : $this->length;
+
+        if ($selfClosing && $insertAt > 0 && $html[$insertAt - 1] === '/') {
+            --$insertAt;
+        }
+
+        $this->attributeInsertAt = $insertAt;
 
         $this->type        = self::TAG;
         $this->tagName     = $tagName;

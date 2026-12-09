@@ -63,14 +63,14 @@ final class TranslationPipelineTest extends TestCase
         $response->assertSee('[es] Welcome', false);
         $response->assertHeader('Content-Language', 'es');
 
-        // Everything that is not words survives byte for byte.
+        // Everything that is not words survives byte for byte, and links stay inside the language.
         $response->assertSee('<img src="a.png" alt="[es] A grey cat">', false);
-        $response->assertSee('href="/pricing"', false);
+        $response->assertSee('href="/es/pricing"', false);
     }
 
     public function test_a_marked_up_sentence_is_translated_as_one_string(): void
     {
-        $this->get('/es/hello')->assertSee('<a href="/pricing">pricing guide</a>', false);
+        $this->get('/es/hello')->assertSee('<a href="/es/pricing">pricing guide</a>', false);
 
         $this->assertTrue(
             collect($this->provider->sources_seen)->contains(fn (string $s): bool => str_contains($s, 'Read our') && str_contains($s, '<a data-lt="0">pricing guide</a>')),
@@ -120,9 +120,10 @@ final class TranslationPipelineTest extends TestCase
         $this->assertSame(0, $this->provider->batch_calls);
     }
 
-    public function test_the_control_panel_and_api_are_never_translated(): void
+    public function test_the_control_panel_and_api_are_never_reached_through_a_language(): void
     {
-        $this->get('/es/api/data')->assertOk();
+        $this->get('/es/api/data')->assertNotFound();
+        $this->get('/es/cp/dashboard')->assertNotFound();
 
         $this->assertSame(0, $this->provider->batch_calls);
     }
