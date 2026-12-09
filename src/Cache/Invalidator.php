@@ -8,8 +8,10 @@ namespace Localepro\Statamic\Cache;
  */
 final class Invalidator
 {
-    public function __construct(private readonly TranslationCache $cache)
-    {
+    public function __construct(
+        private readonly TranslationCache $cache,
+        private readonly ?\Localepro\Statamic\StaticCaching\StaticPages $pages = null
+    ) {
     }
 
     /**
@@ -25,6 +27,9 @@ final class Invalidator
     public function invalidateTranslation(string $locale, string $hash): void
     {
         $this->cache->forget($locale, $hash);
+
+        // Any page in that language might hold the sentence, so none of them can be trusted.
+        $this->pages?->flushLanguages([$locale]);
     }
 
     /**
@@ -33,5 +38,6 @@ final class Invalidator
     public function flushAll(): void
     {
         $this->cache->flush();
+        $this->pages?->flushLanguages();
     }
 }

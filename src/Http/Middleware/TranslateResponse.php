@@ -149,6 +149,9 @@ final class TranslateResponse
 
         $rewritten = $request->duplicate(null, null, null, null, null, $server);
 
+        // The static cache must key the page by what the visitor typed, not by what Statamic routes.
+        $rewritten->attributes->set(\Localepro\Statamic\StaticCaching\LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
+
         app()->instance('request', $rewritten);
 
         return $rewritten;
