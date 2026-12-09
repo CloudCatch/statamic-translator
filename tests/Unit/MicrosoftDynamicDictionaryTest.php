@@ -62,13 +62,13 @@ final class MicrosoftDynamicDictionaryTest extends TestCase {
 
 	public function test_in_html_mode_tags_and_attributes_are_not_written_into(): void {
 		$out = MicrosoftDynamicDictionary::apply(
-			'Your <a Data-lt="0" title="cart">cart</a> is empty',
+			'Your <a data-lt="0" title="cart">cart</a> is empty',
 			self::CART,
 			true
 		);
 
 		$this->assertSame(
-			'Your <a Data-lt="0" title="cart"><mstrans:dictionary translation="Warenkorb">cart</mstrans:dictionary></a> is empty',
+			'Your <a data-lt="0" title="cart"><mstrans:dictionary translation="Warenkorb">cart</mstrans:dictionary></a> is empty',
 			$out
 		);
 	}

@@ -9,7 +9,7 @@ namespace Localepro\Statamic\Support;
  * A navigation label, a button, an image's alt text: most of what a page sends
  * for translation is a handful of words with nothing around them, and a
  * handful of words is ambiguous in any language. "Home" is a place or a
- * section; "Book" is a verb or a noun; "Table" is furniture or Data. A human
+ * section; "Book" is a verb or a noun; "Table" is furniture or data. A human
  * translator would glance at the page. This is that glance: the page's title
  * and description, which the service can read for context without translating
  * or billing them.

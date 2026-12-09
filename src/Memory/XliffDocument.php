@@ -574,7 +574,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 	}
 
 	/**
-	 * Turn our `Data-lt` markers into XLIFF `<g>` / `<x>` tags.
+	 * Turn our `data-lt` markers into XLIFF `<g>` / `<x>` tags.
 	 *
 	 * @param string $markup Source or translation with markers.
 	 */
@@ -618,7 +618,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 	}
 
 	/**
-	 * Turn XLIFF `<g>` / `<x>` tags back into `Data-lt` markers.
+	 * Turn XLIFF `<g>` / `<x>` tags back into `data-lt` markers.
 	 *
 	 * @param DOMNode $node Source or target element.
 	 */

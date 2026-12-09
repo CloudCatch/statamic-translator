@@ -3,7 +3,7 @@ declare( strict_types=1 );
 
 namespace Localepro\Statamic\HTML;
 
-use WP_HTML_Tag_Processor;
+
 
 /**
  * The marker vocabulary for sentences that contain inline markup.
@@ -16,7 +16,7 @@ use WP_HTML_Tag_Processor;
  * fix word order or agreement. Instead the sentence travels as one string with
  * each inline element reduced to a numbered marker:
  *
- *     Read our <a Data-lt="1">pricing guide</a> today.
+ *     Read our <a data-lt="1">pricing guide</a> today.
  *
  * The real attributes stay behind in the document, so an href, a class, or a
  * tracking parameter is never sent to a provider and can never come back altered.
@@ -29,28 +29,47 @@ final class InlineMarkup {
 	/**
 	 * Attribute carrying a marker's number.
 	 */
-	public const ATTRIBUTE = 'Data-lt';
+	public const ATTRIBUTE = 'data-lt';
 
 	/**
 	 * Sanitize a hand-written override while preserving its inline markers.
 	 *
 	 * A manual translation of a marked-up sentence is edited in marker form --
-	 * `Read our <a Data-lt="0">pricing guide</a> today.` -- so the usual
+	 * `Read our <a data-lt="0">pricing guide</a> today.` -- so the usual
 	 * `sanitize_textarea_field()` cannot be used: it strips every tag, which
 	 * deletes the very markers the renderer aligns against. Instead only the
-	 * inline marker elements survive, and only carrying `Data-lt`: a pasted
+	 * inline marker elements survive, and only carrying `data-lt`: a pasted
 	 * `href`, `onclick`, `<script>` or block-level tag is dropped, the same as
 	 * any other untrusted admin input.
 	 *
 	 * @param string $manual Proposed manual override.
 	 */
 	public static function sanitizeManual( string $manual ): string {
-		$allowed = array();
-		foreach ( ElementRules::inlineTags() as $tag ) {
-			$allowed[ strtolower( $tag ) ] = array( self::ATTRIBUTE => true );
+		$allowed = array_map( 'strtolower', ElementRules::inlineTags() );
+		$out     = '';
+
+		foreach ( HtmlTokenizer::tokenize( $manual ) as $token ) {
+			if ( 'text' === $token['type'] ) {
+				$out .= self::encode( $token['text'] );
+				continue;
+			}
+
+			if ( ! in_array( $token['name'], $allowed, true ) ) {
+				continue;
+			}
+
+			if ( $token['closing'] ) {
+				$out .= sprintf( '</%s>', $token['name'] );
+				continue;
+			}
+
+			$index = $token['attributes'][ self::ATTRIBUTE ] ?? null;
+			$out  .= null !== $index && ctype_digit( trim( $index ) )
+				? sprintf( '<%s %s="%d">', $token['name'], self::ATTRIBUTE, (int) trim( $index ) )
+				: sprintf( '<%s>', $token['name'] );
 		}
 
-		return trim( wp_kses( $manual, $allowed ) );
+		return trim( $out );
 	}
 
 	/**
@@ -116,35 +135,23 @@ final class InlineMarkup {
 	 * @return array{signature: string[], regions: string[]}
 	 */
 	public static function parse( string $markup ): array {
-		if ( ! class_exists( WP_HTML_Tag_Processor::class ) ) {
-			return array(
-				'signature' => array(),
-				'regions'   => array( $markup ),
-			);
-		}
-
-		$processor = new WP_HTML_Tag_Processor( $markup );
 		$signature = array();
 		$regions   = array( '' );
 		$current   = 0;
 
-		while ( $processor->next_token() ) {
-			$type = (string) $processor->get_token_type();
-
-			if ( '#tag' !== $type ) {
-				$regions[ $current ] .= $processor->get_modifiable_text();
+		foreach ( HtmlTokenizer::tokenize( $markup ) as $token ) {
+			if ( 'text' === $token['type'] ) {
+				$regions[ $current ] .= $token['text'];
 				continue;
 			}
 
-			$tag = strtolower( (string) $processor->get_tag() );
-
-			if ( $processor->is_tag_closer() ) {
-				$signature[] = '/' . $tag;
+			if ( $token['closing'] ) {
+				$signature[] = '/' . $token['name'];
 			} else {
-				$index = $processor->get_attribute( self::ATTRIBUTE );
+				$index = $token['attributes'][ self::ATTRIBUTE ] ?? null;
 
 				// A tag the provider invented has no number and cannot be placed.
-				$signature[] = $tag . '#' . ( is_string( $index ) ? trim( $index ) : '?' );
+				$signature[] = $token['name'] . '#' . ( is_string( $index ) ? trim( $index ) : '?' );
 			}
 
 			++$current;

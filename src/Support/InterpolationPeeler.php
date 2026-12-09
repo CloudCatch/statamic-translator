@@ -135,7 +135,7 @@ final class InterpolationPeeler {
 	/**
 	 * Replace quoted spans with numbered placeholders, keeping the quote marks.
 	 *
-	 * Quotes that sit inside a tag (`Data-lt="0"`, `href="/x"`) are attribute
+	 * Quotes that sit inside a tag (`data-lt="0"`, `href="/x"`) are attribute
 	 * syntax, not interpolations, and are left alone. So is a quoted span that
 	 * holds no letter or digit — `"—"` is punctuation, not a runtime value. A
 	 * numeric span is peeled: a coupon code like `"1231"` is exactly the kind of
