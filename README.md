@@ -57,10 +57,12 @@ php please localepro:slugs prune
 
 Still to come:
 
-- Phase 5: queue warm-up, forms and mail, Bard and Replicator specifics, GraphQL and API responses, SEO Pro sitemaps, static caching.
+- Phase 5, remaining: client-side language redirect for cached pages, API and GraphQL responses, form and notification emails.
 - Phase 6: benchmarks, docs and Marketplace packaging.
 
-Known limitation until Phase 5: Statamic static caching keys on the rewritten URL, so turn it off for translated sites for now.
+**Static caching and sitemaps:** pages are cached under the address the visitor typed, source changes clear their translated copies, and corrections clear the language's pages. Sitemaps gain hreflang alternates and a listing per language. `php please localepro:warm` translates the site ahead of visitors; set `warmup` to do it on save.
+
+Known gaps: the browser-side language redirect for static-cached pages, translated API and GraphQL responses, and translated form emails.
 
 ## Configuration
 
