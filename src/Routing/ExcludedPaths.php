@@ -111,7 +111,8 @@ final class ExcludedPaths {
 	 */
 	public function __construct(
 		private readonly LanguageConfigRepository $config,
-		private readonly SubjectResolver $resolver = new SubjectResolver()
+		private readonly SubjectResolver $resolver = new SubjectResolver(),
+		private readonly ?\Localepro\Statamic\Database\PageModeRepository $modes = null
 	) {}
 
 	/**
@@ -129,6 +130,23 @@ final class ExcludedPaths {
 	 */
 	public function matching( string $url, string $locale, ?ExclusionSubject $subject = null ): ?array {
 		$rules = $this->config->all()['excluded_paths'];
+
+		// A page switched off for a language is the more specific statement, and wins over any rule:
+		// somebody said this page, in this language, does not exist.
+		if ( null !== $this->modes && $this->modes->anyDisabled() ) {
+			$subject = $subject ?? $this->subjectFromUrl( $url );
+
+			if ( '' !== $subject->objectId && $this->modes->isDisabled( $subject->objectType, $subject->objectId, $locale ) ) {
+				return array(
+					'kind'          => 'page',
+					'operator'      => '',
+					'value'         => $subject->objectId,
+					'languages'     => array( $locale ),
+					'behavior'      => self::NOT_FOUND,
+					'hide_switcher' => false,
+				);
+			}
+		}
 
 		if ( array() === $rules ) {
 			return null;

@@ -18,18 +18,20 @@ final class ExclusionSubject
         public readonly bool $isCollectionIndex = false,
         public readonly ?string $taxonomy = null,
         public readonly bool $isTerm = false,
-        public readonly bool $isTaxonomyIndex = false
+        public readonly bool $isTaxonomyIndex = false,
+        public readonly string $objectId = '',
+        public readonly string $objectType = ''
     ) {
     }
 
-    public static function forEntry(string $collection, string $url = ''): self
+    public static function forEntry(string $collection, string $url = '', string $objectId = ''): self
     {
-        return new self($url, $collection, true);
+        return new self($url, $collection, true, false, null, false, false, $objectId, $objectId === '' ? '' : 'entry');
     }
 
-    public static function forTerm(string $taxonomy, string $url = ''): self
+    public static function forTerm(string $taxonomy, string $url = '', string $objectId = ''): self
     {
-        return new self($url, null, false, false, $taxonomy, true);
+        return new self($url, null, false, false, $taxonomy, true, false, $objectId, $objectId === '' ? '' : 'term');
     }
 
     public static function forCollectionIndex(string $collection, string $url): self

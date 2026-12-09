@@ -59,11 +59,11 @@ class SubjectResolver
                 }
             }
 
-            return ExclusionSubject::forEntry((string) $data->collectionHandle(), $url);
+            return ExclusionSubject::forEntry((string) $data->collectionHandle(), $url, (string) $data->id());
         }
 
         if ($data instanceof Term) {
-            return ExclusionSubject::forTerm((string) $data->taxonomyHandle(), $url);
+            return ExclusionSubject::forTerm((string) $data->taxonomyHandle(), $url, (string) $data->id());
         }
 
         $path = $this->normalize((string) parse_url($url, PHP_URL_PATH));

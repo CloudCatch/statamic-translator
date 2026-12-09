@@ -1,5 +1,5 @@
 {
-    "name": "localepro/statamic",
+    "name": "localepro/localepro",
     "autoload": {
         "psr-4": {
             "Localepro\\Statamic\\": "src"
@@ -25,7 +25,8 @@
     "extra": {
         "statamic": {
             "name": "LocalePro",
-            "description": "Automatic multilingual translation. Translate remotely once, serve locally forever."
+            "description": "Automatic multilingual translation. Translate remotely once, serve locally forever.",
+            "slug": "localepro"
         },
         "laravel": {
             "providers": [

@@ -14,8 +14,10 @@ use Statamic\Events\TermSaved;
  */
 final class KeepSlugsInStep
 {
-    public function __construct(private readonly SlugService $slugs)
-    {
+    public function __construct(
+        private readonly SlugService $slugs,
+        private readonly \Localepro\Statamic\Database\PageModeRepository $modes
+    ) {
     }
 
     public function handle(EntrySaved|EntryDeleted|TermSaved|TermDeleted $event): void
@@ -24,6 +26,7 @@ final class KeepSlugsInStep
 
         if ($event instanceof EntryDeleted || $event instanceof TermDeleted) {
             $this->slugs->forget($object);
+            $this->modes->forget($object instanceof \Statamic\Contracts\Taxonomies\Term ? 'term' : 'entry', (string) $object->id());
 
             return;
         }

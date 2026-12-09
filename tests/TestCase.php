@@ -12,11 +12,14 @@ use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Stache;
+use Statamic\Facades\User;
+use Statamic\Testing\Concerns\FakesRoles;
 use Statamic\Testing\AddonTestCase;
 
 abstract class TestCase extends AddonTestCase
 {
     use RefreshDatabase;
+    use FakesRoles;
 
     protected string $addonServiceProvider = ServiceProvider::class;
 
@@ -48,6 +51,8 @@ abstract class TestCase extends AddonTestCase
             File::deleteDirectory($content . '/' . $directory);
         }
 
+        File::deleteDirectory(__DIR__ . '/__fixtures__/users');
+
         try {
             Stache::clear();
         } catch (\Throwable) {
@@ -58,6 +63,44 @@ abstract class TestCase extends AddonTestCase
         if ($errors !== [] && ! $this->expectsLoggedErrors) {
             $this->fail("The addon logged errors while the test ran:\n" . $this->logger->dump());
         }
+    }
+
+    /**
+     * Sign in to the control panel as a super user.
+     */
+    protected function actAsSuper(): \Statamic\Contracts\Auth\User
+    {
+        $user = User::make()->email('super@example.test')->makeSuper();
+        $user->save();
+
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    /**
+     * Sign in as someone who holds exactly these permissions.
+     *
+     * @param string[] $permissions
+     */
+    protected function actAsWith(array $permissions): \Statamic\Contracts\Auth\User
+    {
+        $this->setTestRole('localepro-tester', $permissions === [] ? ['access cp'] : array_merge(['access cp'], $permissions));
+
+        $user = User::make()->email('user' . uniqid() . '@example.test')->assignRole('localepro-tester');
+        $user->save();
+
+        $this->actingAs($user);
+
+        return $user;
+    }
+
+    /**
+     * Ask a control panel page for its Inertia payload.
+     */
+    protected function inertia(string $uri): \Illuminate\Testing\TestResponse
+    {
+        return $this->withHeaders(['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'])->get($uri);
     }
 
     /**
@@ -103,5 +146,6 @@ abstract class TestCase extends AddonTestCase
         $app['config']->set('localepro.enabled', ['es', 'fr']);
         $app['config']->set('localepro.allow_provider_outside_production', true);
         $app['config']->set('cache.default', 'array');
+        $app['config']->set('statamic.editions.pro', true);
     }
 }

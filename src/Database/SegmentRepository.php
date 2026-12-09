@@ -78,6 +78,43 @@ final class SegmentRepository
         return $found;
     }
 
+    public function findId(string $sourceLocale, string $sourceHash, string $context): int
+    {
+        return (int) DB::table(Tables::segments())
+            ->where('source_locale', $sourceLocale)
+            ->where('source_hash', $sourceHash)
+            ->where('context', $context)
+            ->value('id');
+    }
+
+    /**
+     * The ids of segments with a given context, per locale, keyed by hash.
+     *
+     * @return array<int, object>
+     */
+    public function eachBatch(int $afterId, int $limit): array
+    {
+        return DB::table(Tables::segments())->where('id', '>', $afterId)->orderBy('id')->limit($limit)->get()->all();
+    }
+
+    /**
+     * Correct a segment's identity after its source text was rewritten.
+     *
+     * @return bool False when another segment already holds that identity.
+     */
+    public function updateIdentity(int $id, string $normalized, string $sourceHash): bool
+    {
+        try {
+            return DB::table(Tables::segments())->where('id', $id)->update([
+                'normalized_text' => $normalized,
+                'source_hash'     => $sourceHash,
+                'updated_at'      => now(),
+            ]) > 0;
+        } catch (\Illuminate\Database\QueryException) {
+            return false;
+        }
+    }
+
     public function find(int $id): ?object
     {
         return DB::table(Tables::segments())->where('id', $id)->first();

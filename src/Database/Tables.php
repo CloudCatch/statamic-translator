@@ -23,6 +23,11 @@ final class Tables
         return self::prefix() . 'slugs';
     }
 
+    public static function pageModes(): string
+    {
+        return self::prefix() . 'page_modes';
+    }
+
     private static function prefix(): string
     {
         return (string) config('localepro.table_prefix', 'localepro_');
