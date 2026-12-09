@@ -44,7 +44,8 @@ final class TranslateResponse
         private readonly FloatingSwitcher $floating,
         private readonly SwitcherAssets $assets,
         private readonly TranslationService $translator,
-        private readonly LanguageRedirector $redirector
+        private readonly LanguageRedirector $redirector,
+        private readonly \Localepro\Statamic\SEO\SitemapLocalizer $sitemaps
     ) {
     }
 
@@ -163,6 +164,12 @@ final class TranslateResponse
             return $this->keepLanguageOnRedirect($response);
         }
 
+        if ($this->isSitemap($request, $response)) {
+            $response->setContent($this->sitemaps->localize((string) $response->getContent()));
+
+            return $response;
+        }
+
         $this->addHeaders($response);
         $this->redirector->remember($request, $response);
 
@@ -201,6 +208,15 @@ final class TranslateResponse
         }
 
         return $response;
+    }
+
+    private function isSitemap(Request $request, Response $response): bool
+    {
+        return $request->getMethod() === 'GET'
+            && $response->getStatusCode() === 200
+            && ! $this->context->isTranslated()
+            && \Localepro\Statamic\SEO\SitemapLocalizer::isSitemapPath($request->getPathInfo())
+            && str_contains(strtolower((string) $response->headers->get('Content-Type', '')), 'xml');
     }
 
     private function floatingMarkup(): string
