@@ -27,6 +27,9 @@ use Localepro\Statamic\Http\LaravelTransport;
 use Localepro\Statamic\Http\Middleware\RedirectToPreferredLanguage;
 use Localepro\Statamic\Http\Middleware\TranslateResponse;
 use Localepro\Statamic\Console\SlugCommand;
+use Localepro\Statamic\Console\WarmCommand;
+use Localepro\Statamic\Listeners\WarmSavedEntry;
+use Localepro\Statamic\Queue\PageWarmer;
 use Localepro\Statamic\Console\SlugsCommand;
 use Localepro\Statamic\Language\SlugService;
 use Localepro\Statamic\Listeners\KeepSlugsInStep;
@@ -92,10 +95,11 @@ class ServiceProvider extends AddonServiceProvider
     protected $commands = [
         SlugCommand::class,
         SlugsCommand::class,
+        WarmCommand::class,
     ];
 
     protected $listen = [
-        EntrySaved::class   => [KeepSlugsInStep::class],
+        EntrySaved::class   => [KeepSlugsInStep::class, WarmSavedEntry::class],
         EntryDeleted::class => [KeepSlugsInStep::class],
         TermSaved::class    => [KeepSlugsInStep::class],
         TermDeleted::class  => [KeepSlugsInStep::class],
@@ -137,6 +141,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(SeoManager::class);
         $this->app->scoped(SlugService::class);
         $this->app->scoped(StaticPages::class);
+        $this->app->scoped(PageWarmer::class);
         $this->app->scoped(Invalidator::class);
         $this->app->scoped(MemoryFormats::class);
         $this->app->scoped(MemoryExporter::class);
