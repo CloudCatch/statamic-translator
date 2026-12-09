@@ -132,7 +132,7 @@ final class TranslateResponse
      */
     private function isFrontendRequest(Request $request): bool
     {
-        return ! app()->runningInConsole() || app()->runningUnitTests();
+        return ! app()->runningInConsole() || app()->runningUnitTests() || $request->attributes->get(\Localepro\Statamic\Queue\PageWarmer::ATTRIBUTE, false) === true;
     }
 
     /**

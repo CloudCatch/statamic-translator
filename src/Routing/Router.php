@@ -141,6 +141,8 @@ final class Router
         }
 
         $segments    = explode('/', $core);
+        $hasEntries  = $this->slugIndex->hasAny($locale, SlugIndexRepository::TYPE_ENTRY);
+        $hasTerms    = $this->slugIndex->hasAny($locale, SlugIndexRepository::TYPE_TERM);
         $entryParent = '';
         $termParent  = '';
         $changed     = false;
@@ -156,7 +158,7 @@ final class Router
         foreach ($segments as $index => $segment) {
             // Entries first: a segment that is both an entry slug and a term slug is far more
             // likely a page, and a term page is anchored by its base segment either way.
-            $row = $this->slugIndex->resolveSegment($locale, SlugIndexRepository::TYPE_ENTRY, $segment, $entryParent);
+            $row = $hasEntries ? $this->slugIndex->resolveSegment($locale, SlugIndexRepository::TYPE_ENTRY, $segment, $entryParent) : null;
 
             if ($row !== null) {
                 $segments[$index] = (string) $row->source_slug;
@@ -166,7 +168,7 @@ final class Router
                 continue;
             }
 
-            $row = $this->slugIndex->resolveSegment($locale, SlugIndexRepository::TYPE_TERM, $segment, $termParent);
+            $row = $hasTerms ? $this->slugIndex->resolveSegment($locale, SlugIndexRepository::TYPE_TERM, $segment, $termParent) : null;
 
             if ($row !== null) {
                 $segments[$index] = (string) $row->source_slug;
