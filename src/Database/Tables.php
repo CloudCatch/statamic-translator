@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+
+namespace Localepro\Statamic\Database;
+
+/**
+ * Table names, so the prefix is configured in one place.
+ */
+final class Tables
+{
+    public static function segments(): string
+    {
+        return self::prefix() . 'segments';
+    }
+
+    public static function translations(): string
+    {
+        return self::prefix() . 'translations';
+    }
+
+    private static function prefix(): string
+    {
+        return (string) config('localepro.table_prefix', 'localepro_');
+    }
+}

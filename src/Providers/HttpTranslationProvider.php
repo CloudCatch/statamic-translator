@@ -150,7 +150,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	 * {@inheritDoc}
 	 */
 	public function isAvailable(): bool {
-		return $this->credentials->is_connected( $this->connectorId() );
+		return $this->credentials->isConnected( $this->connectorId() );
 	}
 
 	/**
@@ -178,7 +178,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 
 		$ids = array_map( 'strval', array_keys( $segments ) );
 
-		$api_key = $this->credentials->api_key( $this->connectorId() );
+		$api_key = $this->credentials->apiKey( $this->connectorId() );
 		if ( '' === $api_key ) {
 			return TranslationBatchResult::failure( $this->getId(), $ids, 'not_configured' );
 		}
@@ -187,7 +187,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 			return TranslationBatchResult::failure( $this->getId(), $ids, 'unsupported_language_pair' );
 		}
 
-		if ( $this->circuit->is_open( $this->getId() ) ) {
+		if ( $this->circuit->isOpen( $this->getId() ) ) {
 			return TranslationBatchResult::failure(
 				$this->getId(),
 				$ids,
@@ -585,7 +585,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 		if ( $response instanceof \Localepro\Statamic\Http\TransportError ) {
 			return array(
 				'body'  => array(),
-				'error' => 'transport: ' . $this->safe( $response->get_error_message(), $api_key ),
+				'error' => 'transport: ' . $this->safe( $response->message, $api_key ),
 			);
 		}
 
@@ -641,16 +641,11 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	 * ask for it only when nobody is waiting on the answer.
 	 */
 	protected function isBackground(): bool {
-		if ( app()->runningInConsole() ) {
-			return true;
-		}
-
-		// A request only gets the longer timeout by proving it is the site's own
-		// warmup fetch; claiming it in a header would let anyone hold a PHP
-		// worker for five times as long as a visitor can.
-		return WarmupToken::verify();
+		// Queue workers and artisan commands are background work. A web request never is, and
+		// nothing a visitor sends can claim otherwise: nobody is waiting on a worker, so it may
+		// wait on the provider, but a visitor's page load may not.
+		return app()->runningInConsole() && ! app()->runningUnitTests();
 	}
-
 	/**
 	 * Make provider text safe to log: credential removed and length bounded.
 	 *

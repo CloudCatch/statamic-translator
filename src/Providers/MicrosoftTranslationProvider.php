@@ -351,7 +351,7 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider {
 
 		$entries = array();
 
-		foreach ( Glossary::entries_for( $this->config->glossary(), $target_locale ) as $term => $translation ) {
+		foreach ( Glossary::entriesFor( $this->config->glossary(), $target_locale ) as $term => $translation ) {
 			if ( $term !== $translation ) {
 				$entries[ $term ] = $translation;
 			}
