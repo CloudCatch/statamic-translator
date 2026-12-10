@@ -41,5 +41,15 @@
     "license": "proprietary",
     "scripts": {
         "test": "phpunit"
-    }
+    },
+    "keywords": [
+        "statamic",
+        "statamic-addon",
+        "translation",
+        "multilingual",
+        "i18n",
+        "deepl",
+        "localization"
+    ],
+    "homepage": "https://localepro.com"
 }
