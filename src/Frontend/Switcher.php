@@ -238,11 +238,31 @@ final class Switcher
             $routes[] = [
                 'locale'  => $locale,
                 'lang'    => Locales::bcp47($locale),
-                'url'     => $locale === $source ? $base : $this->router->translatedUrl($base, $locale, $objectId, $objectType),
+                'url'     => $this->urlFor($locale, $source, $current, $base, $objectId, $objectType),
                 'current' => $locale === $current,
             ];
         }
 
         return $this->routes[$key] = $routes;
+    }
+
+    /**
+     * Where the link for one language goes.
+     *
+     * The page being read, when it lives on a site of its own, links to itself as it is addressed there.
+     * A link to another domain carries the visitor's choice, since a cookie does not cross domains and
+     * the language redirect would otherwise send them straight back.
+     */
+    private function urlFor(string $locale, string $source, string $current, string $base, string $objectId, string $objectType): string
+    {
+        $own = $this->context->ownUrl();
+
+        if ($own !== '' && $locale === $current) {
+            return $own;
+        }
+
+        $url = $locale === $source ? $base : $this->router->translatedUrl($base, $locale, $objectId, $objectType);
+
+        return $this->router->withChoice($url, $locale);
     }
 }

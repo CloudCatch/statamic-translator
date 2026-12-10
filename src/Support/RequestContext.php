@@ -25,6 +25,7 @@ final class RequestContext
     private bool $sourceText = false;
     private string $originalPath = '/';
     private string $sourceUrl = '';
+    private string $ownUrl = '';
 
     /**
      * @param string[] $enabled
@@ -140,8 +141,26 @@ final class RequestContext
         return $this->sourceUrl !== '' ? $this->sourceUrl : url('/');
     }
 
+    /**
+     * Mark the request as a page that lives on a Statamic site of its own: a hand-written page on
+     * its own domain, which is not a translation of anything and has its own address.
+     */
+    public function setOwnUrl(string $url): void
+    {
+        $this->ownUrl = $url;
+    }
+
+    /**
+     * The address of the page in its own language when that is a site of its own, or ''.
+     */
+    public function ownUrl(): string
+    {
+        return $this->ownUrl;
+    }
+
     public function reset(): void
     {
+        $this->ownUrl          = '';
         $this->sourceUrl       = '';
         $this->currentLocale   = null;
         $this->version         = null;
