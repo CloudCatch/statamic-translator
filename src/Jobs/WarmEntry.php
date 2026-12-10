@@ -32,7 +32,7 @@ final class WarmEntry implements ShouldQueue
     {
         $entry = Entry::find($this->entryId);
 
-        if ($entry === null || ! $entry->published() || $entry->absoluteUrl() === null) {
+        if ($entry === null || ! PageWarmer::warmable($entry)) {
             return;
         }
 

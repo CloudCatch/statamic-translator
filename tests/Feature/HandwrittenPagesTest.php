@@ -67,6 +67,14 @@ final class HandwrittenPagesTest extends TestCase
         $this->assertSame(PageModeRepository::AUTO, $modes->modeFor('entry', $id, 'es'));
     }
 
+    public function test_a_version_in_another_language_is_not_warmed_as_source_text(): void
+    {
+        $local = $this->localize();
+
+        $this->assertTrue(\CloudCatch\StatamicTranslator\Queue\PageWarmer::warmable($this->about));
+        $this->assertFalse(\CloudCatch\StatamicTranslator\Queue\PageWarmer::warmable($local));
+    }
+
     public function test_an_automatic_page_is_translated(): void
     {
         $this->localize();

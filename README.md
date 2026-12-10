@@ -4,9 +4,9 @@ Automatic multilingual translation for Statamic. Statamic Translator translates 
 
 Statamic Translator translates your site automatically.
 
-## Status
+![The Translations screen](docs/screenshots/translations.png)
 
-Phases 1 to 4 of the port are done. A site can be served in other languages end to end.
+## How it works
 
 A request for `/es/about` is rewritten to `/about` before Statamic routes it. Statamic renders the page as it always does, and the finished HTML is translated on the way out. Every string is looked up in a request dictionary, then the application cache, then the database. Only what none of them hold goes to a provider, in as few requests as possible, and the result is stored so nobody pays for it twice.
 
@@ -57,6 +57,8 @@ php please translator:slugs prune
 
 **Pages written by hand**
 
+![The Translation panel on an entry](docs/screenshots/entry-panel.png)
+
 Every entry's edit screen has a Translation panel in the sidebar. On the original, each language can be:
 
 - **Automatic translation** (the default).
@@ -94,7 +96,7 @@ The marked region is machine-translated with the same memory, glossary and prote
 Roadmap:
 
 - **Slugs on copy:** offer a translated slug when a hand-written version is made.
-- Phase 6 remainder: Marketplace listing, screenshots and a tagged release.
+- Marketplace listing and a tagged release (copy is in `docs/MARKETPLACE.md`).
 - Not yet ported from the WordPress plugin: interpolation recipes, DeepL glossary sync, quality-upgrade pass, page inventories, AI refinement, PDF output.
 
 ## Configuration

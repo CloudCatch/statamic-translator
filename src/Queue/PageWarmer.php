@@ -25,6 +25,15 @@ final class PageWarmer
     }
 
     /**
+     * Whether an entry is source text worth warming. A version written in another language is
+     * served as written; translating it as though it were the source fills the memory with nonsense.
+     */
+    public static function warmable(\Statamic\Contracts\Entries\Entry $entry): bool
+    {
+        return $entry->published() && $entry->isRoot() && $entry->absoluteUrl() !== null;
+    }
+
+    /**
      * @return int|null The response status, or null when the page does not exist in that language.
      */
     public function warm(string $sourceUrl, string $locale): ?int
