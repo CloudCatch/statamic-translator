@@ -141,4 +141,17 @@ final class DomainSitesTest extends TestCase
 
         $this->get('http://es.example.test/sobre')->assertNotFound();
     }
+
+    public function test_marked_template_text_is_translated_on_a_domain_page_written_by_hand(): void
+    {
+        $this->about->set('template', 'hybrid')->save();
+        $this->about->in('es')->set('template', 'hybrid')->save();
+
+        $html = $this->get('http://es.example.test/sobre')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Sobre nosotros', $html);
+        $this->assertStringContainsString('[es] Read our guide today.', $html);
+        $this->assertStringContainsString('Fixed footer text.', $html);
+        $this->assertStringNotContainsString('[es] Fixed', $html);
+    }
 }

@@ -36,7 +36,7 @@ const explain = (language) => ({
     auto: `The whole page is translated automatically, template text included.`,
     source: `Visitors see the original ${state.value.source} text.`,
     disabled: 'This page does not exist in this language.',
-    custom: `Visitors read the ${language.name} version you write. Only this entry's fields are in ${language.name}: text written in the template, such as headings, buttons and menus, stays in ${state.value.source}.`,
+    custom: `Visitors read the ${language.name} version you write. Only this entry's fields are in ${language.name}: text written in the template, such as headings, buttons and menus, stays in ${state.value.source} unless the template marks it for automatic translation.`,
 }[language.mode] || '');
 
 const load = async () => {
@@ -119,7 +119,7 @@ watch(url, () => {
                     </div>
                     <p class="translator-panel__hint">{{ statusLine }}</p>
                     <p v-if="liveNow" class="translator-panel__note">
-                        Only this entry's fields are in {{ current.name }}. Text written in the template (headings, buttons, menus) is not part of the entry and stays in {{ state.source }}. To translate the whole page, switch back to automatic translation.
+                        Only this entry's fields are in {{ current.name }}. Text written in the template (headings, buttons, menus) stays in {{ state.source }} unless the template marks it with {{ '{{ translator:auto }}' }}. Or switch back to automatic translation to translate the whole page.
                     </p>
                 </div>
 

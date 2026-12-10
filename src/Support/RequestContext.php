@@ -26,6 +26,7 @@ final class RequestContext
     private string $originalPath = '/';
     private string $sourceUrl = '';
     private string $ownUrl = '';
+    private bool $handwritten = false;
 
     /**
      * @param string[] $enabled
@@ -158,8 +159,22 @@ final class RequestContext
         return $this->ownUrl;
     }
 
+    /**
+     * Mark the page as one somebody wrote for this language, served as written.
+     */
+    public function setHandwritten(bool $handwritten): void
+    {
+        $this->handwritten = $handwritten;
+    }
+
+    public function isHandwritten(): bool
+    {
+        return $this->handwritten;
+    }
+
     public function reset(): void
     {
+        $this->handwritten     = false;
         $this->ownUrl          = '';
         $this->sourceUrl       = '';
         $this->currentLocale   = null;

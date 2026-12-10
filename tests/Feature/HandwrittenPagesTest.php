@@ -143,4 +143,50 @@ final class HandwrittenPagesTest extends TestCase
         $this->assertSame('[es] About us', $copy->get('title'));
         $this->assertGreaterThan(0, $result['strings']);
     }
+
+    private function hybridPage(): void
+    {
+        $this->about->set('template', 'hybrid')->save();
+        $this->about->in('es')->set('template', 'hybrid')->save();
+        $this->mode(PageModeRepository::CUSTOM);
+    }
+
+    public function test_marked_template_text_is_translated_on_a_hand_written_page(): void
+    {
+        $this->localize();
+        $this->hybridPage();
+
+        $html = $this->get('/es/sobre')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Sobre nosotros', $html);
+        $this->assertStringContainsString('[es] Read our guide today.', $html);
+        $this->assertStringContainsString('Fixed footer text.', $html);
+        $this->assertStringNotContainsString('[es] Fixed', $html);
+        $this->assertStringNotContainsString('translator:auto', $html);
+    }
+
+    public function test_the_marks_do_nothing_on_an_automatic_page(): void
+    {
+        $this->localize();
+        $this->hybridPage();
+        $this->mode(PageModeRepository::AUTO);
+
+        $html = $this->get('/es/about')->assertOk()->getContent();
+
+        $this->assertStringContainsString('[es] Read our guide today.', $html);
+        $this->assertStringContainsString('[es] Fixed footer text.', $html);
+        $this->assertStringNotContainsString('translator:auto', $html);
+    }
+
+    public function test_the_marks_leave_the_source_language_alone(): void
+    {
+        $this->localize();
+        $this->hybridPage();
+
+        $html = $this->get('/about')->assertOk()->getContent();
+
+        $this->assertStringContainsString('Read our guide today.', $html);
+        $this->assertStringNotContainsString('[es]', $html);
+        $this->assertStringNotContainsString('translator:auto', $html);
+    }
 }

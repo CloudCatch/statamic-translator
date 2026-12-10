@@ -68,6 +68,21 @@ Every entry's edit screen has a Translation panel in the sidebar. On the origina
 
 A language can live under a prefix (`/es`) or on a domain of its own (`es.example.com`): set the site's URL in `sites.yaml` either way. On a domain, the page knows it is Spanish, lists every alternate in hreflang, and the switcher links across domains. A link that leaves the domain carries the visitor's choice (`translator_lang`), which the other domain turns into its own cookie, so the language redirect never sends someone who picked English straight back. Links written inside a page on its own site are left as written.
 
+**Hybrid pages**
+
+A hand-written page is served as written, so text in its template (headings, buttons, menus) stays in the source language. Mark the template text that should still be translated automatically:
+
+```antlers
+{{ translator:auto }}
+    <h2>Where to go from here</h2>
+    <a href="/docs">Read the documentation</a>
+{{ /translator:auto }}
+
+{{ content }}   {{# the entry's own, hand-written field: left as written #}}
+```
+
+The marked region is machine-translated with the same memory, glossary and protected terms as an automatic page. Keep the region to markup you wrote in the template and put the entry's own fields outside it, or they would be translated again. The tag does nothing on automatic pages, which are translated whole, and on the source language.
+
 **Beyond the rendered page**
 
 - **Cached pages:** with static caching on and `auto_redirect` enabled, each page carries a small script that does what the server redirect cannot do on a cache hit: remember the visitor's language and send a first-time visitor to their browser's language. The cached HTML is the same for everyone.
@@ -78,7 +93,6 @@ A language can live under a prefix (`/es`) or on a domain of its own (`es.exampl
 
 Roadmap:
 
-- **Hybrid pages:** hand-written fields where the entry has them, with the leftover template text translated automatically. Template text that is not entry content (labels, buttons, hard-coded copy) stays in the source language on a hand-written page today, because the addon cannot tell template text from text somebody already wrote. The plan is a wrapper the template marks explicitly, such as `{{ translator:auto }} ... {{ /translator:auto }}`.
 - **Slugs on copy:** offer a translated slug when a hand-written version is made.
 - Phase 6 remainder: Marketplace listing, screenshots and a tagged release.
 - Not yet ported from the WordPress plugin: interpolation recipes, DeepL glossary sync, quality-upgrade pass, page inventories, AI refinement, PDF output.
