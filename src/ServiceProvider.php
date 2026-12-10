@@ -104,6 +104,7 @@ class ServiceProvider extends AddonServiceProvider
         TermSaved::class    => [KeepSlugsInStep::class],
         TermDeleted::class  => [KeepSlugsInStep::class],
         UrlInvalidated::class => [InvalidateTranslatedPages::class],
+        \Illuminate\Mail\Events\MessageSending::class => [\Localepro\Statamic\Mail\MailTranslator::class],
     ];
 
     public function register()
@@ -148,6 +149,9 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(MemoryImporter::class);
         $this->app->scoped(MemoryDoctor::class);
         $this->app->scoped(LanguageRedirector::class);
+        $this->app->scoped(\Localepro\Statamic\Mail\InternalRecipients::class);
+        $this->app->scoped(\Localepro\Statamic\Mail\RecipientLocale::class);
+        $this->app->scoped(\Localepro\Statamic\Mail\MailTranslator::class);
         $this->app->scoped(\Localepro\Statamic\Json\JsonRules::class);
         $this->app->scoped(\Localepro\Statamic\Json\JsonTranslator::class);
         $this->app->scoped(\Localepro\Statamic\Translation\DynamicResponses::class);

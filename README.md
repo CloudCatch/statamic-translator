@@ -55,9 +55,15 @@ php please localepro:slugs suggest --locale=es --dry-run  # machine-translate sl
 php please localepro:slugs prune
 ```
 
+**Beyond the rendered page**
+
+- **Cached pages:** with static caching on and `auto_redirect` enabled, each page carries a small script that does what the server redirect cannot do on a cache hit: remember the visitor's language and send a first-time visitor to their browser's language. The cached HTML is the same for everyone.
+- **API, GraphQL and other JSON** (`dynamic`, off by default): a caller names its language with an `X-LocalePro-Locale` header, or by the page it is called from (`Referer`). Only keys that hold prose, markup or a site URL are translated: `title`, `content`, `url` and the like. A person's `name`, slugs, statuses and every key nobody vouched for are left alone. Answered from stored translations only, so a caller can never spend your provider quota; a response with one string memory cannot answer goes out whole in the source language. Extend the key lists with the `localepro_json_*_keys` filters.
+- **Email** (`translate_email`, off by default): a form confirmation reaches a visitor in the language they were reading. A message can name its own language with an `X-LocalePro-Locale` header (removed before sending), a Statamic user's profile language wins for that user, and your team's own addresses never inherit a visitor's language. Mail sent from a queue worker has no page behind it, so it needs the header. Bard and Replicator content is covered by the page translation already: it is HTML by the time it is rendered.
+
 Still to come:
 
-- Phase 5, remaining: client-side language redirect for cached pages, API and GraphQL responses, form and notification emails.
+
 - Phase 6: benchmarks, docs and Marketplace packaging.
 
 **Static caching and sitemaps:** pages are cached under the address the visitor typed, source changes clear their translated copies, and corrections clear the language's pages. Sitemaps gain hreflang alternates and a listing per language. `php please localepro:warm` translates the site ahead of visitors; set `warmup` to do it on save.

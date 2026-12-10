@@ -35,7 +35,7 @@ class SettingsController extends CpController
     private const EDITABLE = [
         'source', 'enabled', 'slugs', 'archive_slugs', 'immediate', 'mt_provider', 'microsoft_region', 'microsoft_cloud',
         'formality', 'auto_redirect', 'excluded_paths', 'protected_terms', 'glossary', 'brand_voice', 'language_instructions',
-        'monthly_character_limit', 'allow_provider_outside_production', 'language_flags',
+        'warmup', 'dynamic', 'translate_email', 'monthly_character_limit', 'allow_provider_outside_production', 'language_flags',
         'switcher_layout', 'switcher_labels', 'switcher_flags', 'switcher_flag_shape',
         'switcher_floating', 'switcher_floating_position', 'switcher_floating_offset', 'switcher_floating_layout',
         'switcher_floating_on_mobile', 'switcher_floating_only_when_alone',
