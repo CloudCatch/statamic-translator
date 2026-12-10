@@ -1,4 +1,5 @@
 <script setup>
+import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
 import { Badge, Button, Header, Input, Select, Textarea } from '@statamic/cms/ui';
@@ -177,9 +178,9 @@ onMounted(() => load(1));
             <div class="lp-grow">
                 <Input v-model="filters.search" placeholder="Search source and translations" @update:model-value="reload" />
             </div>
-            <Select v-model="filters.locale" :options="localeOptions" @update:model-value="load(1)" />
-            <Select v-model="filters.status" :options="statusOptions" @update:model-value="load(1)" />
-            <Select v-model="filters.manual" :options="originOptions" @update:model-value="load(1)" />
+            <ChoiceSelect v-model="filters.locale" :options="localeOptions" @update:model-value="load(1)" />
+            <ChoiceSelect v-model="filters.status" :options="statusOptions" @update:model-value="load(1)" />
+            <ChoiceSelect v-model="filters.manual" :options="originOptions" @update:model-value="load(1)" />
         </div>
 
         <div v-if="canEdit && selected.size" class="lp-bulk">

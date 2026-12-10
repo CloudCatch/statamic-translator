@@ -1,4 +1,5 @@
 <script setup>
+import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, reactive, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
 import { Alert, Badge, Button, Header, Panel, Select, Switch } from '@statamic/cms/ui';
@@ -187,8 +188,8 @@ async function flush() {
             <div class="lp-stack">
                 <div class="lp-toolbar">
                     <div class="lp-fit"><Select v-model="exportOptions.format" :options="formatOptions" /></div>
-                    <div class="lp-fit"><Select v-model="exportOptions.locale" :options="localeOptions" /></div>
-                    <div class="lp-fit"><Select v-model="exportOptions.status" :options="statusOptions" /></div>
+                    <div class="lp-fit"><ChoiceSelect v-model="exportOptions.locale" :options="localeOptions" /></div>
+                    <div class="lp-fit"><ChoiceSelect v-model="exportOptions.status" :options="statusOptions" /></div>
                     <label class="lp-row"><Switch v-model="exportOptions.human" /> Only what a person has touched</label>
                 </div>
                 <div><Button variant="primary" icon="download" text="Download" :href="exportHref" /></div>

@@ -1,4 +1,5 @@
 <script setup>
+import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
 import { Badge, Button, Header, Input, Select } from '@statamic/cms/ui';
@@ -162,7 +163,7 @@ onMounted(() => load(1));
         <template v-else>
             <div class="lp-toolbar">
                 <Select v-model="type" :options="typeOptions" @update:model-value="changeType" />
-                <Select v-model="source" :options="groupOptions" @update:model-value="load(1)" />
+                <ChoiceSelect v-model="source" :options="groupOptions" @update:model-value="load(1)" />
                 <div class="lp-grow"><Input v-model="search" placeholder="Search by title or slug" @update:model-value="reload" /></div>
             </div>
 

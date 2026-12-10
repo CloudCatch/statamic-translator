@@ -1,4 +1,5 @@
 <script setup>
+import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { Head } from '@statamic/cms/inertia';
 import { Alert, Badge, Button, Field, Header, Input, Panel, Select, Switch, Textarea } from '@statamic/cms/ui';
@@ -222,7 +223,7 @@ onMounted(refreshPreview);
                                     <div class="lp-muted">/{{ form.slugs[code] || code }}/about</div>
                                 </td>
                                 <td>
-                                    <Select :model-value="form.formality[code] || ''" :options="registerOptions"
+                                    <ChoiceSelect :model-value="form.formality[code] || ''" :options="registerOptions"
                                             @update:model-value="(v) => (v ? (form.formality[code] = v) : delete form.formality[code])" />
                                 </td>
                                 <td>
@@ -309,7 +310,7 @@ onMounted(refreshPreview);
                 <div class="lp-stack">
                     <div v-for="(row, index) in form.glossary" :key="index" class="lp-row">
                         <input class="lp-input" v-model="row.term" placeholder="Term" />
-                        <div class="lp-fit"><Select v-model="row.locale" :options="localeChoice" /></div>
+                        <div class="lp-fit"><ChoiceSelect v-model="row.locale" :options="localeChoice" /></div>
                         <input class="lp-input" v-model="row.translation" placeholder="Translation (empty = keep as written)" />
                         <Button size="xs" variant="ghost" text="Remove" @click="form.glossary.splice(index, 1)" />
                     </div>
