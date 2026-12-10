@@ -146,6 +146,7 @@ class EntryPanelController extends CpController
         return [
             'isRoot'    => $entry->isRoot(),
             'rootId'    => $root->id(),
+            'source'    => Locales::label($this->config->source()),
             'current'   => $current,
             'languages' => $languages,
             'multisite' => $this->sites->available(),

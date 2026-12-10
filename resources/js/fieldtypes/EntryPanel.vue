@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { Fieldtype } from '@statamic/cms';
-import { Alert, Badge, Button, Select } from '@statamic/cms/ui';
+import { Badge, Button, Select } from '@statamic/cms/ui';
 import { error, get, post, put, success } from '../lib/http.js';
 
 const emit = defineEmits(Fieldtype.emits);
@@ -22,6 +22,14 @@ const modeOptions = (language) => [
 const url = computed(() => props.meta?.url || null);
 const current = computed(() => state.value?.languages.find((l) => l.code === state.value.current));
 const provider = computed(() => state.value?.provider || null);
+const liveNow = computed(() => current.value?.mode === 'custom' && !!current.value?.localization?.published);
+const statusLine = computed(() => {
+    if (!current.value) return '';
+    if (liveNow.value) return 'Visitors read this version, written by hand.';
+    if (current.value.mode === 'custom') return 'Chosen for visitors, but still a draft. Publish it to make it live.';
+
+    return 'Visitors read the automatic translation. Translate and edit this version, then use it instead.';
+});
 
 const load = async () => {
     if (!url.value) return;
@@ -76,89 +84,91 @@ onMounted(load);
 
 <template>
     <div class="translator-panel">
-        <p v-if="!url" class="translator-panel__muted">Save the page first, then choose how each language handles it.</p>
+        <p v-if="!url" class="translator-panel__hint">Save the page first, then choose how each language handles it.</p>
 
         <template v-else-if="state">
-            <!-- A version in another language: translate it from the original. -->
+            <!-- A version in another language -->
             <template v-if="!state.isRoot && current">
-                <p class="translator-panel__lead">
-                    This is the <strong>{{ current.name }}</strong> version, written by hand.
-                    <Badge v-if="current.mode === 'custom' && current.localization?.published" color="green" text="Live" />
-                </p>
+                <div class="translator-panel__status">
+                    <div class="translator-panel__title">
+                        <span>{{ current.name }}</span>
+                        <Badge v-if="liveNow" color="green" text="Live" size="sm" />
+                        <Badge v-else-if="!current.localization?.published" color="amber" text="Draft" size="sm" />
+                        <Badge v-else color="default" text="Not in use" size="sm" />
+                    </div>
+                    <p class="translator-panel__hint">{{ statusLine }}</p>
+                </div>
 
-                <Alert
-                    v-if="current.mode !== 'custom'"
-                    variant="warning"
-                    class="translator-panel__gap"
-                    text="Visitors still see the automatic translation of the original. Use this version to replace it."
-                />
-                <Alert
-                    v-else-if="!current.localization?.published"
-                    variant="warning"
-                    class="translator-panel__gap"
-                    text="This version is a draft, so visitors still see the automatic translation. Publish it to make it live."
-                />
-
-                <div class="translator-panel__stack">
+                <div class="translator-panel__actions">
                     <Button
                         v-if="provider"
-                        :text="busy === 'translate' ? 'Translating…' : `Translate with ${provider}`"
+                        class="translator-panel__button"
+                        :text="busy === 'translate' ? 'Translating…' : `Translate from ${state.source}`"
                         :disabled="!!busy"
                         @click="translate"
                     />
-                    <p v-else class="translator-panel__muted">No translation provider is connected. Add a key to your environment to translate this page in one go.</p>
+                    <p v-if="provider" class="translator-panel__hint">Uses {{ provider }}. Replaces the text in this version; edit any of it afterwards.</p>
+                    <p v-else class="translator-panel__hint">Connect a translation provider in your environment to translate this version in one step.</p>
+                </div>
 
-                    <p v-if="provider" class="translator-panel__muted">Fills every text field from the original. Change any of it afterwards, then save.</p>
-
+                <div class="translator-panel__actions translator-panel__actions--divided">
                     <Button
-                        v-if="current.mode !== 'custom'"
+                        v-if="!liveNow"
+                        class="translator-panel__button"
                         variant="primary"
-                        text="Use this version and publish it"
+                        text="Use this version"
                         :disabled="!!busy"
                         @click="useThisVersion"
                     />
                     <Button
                         v-else
+                        class="translator-panel__button"
                         variant="ghost"
-                        text="Go back to automatic translation"
+                        text="Switch back to automatic translation"
                         :disabled="!!busy"
                         @click="setMode(current, 'auto')"
                     />
+                    <p v-if="!liveNow" class="translator-panel__hint">Publishes it and shows it to visitors instead of the automatic translation.</p>
                 </div>
             </template>
 
-            <p v-else-if="!state.isRoot" class="translator-panel__muted">This site is not one of the languages Statamic Translator translates into.</p>
+            <p v-else-if="!state.isRoot" class="translator-panel__hint">This site is not one of the languages Statamic Translator translates into.</p>
 
-            <!-- The original: choose how each language treats this page. -->
+            <!-- The original: how each language treats this page -->
             <template v-else>
                 <div v-for="language in state.languages" :key="language.code" class="translator-panel__language">
-                    <div class="translator-panel__name">{{ language.native }} <span class="translator-panel__muted">{{ language.code }}</span></div>
+                    <div class="translator-panel__title">
+                        <span>{{ language.name }}</span>
+                    </div>
 
                     <Select
+                        class="translator-panel__select"
                         :model-value="language.mode"
                         :options="modeOptions(language)"
                         :disabled="busy === 'mode-' + language.code"
                         @update:model-value="(mode) => setMode(language, mode)"
                     />
 
-                    <div v-if="language.canHandwrite" class="translator-panel__row">
-                        <template v-if="language.localization">
-                            <a :href="language.localization.editUrl">Edit the {{ language.native }} version</a>
+                    <template v-if="language.canHandwrite">
+                        <div v-if="language.localization" class="translator-panel__link">
+                            <a :href="language.localization.editUrl">Edit the {{ language.name }} version</a>
                             <Badge v-if="!language.localization.published" color="amber" text="Draft" size="sm" />
-                        </template>
+                        </div>
                         <Button
                             v-else
-                            size="sm"
-                            :text="busy === 'copy-' + language.code ? 'Copying…' : `Copy to ${language.native}`"
+                            class="translator-panel__button"
+                            :text="busy === 'copy-' + language.code ? 'Copying…' : `Start a ${language.name} version`"
                             :disabled="!!busy"
                             @click="copy(language)"
                         />
-                    </div>
-                    <p v-else-if="state.multisite" class="translator-panel__muted">No site holds this language yet, so it can only be translated automatically.</p>
+                    </template>
                 </div>
 
-                <p v-if="!state.multisite" class="translator-panel__muted">
-                    To write a language by hand, add a site for it (Statamic Pro, multisite) with the language's address prefix, such as /es.
+                <p v-if="!state.multisite" class="translator-panel__hint">
+                    To write a language by hand, add a site for it (Statamic Pro, multisite).
+                </p>
+                <p v-else-if="state.languages.some((l) => !l.canHandwrite)" class="translator-panel__hint">
+                    Languages without a site can only be translated automatically.
                 </p>
             </template>
         </template>
