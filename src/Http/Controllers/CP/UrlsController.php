@@ -42,6 +42,7 @@ class UrlsController extends CpController
         CpAccess::authorize(CpAccess::SLUGS);
 
         return Inertia::render('translator::Urls/Index', [
+            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
             'locales'     => array_map(fn (string $code): array => [
                 'code'   => $code,
                 'name'   => Locales::label($code),

@@ -1,4 +1,5 @@
 <script setup>
+import ProviderAlerts from '../../lib/ProviderAlerts.vue';
 import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
@@ -6,6 +7,7 @@ import { Badge, Button, Header, Input, Select } from '@statamic/cms/ui';
 import { debounce, error, get, number, post, put, success } from '../../lib/http.js';
 
 const props = defineProps({
+    providerAlerts: { type: Array, default: () => [] },
     locales: { type: Array, required: true },
     collections: { type: Array, default: () => [] },
     taxonomies: { type: Array, default: () => [] },
@@ -152,6 +154,7 @@ onMounted(() => load(1));
 
     <div class="lp-page">
         <Header title="Translated URLs" icon="link" />
+        <ProviderAlerts :alerts="providerAlerts" />
 
         <p class="lp-muted">
             Give a page its own address in each language: <code>/about</code> can be <code>/es/sobre-nosotros</code>.

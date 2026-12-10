@@ -58,6 +58,7 @@ class ToolsController extends CpController
         $statuses = $this->translations->countByStatus();
 
         return Inertia::render('translator::Tools/Index', [
+            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
             'spend'     => $this->guard->summary(),
             'usage'     => $this->usage(),
             'providers' => $this->providers(),

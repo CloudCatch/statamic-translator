@@ -17,6 +17,7 @@ final class ProviderError {
 	public const QUOTA       = 'quota';
 	public const THROTTLED   = 'throttled';
 	public const UNAVAILABLE = 'unavailable';
+	public const AUTH        = 'auth';
 
 	/**
 	 * DeepL's dedicated "this billing period is spent" status.
@@ -35,6 +36,13 @@ final class ProviderError {
 	 *
 	 * @var string[]
 	 */
+	private const AUTH_MARKERS = array(
+		'API key not valid',
+		'API_KEY_INVALID',
+		'invalid api key',
+		'Invalid API key',
+	);
+
 	private const QUOTA_MARKERS = array(
 		'dailyLimitExceeded',
 		'userRateLimitExceeded',
@@ -74,6 +82,11 @@ final class ProviderError {
 			return self::THROTTLED;
 		}
 
+		// A key that is wrong, expired or revoked: DeepL and Google answer 403, Microsoft 401, Google 400 for a malformed key.
+		if ( 401 === $code || 403 === $code || ( 400 === $code && self::matches( $detail, self::AUTH_MARKERS ) ) ) {
+			return self::AUTH;
+		}
+
 		return '';
 	}
 
@@ -83,7 +96,14 @@ final class ProviderError {
 	 * @param string $detail Error text or response body.
 	 */
 	private static function looksLikeQuota( string $detail ): bool {
-		foreach ( self::QUOTA_MARKERS as $marker ) {
+		return self::matches( $detail, self::QUOTA_MARKERS );
+	}
+
+	/**
+	 * @param string[] $markers
+	 */
+	private static function matches( string $detail, array $markers ): bool {
+		foreach ( $markers as $marker ) {
 			if ( str_contains( $detail, $marker ) ) {
 				return true;
 			}

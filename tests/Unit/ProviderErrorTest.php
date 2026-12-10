@@ -63,4 +63,11 @@ final class ProviderErrorTest extends TestCase {
 	public function test_a_200_is_not_an_error(): void {
 		$this->assertSame( '', ProviderError::classify( 200, '' ) );
 	}
+
+	public function test_a_rejected_key_is_an_auth_error(): void {
+		$this->assertSame( ProviderError::AUTH, ProviderError::classify( 403, 'Forbidden' ) );
+		$this->assertSame( ProviderError::AUTH, ProviderError::classify( 401, 'Access denied due to invalid subscription key.' ) );
+		$this->assertSame( ProviderError::AUTH, ProviderError::classify( 400, 'API key not valid. Please pass a valid API key.' ) );
+		$this->assertSame( '', ProviderError::classify( 400, 'Bad request' ) );
+	}
 }

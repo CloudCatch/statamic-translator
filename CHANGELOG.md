@@ -5,7 +5,7 @@
 First release.
 
 - Translates the final rendered HTML once, stores it in your own database, and serves it locally.
-- DeepL, Google Cloud Translation and Microsoft Translator, with a circuit breaker, a monthly spend ceiling and usage tracking.
+- DeepL, Google Cloud Translation and Microsoft Translator, with a circuit breaker, a warning on every Translator page when a key is rejected or credit runs out, a monthly spend ceiling and usage tracking.
 - Language-prefixed URLs, translated slugs, hreflang and x-default, per-page and rule-based exclusions, language redirect.
 - Language switcher: Antlers tag, Blade component and an optional floating corner switcher.
 - Control panel: translation editor, URL manager, settings, tools (import and export as JSONL, CSV and XLIFF, Weglot import).

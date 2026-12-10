@@ -41,6 +41,7 @@ class TranslationsController extends CpController
         CpAccess::authorize(CpAccess::VIEW);
 
         return Inertia::render('translator::Translations/Index', [
+            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
             'locales'  => $this->localeOptions(),
             'statuses' => TranslationStatus::values(),
             'canEdit'  => CpAccess::can(CpAccess::EDIT),
