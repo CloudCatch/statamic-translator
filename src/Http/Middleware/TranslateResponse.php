@@ -45,7 +45,8 @@ final class TranslateResponse
         private readonly SwitcherAssets $assets,
         private readonly TranslationService $translator,
         private readonly LanguageRedirector $redirector,
-        private readonly \Localepro\Statamic\SEO\SitemapLocalizer $sitemaps
+        private readonly \Localepro\Statamic\SEO\SitemapLocalizer $sitemaps,
+        private readonly \Localepro\Statamic\Frontend\ClientRedirect $clientRedirect
     ) {
     }
 
@@ -197,7 +198,7 @@ final class TranslateResponse
         // Last, so nothing above can touch what the switcher and the head signals contribute. The
         // corner switcher is asked first: rendering it is what tells the assets a switcher is here.
         $floating = $this->floatingMarkup();
-        $head     = $this->assets->styleTag();
+        $head     = $this->clientRedirect->scriptTag($request, $response->getStatusCode()) . $this->assets->styleTag();
         $body     = $this->assets->scriptTag() . $floating;
 
         $response->setContent($this->seo->apply($html, $head, $body));
