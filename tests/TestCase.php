@@ -147,5 +147,6 @@ abstract class TestCase extends AddonTestCase
         $app['config']->set('translator.allow_provider_outside_production', true);
         $app['config']->set('cache.default', 'array');
         $app['config']->set('statamic.editions.pro', true);
+        $app['config']->set('statamic.system.multisite', true);
     }
 }

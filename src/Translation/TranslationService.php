@@ -42,6 +42,7 @@ final class TranslationService
 
     /** Only use what memory already holds; never call a provider. */
     private bool $memoryOnly = false;
+    private bool $forceImmediate = false;
 
     /** Strings left untranslated because of memory-only mode. */
     private int $deferred = 0;
@@ -103,6 +104,28 @@ final class TranslationService
         } finally {
             $this->memoryOnly = $previousMode;
             $this->deferred   = $previousDeferred + $this->deferred;
+        }
+    }
+
+    /**
+     * Run work that has to wait for the provider, whatever the site's first-visit setting says.
+     *
+     * An editor who asks for a page to be translated is waiting for the answer on purpose.
+     *
+     * @template T
+     * @param callable(): T $work
+     * @return T
+     */
+    public function immediately(callable $work)
+    {
+        $previous = $this->forceImmediate;
+
+        $this->forceImmediate = true;
+
+        try {
+            return $work();
+        } finally {
+            $this->forceImmediate = $previous;
         }
     }
 
@@ -307,7 +330,7 @@ final class TranslationService
             $this->deferred += count($missing);
             $metrics->add('segments.deferred', count($missing));
             $this->cache->putMisses($target, $missing);
-        } elseif ($this->config->all()['immediate']) {
+        } elseif ($this->forceImmediate || $this->config->all()['immediate']) {
             $this->translateMissing($missing, $unique, $source, $target, $effective);
         } else {
             $this->cache->putMisses($target, $missing);

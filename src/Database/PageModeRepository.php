@@ -6,25 +6,74 @@ namespace CloudCatch\StatamicTranslator\Database;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Which pages do not exist in which languages.
+ * How each page is handled in each language.
  *
- * The default needs no row: a page is translated automatically. A row says "not in this
- * language", and the pipeline then answers 404 for it and leaves it out of hreflang, the
- * switcher and the language redirect.
+ * The default needs no row: a page is translated automatically. A row names another way:
+ *
+ * - `disabled`: not in this language. The pipeline answers 404 and leaves the page out of
+ *   hreflang, the switcher and the language redirect.
+ * - `source`: not translated. The page is reachable in the language but shows its source text.
+ * - `custom`: written by hand. The language has its own Statamic localization of the entry, and
+ *   that is what visitors get, untouched by the machine.
  */
 final class PageModeRepository
 {
     public const DISABLED = 'disabled';
+    public const SOURCE   = 'source';
+    public const CUSTOM   = 'custom';
+    public const AUTO     = 'auto';
 
-    /** @var array<string, array<string, bool>>|null */
+    public const MODES = [self::DISABLED, self::SOURCE, self::CUSTOM];
+
+    /** @var array<string, array<string, string>>|null */
     private ?array $memo = null;
 
     /**
-     * Whether any page is switched off anywhere, so a site with none pays nothing to ask.
+     * Whether any page has a mode of its own anywhere, so a site with none pays nothing to ask.
      */
-    public function anyDisabled(): bool
+    public function any(): bool
     {
         return $this->loaded() !== [];
+    }
+
+    /**
+     * Whether any page is written by hand in any language. Asked about every link on a page, so
+     * a site without one pays for nothing.
+     */
+    public function anyCustom(): bool
+    {
+        foreach ($this->loaded() as $locales) {
+            if (in_array(self::CUSTOM, $locales, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function anyDisabled(): bool
+    {
+        return $this->any();
+    }
+
+    /**
+     * The mode a page has in a language: one of the MODES, or AUTO.
+     */
+    public function modeFor(string $objectType, string $objectId, string $locale): string
+    {
+        if ($objectId === '') {
+            return self::AUTO;
+        }
+
+        return $this->loaded()[$objectType . '|' . $objectId][$locale] ?? self::AUTO;
+    }
+
+    /**
+     * @return array<string, string> Language => mode, for the languages that have one.
+     */
+    public function modesFor(string $objectType, string $objectId): array
+    {
+        return $this->loaded()[$objectType . '|' . $objectId] ?? [];
     }
 
     public function isDisabled(string $objectType, string $objectId, string $locale): bool
@@ -33,7 +82,7 @@ final class PageModeRepository
             return false;
         }
 
-        return $this->loaded()[$objectType . '|' . $objectId][$locale] ?? false;
+        return $this->modeFor($objectType, $objectId, $locale) === self::DISABLED;
     }
 
     /**
@@ -41,7 +90,7 @@ final class PageModeRepository
      */
     public function disabledLocales(string $objectType, string $objectId): array
     {
-        return array_keys($this->loaded()[$objectType . '|' . $objectId] ?? []);
+        return array_keys(array_filter($this->modesFor($objectType, $objectId), fn (string $mode): bool => $mode === self::DISABLED));
     }
 
     /**
@@ -69,13 +118,20 @@ final class PageModeRepository
 
     public function set(string $objectType, string $objectId, string $locale, bool $disabled): void
     {
+        $this->setMode($objectType, $objectId, $locale, $disabled ? self::DISABLED : self::AUTO);
+    }
+
+    public function setMode(string $objectType, string $objectId, string $locale, string $mode): void
+    {
         $query = DB::table(Tables::pageModes())->where('object_type', $objectType)->where('object_id', $objectId)->where('locale', $locale);
 
-        if ($disabled) {
-            if (! $query->exists()) {
+        if (in_array($mode, self::MODES, true)) {
+            if ($query->exists()) {
+                $query->update(['mode' => $mode, 'updated_at' => now()]);
+            } else {
                 DB::table(Tables::pageModes())->insert([
                     'object_type' => $objectType, 'object_id' => $objectId, 'locale' => $locale,
-                    'mode' => self::DISABLED, 'created_at' => now(), 'updated_at' => now(),
+                    'mode' => $mode, 'created_at' => now(), 'updated_at' => now(),
                 ]);
             }
         } else {
@@ -96,7 +152,7 @@ final class PageModeRepository
      * Every row, once per request. A site switches a handful of pages off, so this is small, and it
      * is asked about every link on every page.
      *
-     * @return array<string, array<string, bool>>
+     * @return array<string, array<string, string>>
      */
     private function loaded(): array
     {
@@ -107,8 +163,8 @@ final class PageModeRepository
         $memo = [];
 
         try {
-            foreach (DB::table(Tables::pageModes())->where('mode', self::DISABLED)->get(['object_type', 'object_id', 'locale']) as $row) {
-                $memo[$row->object_type . '|' . $row->object_id][$row->locale] = true;
+            foreach (DB::table(Tables::pageModes())->get(['object_type', 'object_id', 'locale', 'mode']) as $row) {
+                $memo[$row->object_type . '|' . $row->object_id][$row->locale] = (string) $row->mode;
             }
         } catch (\Throwable) {
             // No table yet, as before the migration has run: every page is available.
