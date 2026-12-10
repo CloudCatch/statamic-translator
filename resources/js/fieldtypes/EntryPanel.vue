@@ -9,6 +9,7 @@ const props = defineProps(Fieldtype.props);
 const { expose } = Fieldtype.use(emit, props);
 defineExpose(expose);
 
+const autoTag = '{{ translator:auto }}';
 const state = ref(null);
 const busy = ref('');
 
@@ -119,7 +120,7 @@ watch(url, () => {
                     </div>
                     <p class="translator-panel__hint">{{ statusLine }}</p>
                     <p v-if="liveNow" class="translator-panel__note">
-                        Only this entry's fields are in {{ current.name }}. Text written in the template (headings, buttons, menus) stays in {{ state.source }} unless the template marks it with {{ '{{ translator:auto }}' }}. Or switch back to automatic translation to translate the whole page.
+                        Only this entry's fields are in {{ current.name }}. Text written in the template (headings, buttons, menus) stays in {{ state.source }} unless the template marks it with {{ autoTag }}. Or switch back to automatic translation to translate the whole page.
                     </p>
                 </div>
 
