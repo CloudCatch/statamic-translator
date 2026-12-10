@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
  * Which flag, if any, stands for a language.
@@ -13,7 +13,7 @@ use Localepro\Statamic\Support\Locales;
  * rather than a fact. English is spoken in more countries than any other
  * language; Arabic has no country that owns it; Esperanto has none at all.
  * So the map below is the opening position, a site owner can change any of it
- * from Settings, and code can change it through `localepro_language_flag`.
+ * from Settings, and code can change it through `translator_language_flag`.
  *
  * Regions are ISO 3166-1 alpha-2, plus the few subdivisions flag-icons ships
  * (`gb-wls`, `es-ct`) where a subdivision is the honest answer.
@@ -235,7 +235,7 @@ final class Flags {
 		 * @param string $region Region code, or an empty string.
 		 * @param string $locale Locale the flag is for.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_language_flag', $region, $locale );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_language_flag', $region, $locale );
 	}
 
 	/**
@@ -321,9 +321,9 @@ final class Flags {
 		}
 
 		return sprintf(
-			'<img class="localepro-switcher__flag localepro-switcher__flag--%1$s" src="%2$s" alt="" width="20" height="15" loading="lazy" decoding="async" />',
-			\Localepro\Statamic\Support\Xml::escape( $shape ),
-			\Localepro\Statamic\Support\Escape::url( $url )
+			'<img class="translator-switcher__flag translator-switcher__flag--%1$s" src="%2$s" alt="" width="20" height="15" loading="lazy" decoding="async" />',
+			\CloudCatch\StatamicTranslator\Support\Xml::escape( $shape ),
+			\CloudCatch\StatamicTranslator\Support\Escape::url( $url )
 		);
 	}
 

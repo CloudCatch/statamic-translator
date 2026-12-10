@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 use Illuminate\Support\Facades\DB;
 
@@ -16,7 +16,7 @@ final class UsageTracker
 
     public static function table(): string
     {
-        return config('localepro.table_prefix', 'localepro_') . 'usage';
+        return config('translator.table_prefix', 'translator_') . 'usage';
     }
 
     /**

@@ -1,28 +1,28 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Cache\Invalidator;
-use Localepro\Statamic\Cache\TranslationCache;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\MemoryRecord;
-use Localepro\Statamic\HTML\HtmlSegmenter;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Memory\CsvFormat;
-use Localepro\Statamic\Memory\MemoryImporter;
-use Localepro\Statamic\Memory\WeglotMarkup;
-use Localepro\Statamic\Memory\XliffDocument;
-use Localepro\Statamic\Providers\MachineTranslationProviderResolver;
-use Localepro\Statamic\Support\DebugLogger;
-use Localepro\Statamic\Support\MetricsCollector;
-use Localepro\Statamic\Support\SegmentDeduplicator;
-use Localepro\Statamic\Support\Sha256Hasher;
-use Localepro\Statamic\Support\TextNormalizer;
-use Localepro\Statamic\Tests\Support\MockProvider;
-use Localepro\Statamic\Tests\Support\RecordingLogger;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Cache\Invalidator;
+use CloudCatch\StatamicTranslator\Cache\TranslationCache;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\HTML\HtmlSegmenter;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Memory\CsvFormat;
+use CloudCatch\StatamicTranslator\Memory\MemoryImporter;
+use CloudCatch\StatamicTranslator\Memory\WeglotMarkup;
+use CloudCatch\StatamicTranslator\Memory\XliffDocument;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
+use CloudCatch\StatamicTranslator\Support\DebugLogger;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\SegmentDeduplicator;
+use CloudCatch\StatamicTranslator\Support\Sha256Hasher;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
+use CloudCatch\StatamicTranslator\Tests\Support\RecordingLogger;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 
 /**
  * A site leaving Weglot brings its translations along.
@@ -31,11 +31,11 @@ use Localepro\Statamic\Translation\TranslationService;
  * the CSV describe the same strings, so anything the two disagree on is a
  * reading error on our side.
  *
- * @covers \Localepro\Statamic\Memory\WeglotMarkup
- * @covers \Localepro\Statamic\Memory\XliffDocument
- * @covers \Localepro\Statamic\Memory\CsvFormat
+ * @covers \CloudCatch\StatamicTranslator\Memory\WeglotMarkup
+ * @covers \CloudCatch\StatamicTranslator\Memory\XliffDocument
+ * @covers \CloudCatch\StatamicTranslator\Memory\CsvFormat
  */
-final class WeglotImportTest extends \Localepro\Statamic\Tests\TestCase {
+final class WeglotImportTest extends \CloudCatch\StatamicTranslator\Tests\TestCase {
 
 	private const XLIFF = __DIR__ . '/../Fixtures/weglot-en_es.xliff';
 	private const CSV   = __DIR__ . '/../Fixtures/weglot-en_es.csv';
@@ -47,9 +47,9 @@ final class WeglotImportTest extends \Localepro\Statamic\Tests\TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 
-		\Localepro\Statamic\Tests\Support\Options::set( array(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set( array(
 				'source'    => 'en',
 				'enabled'   => array( 'es' ),
 				'immediate' => true,

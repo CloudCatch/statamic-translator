@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Dto\Segment;
-use Localepro\Statamic\Support\SegmentDeduplicator;
-use Localepro\Statamic\Support\Sha256Hasher;
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Dto\Segment;
+use CloudCatch\StatamicTranslator\Support\SegmentDeduplicator;
+use CloudCatch\StatamicTranslator\Support\Sha256Hasher;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\SegmentDeduplicator
+ * @covers \CloudCatch\StatamicTranslator\Support\SegmentDeduplicator
  */
 final class SegmentDeduplicatorTest extends TestCase {
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 /**
  * Reads deployment configuration from the environment.

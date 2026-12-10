@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http;
+namespace CloudCatch\StatamicTranslator\Http;
 
 /**
  * Immutable HTTP response as seen by providers.

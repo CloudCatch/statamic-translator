@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers\Locale;
+namespace CloudCatch\StatamicTranslator\Providers\Locale;
 
 /**
  * Maps WordPress locales to Google Cloud Translation (v2) language codes.

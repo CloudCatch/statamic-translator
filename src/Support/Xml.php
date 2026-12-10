@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 /**
  * XML escaping for the XLIFF writer.

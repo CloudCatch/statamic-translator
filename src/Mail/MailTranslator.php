@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Mail;
+namespace CloudCatch\StatamicTranslator\Mail;
 
 use Illuminate\Mail\Events\MessageSending;
-use Localepro\Statamic\HTML\LinkRewriter;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Translation\TranslationService;
-use Localepro\Statamic\Contracts\Logger;
+use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
 use Symfony\Component\Mime\Email;
 use Throwable;
 
@@ -77,7 +77,7 @@ final class MailTranslator
          * Filter whether one message is translated at all. The cheapest way to hold a single email
          * back: a receipt whose wording is a legal matter, a notification another system parses.
          */
-        if (! Hooks::filter('localepro_translate_email', true, $message)) {
+        if (! Hooks::filter('translator_translate_email', true, $message)) {
             return;
         }
 

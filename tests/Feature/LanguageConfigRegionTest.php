@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * The Azure region is stored the way the header wants it, or not at all.
  *
- * @covers \Localepro\Statamic\Language\LanguageConfigRepository
+ * @covers \CloudCatch\StatamicTranslator\Language\LanguageConfigRepository
  */
 final class LanguageConfigRegionTest extends TestCase {
 
@@ -19,7 +19,7 @@ final class LanguageConfigRegionTest extends TestCase {
 	 * @param mixed $region What was submitted.
 	 */
 	private function stored( mixed $region ): string {
-		\Localepro\Statamic\Tests\Support\Options::set( array( 'source' => 'en' ) );
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set( array( 'source' => 'en' ) );
 
 		$config = new LanguageConfigRepository();
 		$config->save( array( 'microsoft_region' => $region ) );
@@ -28,7 +28,7 @@ final class LanguageConfigRegionTest extends TestCase {
 	}
 
 	public function test_a_global_resource_has_no_region(): void {
-		\Localepro\Statamic\Tests\Support\Options::set( array( 'source' => 'en' ) );
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set( array( 'source' => 'en' ) );
 
 		$this->assertSame( '', ( new LanguageConfigRepository() )->all()['microsoft_region'] );
 	}
@@ -46,7 +46,7 @@ final class LanguageConfigRegionTest extends TestCase {
 	}
 
 	public function test_the_cloud_is_kept_only_when_it_names_one(): void {
-		\Localepro\Statamic\Tests\Support\Options::set( array( 'source' => 'en' ) );
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set( array( 'source' => 'en' ) );
 
 		$config = new LanguageConfigRepository();
 		$config->save( array( 'microsoft_cloud' => 'Government' ) );

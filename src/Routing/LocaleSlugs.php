@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Routing;
+namespace CloudCatch\StatamicTranslator\Routing;
 
 /**
  * Translates between a locale and the URL segment it is served from.

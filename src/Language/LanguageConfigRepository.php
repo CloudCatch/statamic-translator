@@ -1,26 +1,26 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Language;
+namespace CloudCatch\StatamicTranslator\Language;
 
-use Localepro\Statamic\Cache\TranslationCache;
-use Localepro\Statamic\Frontend\Flags;
-use Localepro\Statamic\Frontend\FloatingSwitcher;
-use Localepro\Statamic\Frontend\SwitcherOptions;
-use Localepro\Statamic\Media\UrlRules;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\LocaleSlugs;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\SafePattern;
+use CloudCatch\StatamicTranslator\Cache\TranslationCache;
+use CloudCatch\StatamicTranslator\Frontend\Flags;
+use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
+use CloudCatch\StatamicTranslator\Frontend\SwitcherOptions;
+use CloudCatch\StatamicTranslator\Media\UrlRules;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\LocaleSlugs;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\SafePattern;
 
 /**
  * Reads/writes site-wide language configuration (low-volume, in wp_options).
  */
 final class LanguageConfigRepository {
 
-	public const OPTION = 'localepro_languages';
+	public const OPTION = 'translator_languages';
 
-	private const CACHE_KEY = 'localepro:settings';
+	private const CACHE_KEY = 'translator:settings';
 
 	/**
 	 * Settings changed in this request are held here until the next read.
@@ -343,7 +343,7 @@ final class LanguageConfigRepository {
 		// go rather than left to expire, because a hash that collided across the
 		// two languages would serve a translation of the wrong original.
 		if ( $source_changed ) {
-			app( \Localepro\Statamic\Cache\TranslationCache::class )->flush();
+			app( \CloudCatch\StatamicTranslator\Cache\TranslationCache::class )->flush();
 		}
 	}
 
@@ -373,7 +373,7 @@ final class LanguageConfigRepository {
 		 *
 		 * @param string $locale Source locale.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_assumed_source', $locale );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_assumed_source', $locale );
 	}
 
 	/**
@@ -690,7 +690,7 @@ final class LanguageConfigRepository {
 	 *
 	 * '' is not "public": a region whose name starts with `usgov` still selects
 	 * Azure Government. Anything else is dropped. The names match
-	 * {@see \Localepro\Statamic\Providers\MicrosoftTranslationProvider::CLOUD_PUBLIC}
+	 * {@see \CloudCatch\StatamicTranslator\Providers\MicrosoftTranslationProvider::CLOUD_PUBLIC}
 	 * and `CLOUD_GOVERNMENT`.
 	 *
 	 * @param mixed $cloud Submitted cloud.
@@ -749,7 +749,7 @@ final class LanguageConfigRepository {
 	 * Settings table name.
 	 */
 	public static function table(): string {
-		return config( 'localepro.table_prefix', 'localepro_' ) . 'settings';
+		return config( 'translator.table_prefix', 'translator_' ) . 'settings';
 	}
 
 	/**
@@ -765,7 +765,7 @@ final class LanguageConfigRepository {
 		$stored = array();
 
 		foreach ( self::DEFAULTS as $key => $default ) {
-			$configured = config( 'localepro.' . $key );
+			$configured = config( 'translator.' . $key );
 
 			if ( null !== $configured ) {
 				$stored[ $key ] = $configured;

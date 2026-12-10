@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
 /**
  * Remembers that a provider asked us to stop calling it.
@@ -12,7 +12,7 @@ namespace Localepro\Statamic\Providers;
  */
 final class ProviderCircuit {
 
-	public const PREFIX = 'localepro_circuit_';
+	public const PREFIX = 'translator_circuit_';
 
 	public const TTL_QUOTA       = 3600;
 	public const TTL_THROTTLED   = 60;
@@ -165,7 +165,7 @@ final class ProviderCircuit {
 		 * @param string $reason  Why it tripped.
 		 * @param string $id      Provider id.
 		 */
-		return max( 1, (int) \Localepro\Statamic\Support\Hooks::filter( 'localepro_circuit_ttl', $default, $reason, $id ) );
+		return max( 1, (int) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_circuit_ttl', $default, $reason, $id ) );
 	}
 
 	/**

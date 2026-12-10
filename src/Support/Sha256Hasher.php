@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
-use Localepro\Statamic\Contracts\Hasher;
+use CloudCatch\StatamicTranslator\Contracts\Hasher;
 
 /**
  * Default {@see Hasher} using sha256 over a NUL-delimited identity tuple.

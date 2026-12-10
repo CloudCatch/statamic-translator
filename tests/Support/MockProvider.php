@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Support;
+namespace CloudCatch\StatamicTranslator\Tests\Support;
 
-use Localepro\Statamic\Contracts\MachineTranslationProvider;
-use Localepro\Statamic\Dto\TranslationBatchResult;
-use Localepro\Statamic\Dto\TranslationResult;
+use CloudCatch\StatamicTranslator\Contracts\MachineTranslationProvider;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationResult;
 
 /**
  * Deterministic in-memory machine-translation provider for tests.

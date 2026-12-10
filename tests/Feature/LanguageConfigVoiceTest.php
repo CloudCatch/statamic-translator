@@ -1,21 +1,21 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * The brand voice and per-language rules reach the prompt as plain prose,
  * no longer than a prompt should carry, and only for languages served.
  *
- * @covers \Localepro\Statamic\Language\LanguageConfigRepository
+ * @covers \CloudCatch\StatamicTranslator\Language\LanguageConfigRepository
  */
 final class LanguageConfigVoiceTest extends TestCase {
 
 	public function test_an_unconfigured_site_has_no_voice_and_no_rules(): void {
-		\Localepro\Statamic\Tests\Support\Options::set( array( 'source' => 'en' ) );
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set( array( 'source' => 'en' ) );
 
 		$config = new LanguageConfigRepository();
 
@@ -25,7 +25,7 @@ final class LanguageConfigVoiceTest extends TestCase {
 	}
 
 	public function test_the_voice_is_plain_text_trimmed_to_size(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'      => 'en',
 				'brand_voice' => "  <p>A <strong>bakery</strong>.</p>\n" . str_repeat( 'x', 3000 ),
@@ -40,7 +40,7 @@ final class LanguageConfigVoiceTest extends TestCase {
 	}
 
 	public function test_rules_are_kept_for_enabled_languages_only_and_blank_ones_are_dropped(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'                => 'en',
 				'enabled'               => array( 'de', 'fr' ),
@@ -61,7 +61,7 @@ final class LanguageConfigVoiceTest extends TestCase {
 	}
 
 	public function test_a_rule_is_cut_to_the_length_a_prompt_should_carry(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'                => 'en',
 				'enabled'               => array( 'de' ),
@@ -76,7 +76,7 @@ final class LanguageConfigVoiceTest extends TestCase {
 	}
 
 	public function test_saving_sanitizes_the_same_way(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'  => 'en',
 				'enabled' => array( 'de' ),

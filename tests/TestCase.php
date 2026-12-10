@@ -1,13 +1,13 @@
 <?php
 
-namespace Localepro\Statamic\Tests;
+namespace CloudCatch\StatamicTranslator\Tests;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\File;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\ServiceProvider;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Tests\Support\RecordingLogger;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\ServiceProvider;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Tests\Support\RecordingLogger;
 use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
@@ -85,9 +85,9 @@ abstract class TestCase extends AddonTestCase
      */
     protected function actAsWith(array $permissions): \Statamic\Contracts\Auth\User
     {
-        $this->setTestRole('localepro-tester', $permissions === [] ? ['access cp'] : array_merge(['access cp'], $permissions));
+        $this->setTestRole('translator-tester', $permissions === [] ? ['access cp'] : array_merge(['access cp'], $permissions));
 
-        $user = User::make()->email('user' . uniqid() . '@example.test')->assignRole('localepro-tester');
+        $user = User::make()->email('user' . uniqid() . '@example.test')->assignRole('translator-tester');
         $user->save();
 
         $this->actingAs($user);
@@ -111,10 +111,10 @@ abstract class TestCase extends AddonTestCase
         $provider ??= new Support\MockProvider(transform: fn (string $text, string $target): string => '[' . $target . '] ' . $text);
 
         $this->app->scoped(
-            \Localepro\Statamic\Providers\MachineTranslationProviderResolver::class,
-            fn ($app) => new \Localepro\Statamic\Providers\MachineTranslationProviderResolver(
+            \CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver::class,
+            fn ($app) => new \CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver(
                 [$provider],
-                $app->make(\Localepro\Statamic\Language\LanguageConfigRepository::class),
+                $app->make(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::class),
                 $app->make(Logger::class)
             )
         );
@@ -142,9 +142,9 @@ abstract class TestCase extends AddonTestCase
         parent::resolveApplicationConfiguration($app);
 
         $app['config']->set('view.paths', [__DIR__ . '/__fixtures__/views']);
-        $app['config']->set('localepro.source', 'en');
-        $app['config']->set('localepro.enabled', ['es', 'fr']);
-        $app['config']->set('localepro.allow_provider_outside_production', true);
+        $app['config']->set('translator.source', 'en');
+        $app['config']->set('translator.enabled', ['es', 'fr']);
+        $app['config']->set('translator.allow_provider_outside_production', true);
         $app['config']->set('cache.default', 'array');
         $app['config']->set('statamic.editions.pro', true);
     }

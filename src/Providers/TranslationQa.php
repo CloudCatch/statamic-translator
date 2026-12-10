@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
  * Decides whether what a provider handed back is plausibly a translation.
@@ -90,7 +90,7 @@ final class TranslationQa {
 		 * @param string      $source_locale Source locale.
 		 * @param string      $target_locale Target locale.
 		 */
-		$verdict = \Localepro\Statamic\Support\Hooks::filter( 'localepro_translation_qa', $verdict, $source, $text, $source_locale, $target_locale );
+		$verdict = \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_translation_qa', $verdict, $source, $text, $source_locale, $target_locale );
 
 		return is_string( $verdict ) && '' !== $verdict ? $verdict : null;
 	}

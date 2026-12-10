@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Mail;
+namespace CloudCatch\StatamicTranslator\Mail;
 
-use Localepro\Statamic\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 use Statamic\Facades\Form;
 use Statamic\Facades\User;
 
@@ -37,7 +37,7 @@ final class InternalRecipients
          * @param bool   $internal Whether it does.
          * @param string $address  Lower-cased address.
          */
-        return (bool) Hooks::filter('localepro_internal_recipient', false, $address);
+        return (bool) Hooks::filter('translator_internal_recipient', false, $address);
     }
 
     /**

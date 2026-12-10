@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
 /**
  * Produces a stable identity hash for a translatable segment.

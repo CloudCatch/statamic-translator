@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Support;
+namespace CloudCatch\StatamicTranslator\Tests\Support;
 
-use Localepro\Statamic\Providers\WpHttpTransport;
+use CloudCatch\StatamicTranslator\Providers\WpHttpTransport;
 use WpOrg\Requests\Exception as Requests_Exception;
 use WpOrg\Requests\Response;
 

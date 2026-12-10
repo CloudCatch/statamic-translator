@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
-use Localepro\Statamic\Dto\Segment;
+use CloudCatch\StatamicTranslator\Dto\Segment;
 
 /**
  * Extracts translatable segments from HTML and re-applies translations.

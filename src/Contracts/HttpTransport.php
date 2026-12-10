@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
-use Localepro\Statamic\Http\Response;
-use Localepro\Statamic\Http\TransportError;
+use CloudCatch\StatamicTranslator\Http\Response;
+use CloudCatch\StatamicTranslator\Http\TransportError;
 
 /**
  * Dispatches a set of POST requests as one operation.

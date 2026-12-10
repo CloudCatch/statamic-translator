@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\TermProtector;
+use CloudCatch\StatamicTranslator\Support\TermProtector;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\TermProtector
+ * @covers \CloudCatch\StatamicTranslator\Support\TermProtector
  */
 final class TermProtectorTest extends TestCase {
 

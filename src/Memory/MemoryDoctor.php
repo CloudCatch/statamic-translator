@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
-use Localepro\Statamic\Contracts\Hasher;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\TranslationStatus;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Contracts\Hasher;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 /**
  * Finds the ways a copied database stops matching its own memory.
@@ -89,7 +89,7 @@ final class MemoryDoctor {
 					'%d failed row will be sent to a provider again on the next render.',
 					'%d failed rows will be sent to a provider again on the next render.',
 					$report['failed'],
-					'localepro'
+					'translator'
 				),
 				$report['failed']
 			);
@@ -102,7 +102,7 @@ final class MemoryDoctor {
 					'%d pending row has no translation yet.',
 					'%d pending rows have no translation yet.',
 					$report['pending'],
-					'localepro'
+					'translator'
 				),
 				$report['pending']
 			);
@@ -115,7 +115,7 @@ final class MemoryDoctor {
 
 			$report['messages'][] = sprintf(
 				/* translators: 1: stored source locale, 2: number of segments, 3: configured source locale. */
-				\Localepro\Statamic\Support\Text::t( '%2$d strings are stored as %1$s, but the site is now written in %3$s. Those rows will never be found.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( '%2$d strings are stored as %1$s, but the site is now written in %3$s. Those rows will never be found.' ),
 				$locale,
 				$count,
 				$report['configured_source']

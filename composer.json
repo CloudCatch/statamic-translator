@@ -1,13 +1,13 @@
 {
-    "name": "localepro/localepro",
+    "name": "cloudcatch/statamic-translator",
     "autoload": {
         "psr-4": {
-            "Localepro\\Statamic\\": "src"
+            "CloudCatch\\StatamicTranslator\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Localepro\\Statamic\\Tests\\": "tests"
+            "CloudCatch\\StatamicTranslator\\Tests\\": "tests"
         }
     },
     "require": {
@@ -24,13 +24,13 @@
     },
     "extra": {
         "statamic": {
-            "name": "LocalePro",
+            "name": "Statamic Translator",
             "description": "Automatic multilingual translation. Translate remotely once, serve locally forever.",
-            "slug": "localepro"
+            "slug": "translator"
         },
         "laravel": {
             "providers": [
-                "Localepro\\Statamic\\ServiceProvider"
+                "CloudCatch\\StatamicTranslator\\ServiceProvider"
             ]
         }
     },
@@ -50,6 +50,5 @@
         "i18n",
         "deepl",
         "localization"
-    ],
-    "homepage": "https://localepro.com"
+    ]
 }

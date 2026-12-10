@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Language\Glossary;
+use CloudCatch\StatamicTranslator\Language\Glossary;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The glossary says one thing per term per language, and only about terms.
  *
- * @covers \Localepro\Statamic\Language\Glossary
+ * @covers \CloudCatch\StatamicTranslator\Language\Glossary
  */
 final class GlossaryTest extends TestCase {
 

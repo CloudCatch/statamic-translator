@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Escape;
-use Localepro\Statamic\Support\Hooks;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Escape;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 
 /**
  * The switcher a site gets without placing anything: a corner of every page.
@@ -49,7 +49,7 @@ final class FloatingSwitcher
             return '';
         }
 
-        if (! Hooks::filter('localepro_floating_switcher', true)) {
+        if (! Hooks::filter('translator_floating_switcher', true)) {
             return '';
         }
 
@@ -82,10 +82,10 @@ final class FloatingSwitcher
     private function classes(array $config): string
     {
         $position = (string) $config['switcher_floating_position'];
-        $classes  = ['localepro-floating', 'localepro-floating--' . str_replace('_', '-', $position)];
+        $classes  = ['translator-floating', 'translator-floating--' . str_replace('_', '-', $position)];
 
         if (empty($config['switcher_floating_on_mobile'])) {
-            $classes[] = 'localepro-floating--desktop';
+            $classes[] = 'translator-floating--desktop';
         }
 
         return implode(' ', $classes);
@@ -98,6 +98,6 @@ final class FloatingSwitcher
      */
     private function offset(array $config): string
     {
-        return sprintf('--localepro-floating-offset:%dpx', (int) $config['switcher_floating_offset']);
+        return sprintf('--translator-floating-offset:%dpx', (int) $config['switcher_floating_offset']);
     }
 }

@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Connectors\ConnectorRegistrar;
-use Localepro\Statamic\Contracts\HttpTransport;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Language\Glossary;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Providers\Locale\MicrosoftLocaleMapper;
-use Localepro\Statamic\Support\Environment;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorRegistrar;
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Language\Glossary;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\Locale\MicrosoftLocaleMapper;
+use CloudCatch\StatamicTranslator\Support\Environment;
 
 /**
  * Microsoft Translator (Azure AI Translator, Text API v3) machine translation.
@@ -34,12 +34,12 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider {
 	/**
 	 * Constant and environment variable that fix the region outside the database.
 	 */
-	public const REGION_CONSTANT = 'LOCALEPRO_MICROSOFT_TRANSLATION_REGION';
+	public const REGION_CONSTANT = 'STATAMIC_TRANSLATOR_MICROSOFT_TRANSLATION_REGION';
 
 	/**
 	 * Constant and environment variable that name the Azure cloud: `public` or `government`.
 	 */
-	public const CLOUD_CONSTANT = 'LOCALEPRO_MICROSOFT_TRANSLATION_CLOUD';
+	public const CLOUD_CONSTANT = 'STATAMIC_TRANSLATOR_MICROSOFT_TRANSLATION_CLOUD';
 
 	public const CLOUD_PUBLIC     = 'public';
 	public const CLOUD_GOVERNMENT = 'government';
@@ -262,8 +262,8 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider {
 		 *
 		 * @param string $endpoint Endpoint URL, without query string.
 		 */
-		$endpoint = (string) \Localepro\Statamic\Support\Hooks::filter(
-			'localepro_microsoft_translation_endpoint',
+		$endpoint = (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter(
+			'translator_microsoft_translation_endpoint',
 			self::CLOUD_GOVERNMENT === $this->cloud() ? self::GOVERNMENT_ENDPOINT : self::ENDPOINT
 		);
 
@@ -379,7 +379,7 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider {
 			// Kept inside the 200 characters the log keeps, or the region names are cut off.
 			$message .= ' Azure Government rejected this key or region. Set the region to usgovvirginia or usgovarizona, and use a key from that cloud.';
 		} elseif ( $code >= 401000 && $code < 402000 && str_starts_with( $this->region(), 'usgov' ) ) {
-			$message .= ' This region is Azure Government. Choose it in Settings, or set LOCALEPRO_MICROSOFT_TRANSLATION_CLOUD to government.';
+			$message .= ' This region is Azure Government. Choose it in Settings, or set STATAMIC_TRANSLATOR_MICROSOFT_TRANSLATION_CLOUD to government.';
 		} elseif ( $code >= 401000 && $code < 402000 && '' === $this->region() ) {
 			$message .= ' A regional or multi-service Azure resource also needs its region set under Settings → Translation.';
 		}

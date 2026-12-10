@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
-use Localepro\Statamic\HTML\ElementRules;
-use Localepro\Statamic\HTML\HtmlProcessor;
-use Localepro\Statamic\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\HTML\ElementRules;
+use CloudCatch\StatamicTranslator\HTML\HtmlProcessor;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
 
 
 /**

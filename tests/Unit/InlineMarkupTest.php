@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
 
 /**
  * Marker vocabulary for sentences that contain inline markup.
  *
- * @covers \Localepro\Statamic\HTML\InlineMarkup
+ * @covers \CloudCatch\StatamicTranslator\HTML\InlineMarkup
  */
 final class InlineMarkupTest extends \PHPUnit\Framework\TestCase {
 

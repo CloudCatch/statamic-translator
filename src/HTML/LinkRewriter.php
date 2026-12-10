@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\HTML;
+namespace CloudCatch\StatamicTranslator\HTML;
 
-use Localepro\Statamic\Support\RequestContext;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
 
 
 /**
@@ -142,7 +142,7 @@ final class LinkRewriter {
 		 * @param bool   $enabled Whether to rewrite.
 		 * @param string $locale  Current locale.
 		 */
-		if ( ! \Localepro\Statamic\Support\Hooks::filter( 'localepro_rewrite_links', true, $locale ) ) {
+		if ( ! \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_rewrite_links', true, $locale ) ) {
 			return $html;
 		}
 
@@ -335,7 +335,7 @@ final class LinkRewriter {
 		 * @param string $url        URL as rendered.
 		 * @param string $locale     Current locale.
 		 */
-		$translated = (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_rewrite_link', $translated, $url, $locale );
+		$translated = (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_rewrite_link', $translated, $url, $locale );
 
 		return '' !== $translated ? $translated : $url;
 	}
@@ -433,7 +433,7 @@ final class LinkRewriter {
 		 *
 		 * @param string[] $paths Path prefixes, each with a leading slash.
 		 */
-		$paths = (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_foreign_paths', array() );
+		$paths = (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_foreign_paths', array() );
 
 		$this->network_paths = array_values( array_filter( array_map( 'strval', $paths ) ) );
 

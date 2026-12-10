@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Cache;
+namespace CloudCatch\StatamicTranslator\Cache;
 
 /**
  * Clears cached translations for rows that were written by something other than a page view.
@@ -10,7 +10,7 @@ final class Invalidator
 {
     public function __construct(
         private readonly TranslationCache $cache,
-        private readonly ?\Localepro\Statamic\StaticCaching\StaticPages $pages = null
+        private readonly ?\CloudCatch\StatamicTranslator\StaticCaching\StaticPages $pages = null
     ) {
     }
 

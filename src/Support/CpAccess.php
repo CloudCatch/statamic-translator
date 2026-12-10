@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 use Statamic\Facades\User;
 
@@ -12,11 +12,11 @@ use Statamic\Facades\User;
  */
 final class CpAccess
 {
-    public const VIEW      = 'view localepro translations';
-    public const EDIT      = 'edit localepro translations';
-    public const SLUGS     = 'manage localepro urls';
-    public const SETTINGS  = 'manage localepro settings';
-    public const TOOLS     = 'manage localepro tools';
+    public const VIEW      = 'view translator translations';
+    public const EDIT      = 'edit translator translations';
+    public const SLUGS     = 'manage translator urls';
+    public const SETTINGS  = 'manage translator settings';
+    public const TOOLS     = 'manage translator tools';
 
     public static function can(string $permission): bool
     {
@@ -31,7 +31,7 @@ final class CpAccess
     }
 
     /**
-     * Whether the user may see any LocalePro page at all.
+     * Whether the user may see any Statamic Translator page at all.
      */
     public static function canSeeAnything(): bool
     {

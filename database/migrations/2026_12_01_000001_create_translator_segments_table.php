@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $prefix = config('localepro.table_prefix', 'localepro_');
+        $prefix = config('translator.table_prefix', 'translator_');
 
         // Canonical identity of a source string.
         Schema::create($prefix . 'segments', function (Blueprint $table) {
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string('context', 191)->default('');
             $table->timestamps();
 
-            $table->unique(['source_locale', 'source_hash', 'context'], 'localepro_segments_identity');
+            $table->unique(['source_locale', 'source_hash', 'context'], 'translator_segments_identity');
             $table->index('source_hash');
         });
 
@@ -38,7 +38,7 @@ return new class extends Migration
             $table->boolean('is_locked')->default(false);
             $table->timestamps();
 
-            $table->unique(['segment_id', 'locale'], 'localepro_translations_segment_locale');
+            $table->unique(['segment_id', 'locale'], 'translator_translations_segment_locale');
             $table->index(['locale', 'status']);
             $table->index('status');
             $table->index('updated_at');
@@ -68,7 +68,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        $prefix = config('localepro.table_prefix', 'localepro_');
+        $prefix = config('translator.table_prefix', 'translator_');
 
         Schema::dropIfExists($prefix . 'usage');
         Schema::dropIfExists($prefix . 'settings');

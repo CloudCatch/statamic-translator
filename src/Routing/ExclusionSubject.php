@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Routing;
+namespace CloudCatch\StatamicTranslator\Routing;
 
 /**
  * What a URL is, for an exclusion rule that needs more than the path.

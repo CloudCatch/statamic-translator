@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Console;
+namespace CloudCatch\StatamicTranslator\Console;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Database\Tables;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Language\SlugService;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Database\Tables;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Language\SlugService;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Statamic\Facades\Entry;
 
 /**
@@ -17,7 +17,7 @@ use Statamic\Facades\Entry;
  */
 final class SlugsCommand extends Command
 {
-    protected $signature = 'localepro:slugs
+    protected $signature = 'translator:slugs
         {action=list : list, suggest or prune}
         {--locale= : Only this language}
         {--collection= : Only entries in this collection (suggest)}

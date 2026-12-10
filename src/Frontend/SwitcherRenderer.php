@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
 /**
  * The switcher's markup, written once for every placement that emits its own.
@@ -56,7 +56,7 @@ final class SwitcherRenderer {
 		 * @param array<int, array<string, mixed>> $links   Language links.
 		 * @param SwitcherOptions                 $options Resolved options.
 		 */
-		$replacement = \Localepro\Statamic\Support\Hooks::filter( 'localepro_switcher_render', null, $links, $options );
+		$replacement = \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_switcher_render', null, $links, $options );
 
 		if ( null !== $replacement ) {
 			return (string) $replacement;
@@ -81,7 +81,7 @@ final class SwitcherRenderer {
 		 * @param array<int, array<string, mixed>> $links   Language links, after hideCurrent.
 		 * @param SwitcherOptions                 $options Resolved options.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_switcher_output', $markup, $links, $options );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_switcher_output', $markup, $links, $options );
 	}
 
 	/**
@@ -98,7 +98,7 @@ final class SwitcherRenderer {
 		}
 
 		return sprintf(
-			'<details class="localepro-switcher__disclosure"><summary class="localepro-switcher__summary">%1$s</summary>%2$s</details>',
+			'<details class="translator-switcher__disclosure"><summary class="translator-switcher__summary">%1$s</summary>%2$s</details>',
 			$this->summary( $links, $options ),
 			$list
 		);
@@ -147,14 +147,14 @@ final class SwitcherRenderer {
 			// A class is a style. aria-current is the part a screen reader reads.
 			$current = $link['current'] ? ' aria-current="true"' : '';
 			$classes = $link['current']
-				? 'localepro-switcher__item localepro-current'
-				: 'localepro-switcher__item';
+				? 'translator-switcher__item translator-current'
+				: 'translator-switcher__item';
 
 			$items .= sprintf(
 				'<li class="%1$s"><a href="%2$s" hreflang="%3$s"%4$s%5$s>%6$s%7$s</a></li>',
-				\Localepro\Statamic\Support\Xml::escape( $classes ),
-				\Localepro\Statamic\Support\Escape::url( (string) $link['url'] ),
-				\Localepro\Statamic\Support\Xml::escape( (string) $link['lang'] ),
+				\CloudCatch\StatamicTranslator\Support\Xml::escape( $classes ),
+				\CloudCatch\StatamicTranslator\Support\Escape::url( (string) $link['url'] ),
+				\CloudCatch\StatamicTranslator\Support\Xml::escape( (string) $link['lang'] ),
 				$this->langAttribute( $link ),
 				$current,
 				$this->flag( $link, $options ),
@@ -162,7 +162,7 @@ final class SwitcherRenderer {
 			);
 		}
 
-		return '<ul class="localepro-switcher__list">' . $items . '</ul>';
+		return '<ul class="translator-switcher__list">' . $items . '</ul>';
 	}
 
 	/**
@@ -187,7 +187,7 @@ final class SwitcherRenderer {
 	private function langAttribute( array $link ): string {
 		$lang = $link['label_lang'] ?? null;
 
-		return is_string( $lang ) && '' !== $lang ? sprintf( ' lang="%s"', \Localepro\Statamic\Support\Xml::escape( $lang ) ) : '';
+		return is_string( $lang ) && '' !== $lang ? sprintf( ' lang="%s"', \CloudCatch\StatamicTranslator\Support\Xml::escape( $lang ) ) : '';
 	}
 
 	/**
@@ -202,14 +202,14 @@ final class SwitcherRenderer {
 	private function landmark( string $body, SwitcherOptions $options ): string {
 		$label = '' !== $options->landmark_label
 			? $options->landmark_label
-			: \Localepro\Statamic\Support\Text::t( 'Languages' );
+			: \CloudCatch\StatamicTranslator\Support\Text::t( 'Languages' );
 
 		// Named in core's order -- class, then aria-label, then the rest -- because
 		// the block's wrapper is assembled by core and every other placement's by
 		// the loop in self::attributes(). Two orders for the same attributes is two
 		// markups that no longer compare, for no difference a browser can see.
 		$attributes = array(
-			'class' => sprintf( 'localepro-switcher localepro-switcher--%s notranslate', $options->layout ),
+			'class' => sprintf( 'translator-switcher translator-switcher--%s notranslate', $options->layout ),
 		);
 
 		if ( $options->show_landmark ) {
@@ -218,14 +218,14 @@ final class SwitcherRenderer {
 
 		// Carried in the markup so the script can name the select it builds without
 		// pulling in wp-i18n and a translation file to say one word.
-		$attributes['data-localepro-switcher'] = $options->layout;
-		$attributes['data-localepro-label']    = $label;
+		$attributes['data-translator-switcher'] = $options->layout;
+		$attributes['data-translator-label']    = $label;
 
 		// The select changes page only when this button is pressed (or Enter in
 		// the select), never on the change itself: WCAG 3.2.2 asks that choosing
 		// an option not move the reader somewhere they did not ask to go.
 		if ( 'select' === $options->layout ) {
-			$attributes['data-localepro-go'] = \Localepro\Statamic\Support\Text::t( 'Go' );
+			$attributes['data-translator-go'] = \CloudCatch\StatamicTranslator\Support\Text::t( 'Go' );
 		}
 
 		if ( ! $options->show_landmark ) {
@@ -261,7 +261,7 @@ final class SwitcherRenderer {
 		$pairs = array();
 
 		foreach ( $attributes as $name => $value ) {
-			$pairs[] = sprintf( '%1$s="%2$s"', $name, \Localepro\Statamic\Support\Xml::escape( $value ) );
+			$pairs[] = sprintf( '%1$s="%2$s"', $name, \CloudCatch\StatamicTranslator\Support\Xml::escape( $value ) );
 		}
 
 		return implode( ' ', $pairs );

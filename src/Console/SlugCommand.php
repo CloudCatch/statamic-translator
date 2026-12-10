@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Console;
+namespace CloudCatch\StatamicTranslator\Console;
 
 use Illuminate\Console\Command;
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Language\SlugService;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Language\SlugService;
 use Statamic\Facades\Entry;
 
 /**
@@ -14,7 +14,7 @@ use Statamic\Facades\Entry;
  */
 final class SlugCommand extends Command
 {
-    protected $signature = 'localepro:slug
+    protected $signature = 'translator:slug
         {entry : Entry id, or its URL such as /about}
         {locale : Language code, such as es}
         {slug? : The slug to use in that language. Leave out to see the current one; pass an empty string to remove it.}';

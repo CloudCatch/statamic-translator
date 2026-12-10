@@ -1,16 +1,16 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\LanguageRedirector;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\StaticCaching\StaticPages;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 
 /**
  * The browser's half of the first-visit redirect.
@@ -78,7 +78,7 @@ final class ClientRedirect
 
         $json = json_encode($config, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE);
 
-        return '<script id="localepro-redirect-js">window.localeproLocale=' . $json . ';' . $source . '</script>' . "\n";
+        return '<script id="translator-redirect-js">window.translatorLocale=' . $json . ';' . $source . '</script>' . "\n";
     }
 
     private function mayRedirect(Request $request, int $status): bool

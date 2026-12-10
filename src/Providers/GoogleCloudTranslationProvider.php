@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Connectors\ConnectorRegistrar;
-use Localepro\Statamic\Contracts\HttpTransport;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Providers\Locale\GoogleLocaleMapper;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorRegistrar;
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Providers\Locale\GoogleLocaleMapper;
 
 /**
  * Google Cloud Translation Basic (v2) machine translation.
@@ -122,7 +122,7 @@ final class GoogleCloudTranslationProvider extends HttpTranslationProvider {
 		 *
 		 * @param string $endpoint Endpoint URL.
 		 */
-		$endpoint = (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_google_translation_endpoint', self::ENDPOINT );
+		$endpoint = (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_google_translation_endpoint', self::ENDPOINT );
 
 		return array(
 			'url'  => $endpoint,

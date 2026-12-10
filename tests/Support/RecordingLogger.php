@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Support;
+namespace CloudCatch\StatamicTranslator\Tests\Support;
 
-use Localepro\Statamic\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
 
 /**
  * Logger that keeps entries in memory instead of writing anywhere.

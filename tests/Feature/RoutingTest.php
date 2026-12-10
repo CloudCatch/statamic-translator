@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Support\RequestContext;
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * Addresses in a language, and back.
@@ -143,7 +143,7 @@ final class RoutingTest extends TestCase
 
     public function test_the_reserved_list_can_be_extended(): void
     {
-        \Localepro\Statamic\Support\Hooks::addFilter('localepro_reserved_paths', fn (array $paths): array => [...$paths, 'my-app']);
+        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_reserved_paths', fn (array $paths): array => [...$paths, 'my-app']);
 
         $this->assertTrue($this->router()->isReservedPath('/my-app/x'));
     }

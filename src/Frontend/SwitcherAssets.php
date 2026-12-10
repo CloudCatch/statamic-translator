@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
 /**
  * The switcher's stylesheet and script, on the pages that have a switcher.
@@ -51,7 +51,7 @@ final class SwitcherAssets
 
         $css = $this->read('switcher.css');
 
-        return $css === '' ? '' : '<style id="localepro-switcher-css">' . $css . '</style>' . "\n";
+        return $css === '' ? '' : '<style id="translator-switcher-css">' . $css . '</style>' . "\n";
     }
 
     /**
@@ -65,7 +65,7 @@ final class SwitcherAssets
 
         $js = $this->read('switcher.js');
 
-        return $js === '' ? '' : '<script id="localepro-switcher-js">' . $js . '</script>' . "\n";
+        return $js === '' ? '' : '<script id="translator-switcher-js">' . $js . '</script>' . "\n";
     }
 
     public function reset(): void

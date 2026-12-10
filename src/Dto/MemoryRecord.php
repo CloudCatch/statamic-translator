@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Dto;
+namespace CloudCatch\StatamicTranslator\Dto;
 
-use Localepro\Statamic\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
 
 /**
  * One translated string as it travels between sites.
@@ -74,7 +74,7 @@ final class MemoryRecord {
 	/**
 	 * Build a record from an export row.
 	 *
-	 * @param object $row Row as {@see \Localepro\Statamic\Database\TranslationRepository::export_batch()} returns it.
+	 * @param object $row Row as {@see \CloudCatch\StatamicTranslator\Database\TranslationRepository::export_batch()} returns it.
 	 */
 	public static function fromRow( object $row ): self {
 		return new self(

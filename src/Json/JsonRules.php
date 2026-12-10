@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Json;
+namespace CloudCatch\StatamicTranslator\Json;
 
-use Localepro\Statamic\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 
 /**
  * Decides what a JSON key's string value is: prose, markup, a URL, or data.
@@ -87,7 +87,7 @@ final class JsonRules
          * @param string   $key  The key being classified.
          * @param string[] $path Key path from the root, ending with $key.
          */
-        $rule = (string) Hooks::filter('localepro_json_key_rule', $rule, $key, $path);
+        $rule = (string) Hooks::filter('translator_json_key_rule', $rule, $key, $path);
 
         return in_array($rule, [self::SKIP, self::TEXT, self::HTML, self::URL], true) ? $rule : self::SKIP;
     }
@@ -145,7 +145,7 @@ final class JsonRules
     }
 
     /**
-     * One rule's key list, after the site has had its say through `localepro_json_{rule}_keys`.
+     * One rule's key list, after the site has had its say through `translator_json_{rule}_keys`.
      *
      * @param string[] $defaults
      * @return string[]
@@ -153,7 +153,7 @@ final class JsonRules
     private function keys(array $defaults, string $rule): array
     {
         if (! isset($this->lists[$rule])) {
-            $keys = (array) Hooks::filter("localepro_json_{$rule}_keys", $defaults);
+            $keys = (array) Hooks::filter("translator_json_{$rule}_keys", $defaults);
 
             $this->lists[$rule] = array_map('strtolower', array_map('strval', $keys));
         }

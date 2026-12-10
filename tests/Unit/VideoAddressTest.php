@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Media\VideoAddress;
+use CloudCatch\StatamicTranslator\Media\VideoAddress;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A hosted video is one video, whichever address a page used for it.
  *
- * @covers \Localepro\Statamic\Media\VideoAddress
+ * @covers \CloudCatch\StatamicTranslator\Media\VideoAddress
  */
 final class VideoAddressTest extends TestCase {
 

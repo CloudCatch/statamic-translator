@@ -1,30 +1,30 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Translation;
+namespace CloudCatch\StatamicTranslator\Translation;
 
 use Illuminate\Support\Facades\Cache;
-use Localepro\Statamic\Cache\TranslationCache;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Contracts\Segmenter;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\Segment;
-use Localepro\Statamic\Dto\Translation;
-use Localepro\Statamic\Dto\TranslationBatchResult;
-use Localepro\Statamic\Dto\TranslationRequest;
-use Localepro\Statamic\HTML\InlineMarkup;
-use Localepro\Statamic\Language\Glossary;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Providers\MachineTranslationProviderResolver;
-use Localepro\Statamic\Providers\SpendGuard;
-use Localepro\Statamic\Support\CurrencyProtector;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\MetricsCollector;
-use Localepro\Statamic\Support\PageHint;
-use Localepro\Statamic\Support\SegmentDeduplicator;
-use Localepro\Statamic\Support\TermProtector;
-use Localepro\Statamic\Support\UsageTracker;
+use CloudCatch\StatamicTranslator\Cache\TranslationCache;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Contracts\Segmenter;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\Segment;
+use CloudCatch\StatamicTranslator\Dto\Translation;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\Language\Glossary;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
+use CloudCatch\StatamicTranslator\Providers\SpendGuard;
+use CloudCatch\StatamicTranslator\Support\CurrencyProtector;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\PageHint;
+use CloudCatch\StatamicTranslator\Support\SegmentDeduplicator;
+use CloudCatch\StatamicTranslator\Support\TermProtector;
+use CloudCatch\StatamicTranslator\Support\UsageTracker;
 use Throwable;
 
 /**
@@ -362,7 +362,7 @@ final class TranslationService
             }
 
             $replace[$info['source']] = (string) Hooks::filter(
-                'localepro_translation',
+                'translator_translation',
                 $effective[$hash],
                 $info['source'],
                 $target
@@ -524,7 +524,7 @@ final class TranslationService
                 $this->cache->putMany($target, $resolved);
 
                 if (function_exists('event')) {
-                    event('localepro.translations.stored', [$target, array_keys($resolved)]);
+                    event('translator.translations.stored', [$target, array_keys($resolved)]);
                 }
             }
 
@@ -545,7 +545,7 @@ final class TranslationService
         $config = $this->config->all();
 
         return new TermProtector((array) Hooks::filter(
-            'localepro_protected_terms',
+            'translator_protected_terms',
             array_merge((array) $config['protected_terms'], Glossary::keptFor((array) $config['glossary'], $target)),
             $target
         ));
@@ -592,8 +592,8 @@ final class TranslationService
     {
         sort($hashes);
 
-        $key = 'localepro:lock:' . md5($target . '|' . implode(',', $hashes));
-        $ttl = (int) Hooks::filter('localepro_translation_lock_ttl', 30);
+        $key = 'translator:lock:' . md5($target . '|' . implode(',', $hashes));
+        $ttl = (int) Hooks::filter('translator_translation_lock_ttl', 30);
 
         // A dead lock has to expire in seconds, or every waiter stalls behind it.
         return Cache::add($key, 1, $ttl) ? $key : null;
@@ -606,7 +606,7 @@ final class TranslationService
 
     private function preventCaching(): void
     {
-        if (! Hooks::filter('localepro_prevent_caching_on_failure', true)) {
+        if (! Hooks::filter('translator_prevent_caching_on_failure', true)) {
             return;
         }
 

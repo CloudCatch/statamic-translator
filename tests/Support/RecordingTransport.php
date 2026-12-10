@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Support;
+namespace CloudCatch\StatamicTranslator\Tests\Support;
 
-use Localepro\Statamic\Contracts\HttpTransport;
-use Localepro\Statamic\Http\Response;
-use Localepro\Statamic\Http\TransportError;
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
+use CloudCatch\StatamicTranslator\Http\Response;
+use CloudCatch\StatamicTranslator\Http\TransportError;
 
 /**
  * HttpTransport that records dispatches instead of making them.

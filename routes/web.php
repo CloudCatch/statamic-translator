@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 | Served from the addon's own files, so nothing has to be published into the site. Each is a
 | few hundred bytes and immutable, so browsers and CDNs keep them for a year.
 */
-Route::get('/!/localepro/flags/{region}.svg', function (string $region) {
+Route::get('/!/translator/flags/{region}.svg', function (string $region) {
     $path = realpath(__DIR__ . '/../resources/flags/' . $region . '.svg');
     $root = realpath(__DIR__ . '/../resources/flags');
 
@@ -19,4 +19,4 @@ Route::get('/!/localepro/flags/{region}.svg', function (string $region) {
         'Content-Type'  => 'image/svg+xml',
         'Cache-Control' => 'public, max-age=31536000, immutable',
     ]);
-})->where('region', '[a-z]{2,5}(-[a-z]{2,3})?')->name('localepro.flag');
+})->where('region', '[a-z]{2,5}(-[a-z]{2,3})?')->name('translator.flag');

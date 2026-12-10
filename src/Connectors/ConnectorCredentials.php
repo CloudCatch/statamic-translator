@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Connectors;
+namespace CloudCatch\StatamicTranslator\Connectors;
 
-use Localepro\Statamic\Support\Environment;
+use CloudCatch\StatamicTranslator\Support\Environment;
 
 /**
  * Resolves a provider's API key.

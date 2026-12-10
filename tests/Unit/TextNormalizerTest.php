@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\TextNormalizer
+ * @covers \CloudCatch\StatamicTranslator\Support\TextNormalizer
  */
 final class TextNormalizerTest extends TestCase {
 

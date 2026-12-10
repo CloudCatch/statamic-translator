@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Language;
+namespace CloudCatch\StatamicTranslator\Language;
 
 use Illuminate\Support\Str;
-use Localepro\Statamic\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use Statamic\Contracts\Entries\Entry;
 use Statamic\Contracts\Taxonomies\Term;
 
@@ -89,7 +89,7 @@ final class SlugService
         $removed = 0;
 
         foreach (['entry', 'term'] as $type) {
-            foreach (\Illuminate\Support\Facades\DB::table(\Localepro\Statamic\Database\Tables::slugs())->where('object_type', $type)->get(['object_id', 'locale']) as $row) {
+            foreach (\Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::slugs())->where('object_type', $type)->get(['object_id', 'locale']) as $row) {
                 if (! in_array($row->locale, $served, true)) {
                     $this->index->forget($type, (string) $row->object_id, (string) $row->locale);
                     ++$removed;

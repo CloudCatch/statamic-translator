@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Json;
+namespace CloudCatch\StatamicTranslator\Json;
 
 /**
  * Where one value sits inside a JSON payload. Immutable: descending returns the child's position.

@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 final class LanguageConfigTest extends TestCase
 {
@@ -52,8 +52,8 @@ final class LanguageConfigTest extends TestCase
 
     public function test_the_glossary_is_sanitized_on_the_way_in_and_out(): void
     {
-        $this->app['config']->set('localepro.enabled', ['de']);
-        $this->app['config']->set('localepro.glossary', [
+        $this->app['config']->set('translator.enabled', ['de']);
+        $this->app['config']->set('translator.glossary', [
             $this->rule('Acme', 'de', 'Acme GmbH'),
             $this->rule('Acme', 'es', 'Acme SL'),
         ]);

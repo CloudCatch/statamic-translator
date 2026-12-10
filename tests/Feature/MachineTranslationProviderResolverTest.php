@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Providers\MachineTranslationProviderResolver;
-use Localepro\Statamic\Tests\Support\MockProvider;
-use Localepro\Statamic\Tests\Support\RecordingLogger;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
+use CloudCatch\StatamicTranslator\Tests\Support\RecordingLogger;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Providers\MachineTranslationProviderResolver
+ * @covers \CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver
  */
 final class MachineTranslationProviderResolverTest extends TestCase {
 
@@ -25,9 +25,9 @@ final class MachineTranslationProviderResolverTest extends TestCase {
 	 * @param string $mt_provider Provider preference.
 	 */
 	private function configure( string $mt_provider ): void {
-		$this->app['config']->set( 'localepro.source', 'en' );
-		$this->app['config']->set( 'localepro.enabled', array( 'es' ) );
-		$this->app['config']->set( 'localepro.mt_provider', $mt_provider );
+		$this->app['config']->set( 'translator.source', 'en' );
+		$this->app['config']->set( 'translator.enabled', array( 'es' ) );
+		$this->app['config']->set( 'translator.mt_provider', $mt_provider );
 	}
 
 	/**

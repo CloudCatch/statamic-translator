@@ -1,21 +1,21 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http\Controllers\CP;
+namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Localepro\Statamic\Cache\Invalidator;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\TranslationStatus;
-use Localepro\Statamic\HTML\InlineMarkup;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\CpAccess;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Cache\Invalidator;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Statamic\Http\Controllers\CP\CpController;
 
 /**
@@ -40,15 +40,15 @@ class TranslationsController extends CpController
     {
         CpAccess::authorize(CpAccess::VIEW);
 
-        return Inertia::render('localepro::Translations/Index', [
+        return Inertia::render('translator::Translations/Index', [
             'locales'  => $this->localeOptions(),
             'statuses' => TranslationStatus::values(),
             'canEdit'  => CpAccess::can(CpAccess::EDIT),
             'urls'     => [
-                'list'   => cp_route('localepro.translations.list'),
-                'bulk'   => cp_route('localepro.translations.bulk'),
-                'item'   => cp_route('localepro.translations.update', ['id' => '__ID__']),
-                'export' => CpAccess::can(CpAccess::TOOLS) ? cp_route('localepro.tools.export') : null,
+                'list'   => cp_route('translator.translations.list'),
+                'bulk'   => cp_route('translator.translations.bulk'),
+                'item'   => cp_route('translator.translations.update', ['id' => '__ID__']),
+                'export' => CpAccess::can(CpAccess::TOOLS) ? cp_route('translator.tools.export') : null,
             ],
         ]);
     }
@@ -110,7 +110,7 @@ class TranslationsController extends CpController
         // A lock is a promise about a value, so there has to be one to promise.
         abort_unless($row->effective() !== null && $row->effective() !== '', 422, 'There is nothing to lock yet.');
 
-        \Illuminate\Support\Facades\DB::table(\Localepro\Statamic\Database\Tables::translations())
+        \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations())
             ->where('id', $id)->update(['is_locked' => true, 'updated_at' => now()]);
 
         $this->forget($row);
@@ -199,7 +199,7 @@ class TranslationsController extends CpController
                         ++$skipped;
                         continue 2;
                     }
-                    \Illuminate\Support\Facades\DB::table(\Localepro\Statamic\Database\Tables::translations())->where('id', $id)->update(['is_locked' => true, 'updated_at' => now()]);
+                    \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations())->where('id', $id)->update(['is_locked' => true, 'updated_at' => now()]);
                     break;
                 case 'unlock':
                     $this->translations->unlock($id);
@@ -226,7 +226,7 @@ class TranslationsController extends CpController
 
     // ------------------------------------------------------------------------------------------
 
-    private function regenerateOne(\Localepro\Statamic\Dto\Translation $row): array
+    private function regenerateOne(\CloudCatch\StatamicTranslator\Dto\Translation $row): array
     {
         $source = (string) $this->sourceOf($row);
 
@@ -238,7 +238,7 @@ class TranslationsController extends CpController
         return $this->presentById($row->id);
     }
 
-    private function find(int $id): \Localepro\Statamic\Dto\Translation
+    private function find(int $id): \CloudCatch\StatamicTranslator\Dto\Translation
     {
         $row = $this->translations->get($id);
 
@@ -247,7 +247,7 @@ class TranslationsController extends CpController
         return $row;
     }
 
-    private function sourceOf(\Localepro\Statamic\Dto\Translation $row): ?string
+    private function sourceOf(\CloudCatch\StatamicTranslator\Dto\Translation $row): ?string
     {
         return $this->segments->find($row->segment_id)?->source_text;
     }
@@ -265,7 +265,7 @@ class TranslationsController extends CpController
         return trim(strip_tags($text));
     }
 
-    private function forget(\Localepro\Statamic\Dto\Translation $row): void
+    private function forget(\CloudCatch\StatamicTranslator\Dto\Translation $row): void
     {
         $this->invalidator->invalidateTranslation($row->locale, $row->source_hash);
     }
@@ -275,8 +275,8 @@ class TranslationsController extends CpController
      */
     private function presentById(int $id): array
     {
-        $row = \Illuminate\Support\Facades\DB::table(\Localepro\Statamic\Database\Tables::translations() . ' as t')
-            ->join(\Localepro\Statamic\Database\Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $row = \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations() . ' as t')
+            ->join(\CloudCatch\StatamicTranslator\Database\Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
             ->where('t.id', $id)
             ->first(['t.*', 's.source_text', 's.source_hash as s_hash', 's.context as s_context', 's.source_locale']);
 

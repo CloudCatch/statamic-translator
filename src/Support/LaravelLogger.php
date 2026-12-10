@@ -1,25 +1,25 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 use Illuminate\Support\Facades\Log;
-use Localepro\Statamic\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
 
 final class LaravelLogger implements Logger
 {
     public function debug(string $message, array $context = []): void
     {
-        Log::debug('LocalePro: ' . $message, $context);
+        Log::debug('Statamic Translator: ' . $message, $context);
     }
 
     public function info(string $message, array $context = []): void
     {
-        Log::info('LocalePro: ' . $message, $context);
+        Log::info('Statamic Translator: ' . $message, $context);
     }
 
     public function error(string $message, array $context = []): void
     {
-        Log::error('LocalePro: ' . $message, $context);
+        Log::error('Statamic Translator: ' . $message, $context);
     }
 }

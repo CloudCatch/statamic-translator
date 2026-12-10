@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\StaticCaching\LanguageAwareApplicationCacher;
-use Localepro\Statamic\StaticCaching\StaticPages;
-use Localepro\Statamic\Tests\Support\MockProvider;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher;
+use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 use Statamic\Facades\StaticCache;
 
 /**
@@ -125,12 +125,12 @@ final class StaticCachingTest extends TestCase
     public function test_a_correction_in_the_control_panel_shows_on_the_cached_page(): void
     {
         $this->get('/es/about')->assertSee('[es] About us', false);
-        $id = (int) \Illuminate\Support\Facades\DB::table(\Localepro\Statamic\Database\Tables::translations() . ' as t')
-            ->join(\Localepro\Statamic\Database\Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $id = (int) \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations() . ' as t')
+            ->join(\CloudCatch\StatamicTranslator\Database\Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
             ->where('s.source_text', 'About us')->value('t.id');
 
         $this->actAsSuper();
-        $this->patchJson("/cp/localepro/translations/{$id}", ['text' => 'Quiénes somos'])->assertOk();
+        $this->patchJson("/cp/translator/translations/{$id}", ['text' => 'Quiénes somos'])->assertOk();
 
         $this->get('/es/about')->assertSee('Quiénes somos', false);
     }

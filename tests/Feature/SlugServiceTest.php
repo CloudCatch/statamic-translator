@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Language\SlugService;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Language\SlugService;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 final class SlugServiceTest extends TestCase
 {
@@ -133,11 +133,11 @@ final class SlugServiceTest extends TestCase
     {
         $entry = $this->makeEntry('about', 'About');
 
-        $this->artisan('localepro:slug', ['entry' => '/about', 'locale' => 'es', 'slug' => 'Sobre Nosotros'])
+        $this->artisan('translator:slug', ['entry' => '/about', 'locale' => 'es', 'slug' => 'Sobre Nosotros'])
             ->expectsOutputToContain('Saved: /es/sobre-nosotros')
             ->assertSuccessful();
 
-        $this->artisan('localepro:slug', ['entry' => (string) $entry->id(), 'locale' => 'es'])
+        $this->artisan('translator:slug', ['entry' => (string) $entry->id(), 'locale' => 'es'])
             ->expectsOutputToContain('/about is /es/sobre-nosotros')
             ->assertSuccessful();
     }
@@ -146,21 +146,21 @@ final class SlugServiceTest extends TestCase
     {
         $this->makeEntry('about', 'About');
 
-        $this->artisan('localepro:slug', ['entry' => '/about', 'locale' => 'de', 'slug' => 'x'])->assertFailed();
+        $this->artisan('translator:slug', ['entry' => '/about', 'locale' => 'de', 'slug' => 'x'])->assertFailed();
     }
 
     public function test_the_slug_command_refuses_an_entry_that_does_not_exist(): void
     {
-        $this->artisan('localepro:slug', ['entry' => 'nope', 'locale' => 'es'])->assertFailed();
+        $this->artisan('translator:slug', ['entry' => 'nope', 'locale' => 'es'])->assertFailed();
     }
 
     public function test_suggest_translates_slug_words_and_stores_them(): void
     {
-        $this->useMockProvider(new \Localepro\Statamic\Tests\Support\MockProvider(transform: fn (string $t, string $l): string => $t === 'about us' ? 'sobre nosotros' : $t . ' ' . $l));
+        $this->useMockProvider(new \CloudCatch\StatamicTranslator\Tests\Support\MockProvider(transform: fn (string $t, string $l): string => $t === 'about us' ? 'sobre nosotros' : $t . ' ' . $l));
 
         $this->makeEntry('about-us', 'About us');
 
-        $this->artisan('localepro:slugs', ['action' => 'suggest', '--locale' => 'es'])->assertSuccessful();
+        $this->artisan('translator:slugs', ['action' => 'suggest', '--locale' => 'es'])->assertSuccessful();
 
         $entry = \Statamic\Facades\Entry::query()->where('slug', 'about-us')->first();
 
@@ -173,10 +173,10 @@ final class SlugServiceTest extends TestCase
         $entry = $this->makeEntry('about-us', 'About us');
         $this->service()->set($entry, 'es', 'mi-eleccion');
 
-        $this->artisan('localepro:slugs', ['action' => 'suggest', '--locale' => 'es'])->assertSuccessful();
+        $this->artisan('translator:slugs', ['action' => 'suggest', '--locale' => 'es'])->assertSuccessful();
         $this->assertSame('mi-eleccion', $this->service()->get($entry, 'es'));
 
-        $this->artisan('localepro:slugs', ['action' => 'suggest', '--locale' => 'fr', '--dry-run' => true])
+        $this->artisan('translator:slugs', ['action' => 'suggest', '--locale' => 'fr', '--dry-run' => true])
             ->expectsOutputToContain('Dry run')
             ->assertSuccessful();
         $this->assertNull($this->service()->get($entry, 'fr'));
@@ -187,6 +187,6 @@ final class SlugServiceTest extends TestCase
         $entry = $this->makeEntry('about', 'About');
         $this->service()->set($entry, 'es', 'sobre-nosotros');
 
-        $this->artisan('localepro:slugs', ['action' => 'list'])->expectsOutputToContain('sobre-nosotros')->assertSuccessful();
+        $this->artisan('translator:slugs', ['action' => 'list'])->expectsOutputToContain('sobre-nosotros')->assertSuccessful();
     }
 }

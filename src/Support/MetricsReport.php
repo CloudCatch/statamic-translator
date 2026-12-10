@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 /**
  * Reads a request's metrics and answers the questions a developer actually asks.
@@ -150,11 +150,11 @@ final class MetricsReport {
 		);
 
 		/**
-		 * Filter the thresholds that trigger LocalePro performance warnings.
+		 * Filter the thresholds that trigger Statamic Translator performance warnings.
 		 *
 		 * @param array{warm_ms: float, db_lookups: int, provider_requests: int, hit_rate: float} $thresholds Thresholds.
 		 */
-		$thresholds = (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_metrics_thresholds', $defaults );
+		$thresholds = (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_metrics_thresholds', $defaults );
 
 		return array(
 			'warm_ms'           => (float) ( $thresholds['warm_ms'] ?? $defaults['warm_ms'] ),
@@ -193,20 +193,20 @@ final class MetricsReport {
 		if ( self::STATE_COLD !== $this->state() && null !== $total && $total > $limits['warm_ms'] ) {
 			$warnings['slow'] = sprintf(
 				/* translators: 1: measured milliseconds, 2: threshold in milliseconds. */
-				\Localepro\Statamic\Support\Text::t( 'LocalePro processing took %1$s ms on a request that needed no external translation (threshold: %2$s ms).' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'Statamic Translator processing took %1$s ms on a request that needed no external translation (threshold: %2$s ms).' ),
 				number_format( $total, 1 ),
 				number_format( $limits['warm_ms'], 1 )
 			);
 		}
 
 		if ( $requests > 0 ) {
-			$warnings['provider_used'] = \Localepro\Statamic\Support\Text::t( 'External translation was required for this page.' );
+			$warnings['provider_used'] = \CloudCatch\StatamicTranslator\Support\Text::t( 'External translation was required for this page.' );
 		}
 
 		if ( $requests > $limits['provider_requests'] ) {
 			$warnings['provider_requests'] = sprintf(
 				/* translators: %d: number of provider requests. */
-				\Localepro\Statamic\Support\Text::t( '%d translation API requests were made for this page. Missing translations should normally be batched into as few requests as possible.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( '%d translation API requests were made for this page. Missing translations should normally be batched into as few requests as possible.' ),
 				$requests
 			);
 		}
@@ -219,7 +219,7 @@ final class MetricsReport {
 		if ( 0 === $requests && $persistent && $lookups > $limits['db_lookups'] ) {
 			$warnings['db_lookups'] = sprintf(
 				/* translators: %d: number of database lookups. */
-				\Localepro\Statamic\Support\Text::t( '%d translation database lookups were required; a warm request should need at most one.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( '%d translation database lookups were required; a warm request should need at most one.' ),
 				$lookups
 			);
 		}
@@ -227,20 +227,20 @@ final class MetricsReport {
 		if ( null !== $hit_rate && $hit_rate < $limits['hit_rate'] ) {
 			$warnings['hit_rate'] = sprintf(
 				/* translators: %s: hit rate percentage. */
-				\Localepro\Statamic\Support\Text::t( 'Translation memory hit rate is %s%%; some strings had to be translated remotely.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'Translation memory hit rate is %s%%; some strings had to be translated remotely.' ),
 				number_format( $hit_rate, 1 )
 			);
 		}
 
 		if ( false === $this->metrics->value( 'cache.persistent', true ) ) {
-			$warnings['object_cache'] = \Localepro\Statamic\Support\Text::t( 'A persistent object cache does not appear to be available, so translations are re-read from the database on every request.' );
+			$warnings['object_cache'] = \CloudCatch\StatamicTranslator\Support\Text::t( 'A persistent object cache does not appear to be available, so translations are re-read from the database on every request.' );
 		}
 
 		$callbacks = $this->metrics->count( 'html.callbacks' );
 		if ( $callbacks > 1 ) {
 			$warnings['callbacks'] = sprintf(
 				/* translators: %d: number of output buffer callbacks. */
-				\Localepro\Statamic\Support\Text::t( 'The output buffer callback ran %d times for this request; it should normally run once.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'The output buffer callback ran %d times for this request; it should normally run once.' ),
 				$callbacks
 			);
 		}

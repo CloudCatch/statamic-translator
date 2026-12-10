@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
-use Localepro\Statamic\Database\Tables;
-use Localepro\Statamic\Providers\ProviderCircuit;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Database\Tables;
+use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * The real providers, the real transport and the real middleware; only the network is faked.
@@ -29,8 +29,8 @@ final class ProvidersOverHttpTest extends TestCase
     {
         parent::resolveApplicationConfiguration($app);
 
-        $app['config']->set('localepro.providers.deepl.api_key', 'test-key:fx');
-        $app['config']->set('localepro.mt_provider', 'deepl');
+        $app['config']->set('translator.providers.deepl.api_key', 'test-key:fx');
+        $app['config']->set('translator.mt_provider', 'deepl');
     }
 
     public function test_deepl_translates_a_page_through_the_laravel_transport(): void
@@ -88,8 +88,8 @@ final class ProvidersOverHttpTest extends TestCase
 
     public function test_without_a_key_the_page_is_served_in_the_source_language(): void
     {
-        $this->app['config']->set('localepro.providers.deepl.api_key', null);
-        $this->app->make(\Localepro\Statamic\Connectors\ConnectorCredentials::class)->flush();
+        $this->app['config']->set('translator.providers.deepl.api_key', null);
+        $this->app->make(\CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials::class)->flush();
 
         Http::fake();
 

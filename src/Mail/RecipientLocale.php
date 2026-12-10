@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Mail;
+namespace CloudCatch\StatamicTranslator\Mail;
 
 use Illuminate\Http\Request;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Statamic\Facades\User;
 use Symfony\Component\Mime\Email;
 
@@ -23,7 +23,7 @@ use Symfony\Component\Mime\Email;
 final class RecipientLocale
 {
     /** A mailable may name the language of one message with this header. It is removed before sending. */
-    public const HEADER = 'X-LocalePro-Locale';
+    public const HEADER = 'X-Translator-Locale';
 
     public function __construct(
         private readonly LanguageConfigRepository $config,
@@ -37,7 +37,7 @@ final class RecipientLocale
     {
         $locale = $this->decide($message);
 
-        $locale = (string) Hooks::filter('localepro_email_locale', $locale, $message);
+        $locale = (string) Hooks::filter('translator_email_locale', $locale, $message);
         $locale = Locales::normalize(trim($locale));
 
         return $this->config->isEnabled($locale) ? $locale : '';
@@ -89,7 +89,7 @@ final class RecipientLocale
      */
     private function visitorLocale(Email $message): string
     {
-        $remembered = Locales::normalize(trim((string) Hooks::filter('localepro_email_visitor_locale', '', $message)));
+        $remembered = Locales::normalize(trim((string) Hooks::filter('translator_email_visitor_locale', '', $message)));
 
         if ($this->config->isEnabled($remembered)) {
             return $remembered;

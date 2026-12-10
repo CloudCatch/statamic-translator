@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Routing;
+namespace CloudCatch\StatamicTranslator\Routing;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class LanguageRedirector
 {
-    public const COOKIE = 'localepro_locale';
+    public const COOKIE = 'translator_locale';
 
     /**
      * Substrings that identify a crawler well enough for this purpose.
@@ -97,7 +97,7 @@ final class LanguageRedirector
          * @param string   $preferred Target locale, or an empty string to stay put.
          * @param string[] $enabled   Enabled target locales.
          */
-        $preferred = (string) Hooks::filter('localepro_redirect_locale', $preferred, $enabled);
+        $preferred = (string) Hooks::filter('translator_redirect_locale', $preferred, $enabled);
 
         return $preferred !== '' && $this->canServe($request, $preferred) ? $preferred : '';
     }

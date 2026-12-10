@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 /**
  * Pulls runtime interpolations out of a segment so the leftover template can
@@ -15,7 +15,7 @@ namespace Localepro\Statamic\Support;
  * A script's own substitution tokens are peeled the same way. `%s` / `%d`
  * are always tokens; anything else a plugin substitutes at runtime -- a
  * literal `###` a cart button fills with a quantity -- is named by that
- * plugin's integration through `localepro_interpolation_tokens`, so it
+ * plugin's integration through `translator_interpolation_tokens`, so it
  * never reaches a provider and is put back for the script to find.
  *
  * Conservative on purpose. A peel that cannot name the variable parts returns

@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
-use Localepro\Statamic\Dto\LanguageVersion;
+use CloudCatch\StatamicTranslator\Dto\LanguageVersion;
 
 /**
  * What the current request is, as far as translation is concerned.

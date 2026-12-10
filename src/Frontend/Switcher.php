@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Routing\SubjectResolver;
-use Localepro\Statamic\Support\Escape;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
+use CloudCatch\StatamicTranslator\Support\Escape;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Statamic\Contracts\Entries\Entry;
 use Statamic\Contracts\Taxonomies\Term;
 
@@ -68,7 +68,7 @@ final class Switcher
          * @param array<int, array<string, mixed>> $links Language links, in display order.
          * @param string $style Label style the links were named for.
          */
-        return (array) Hooks::filter('localepro_switcher_links', $links, $style);
+        return (array) Hooks::filter('translator_switcher_links', $links, $style);
     }
 
     /**

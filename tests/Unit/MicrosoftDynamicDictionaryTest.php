@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\MicrosoftDynamicDictionary;
+use CloudCatch\StatamicTranslator\Providers\MicrosoftDynamicDictionary;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Glossary rules written into a request as Microsoft's inline dictionary.
  *
- * @covers \Localepro\Statamic\Providers\MicrosoftDynamicDictionary
+ * @covers \CloudCatch\StatamicTranslator\Providers\MicrosoftDynamicDictionary
  */
 final class MicrosoftDynamicDictionaryTest extends TestCase {
 

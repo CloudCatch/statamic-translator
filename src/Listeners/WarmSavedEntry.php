@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Listeners;
+namespace CloudCatch\StatamicTranslator\Listeners;
 
-use Localepro\Statamic\Jobs\WarmEntry;
-use Localepro\Statamic\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Jobs\WarmEntry;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use Statamic\Events\EntrySaved;
 
 /**

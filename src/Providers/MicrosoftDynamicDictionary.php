@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
 
 /**
  * Glossary rules as Microsoft Translator's inline dynamic dictionary.

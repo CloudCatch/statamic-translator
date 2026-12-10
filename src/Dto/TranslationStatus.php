@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Dto;
+namespace CloudCatch\StatamicTranslator\Dto;
 
 /**
  * Lifecycle status of a stored translation.

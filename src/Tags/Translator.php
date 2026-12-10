@@ -1,30 +1,30 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tags;
+namespace CloudCatch\StatamicTranslator\Tags;
 
-use Localepro\Statamic\Frontend\Switcher;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Frontend\Switcher;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Statamic\Tags\Tags;
 
 /**
  * Antlers access to the language switcher and the current language.
  *
- *   {{ localepro:switcher }}                         The switcher, as the site is set up.
- *   {{ localepro:switcher layout="dropdown" }}       With options for this placement.
- *   {{ localepro:links }}...{{ /localepro:links }}   Loop over the languages yourself.
- *   {{ localepro:locale }}  {{ localepro:lang }}     The language being read.
- *   {{ localepro:dir }}                              ltr or rtl.
- *   {{ localepro:url locale="es" }}                  This page in another language.
+ *   {{ translator:switcher }}                         The switcher, as the site is set up.
+ *   {{ translator:switcher layout="dropdown" }}       With options for this placement.
+ *   {{ translator:links }}...{{ /translator:links }}   Loop over the languages yourself.
+ *   {{ translator:locale }}  {{ translator:lang }}     The language being read.
+ *   {{ translator:dir }}                              ltr or rtl.
+ *   {{ translator:url locale="es" }}                  This page in another language.
  */
-class Localepro extends Tags
+class Translator extends Tags
 {
-    protected static $handle = 'localepro';
+    protected static $handle = 'translator';
 
     /**
-     * {{ localepro:switcher }}
+     * {{ translator:switcher }}
      */
     public function switcher(): string
     {
@@ -32,7 +32,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:links }}
+     * {{ translator:links }}
      *
      * @return array<int, array<string, mixed>>
      */
@@ -48,7 +48,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:locale }}: the language code being read, such as `es`.
+     * {{ translator:locale }}: the language code being read, such as `es`.
      */
     public function locale(): string
     {
@@ -56,7 +56,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:lang }}: the same language as a BCP 47 tag for `lang="..."`.
+     * {{ translator:lang }}: the same language as a BCP 47 tag for `lang="..."`.
      */
     public function lang(): string
     {
@@ -64,7 +64,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:dir }}
+     * {{ translator:dir }}
      */
     public function dir(): string
     {
@@ -72,7 +72,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:source }}: the language the site is written in.
+     * {{ translator:source }}: the language the site is written in.
      */
     public function source(): string
     {
@@ -80,7 +80,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:is_translated }}
+     * {{ translator:is_translated }}
      */
     public function isTranslated(): bool
     {
@@ -88,7 +88,7 @@ class Localepro extends Tags
     }
 
     /**
-     * {{ localepro:url locale="es" }}
+     * {{ translator:url locale="es" }}
      */
     public function url(): string
     {

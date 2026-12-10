@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Environment;
-use Localepro\Statamic\Support\UsageTracker;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Environment;
+use CloudCatch\StatamicTranslator\Support\UsageTracker;
 
 /**
  * The two reasons a provider must not be called that have nothing to do with
@@ -42,7 +42,7 @@ final class SpendGuard {
 	 * a provider. Read the same way the license and connector keys are, so a
 	 * value the environment sets outranks whatever is in the database.
 	 */
-	public const ALLOW_CONSTANT = 'LOCALEPRO_ALLOW_PROVIDER';
+	public const ALLOW_CONSTANT = 'STATAMIC_TRANSLATOR_ALLOW_PROVIDER';
 
 	/**
 	 * Collects the setting store and the usage tally.
@@ -85,7 +85,7 @@ final class SpendGuard {
 		 *
 		 * @param string $type One of production, staging, development, local.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_environment_type', $type );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_environment_type', $type );
 	}
 
 	/**
@@ -106,7 +106,7 @@ final class SpendGuard {
 		 * @param bool   $allowed     Whether provider calls are allowed.
 		 * @param string $environment The environment type as read.
 		 */
-		return (bool) \Localepro\Statamic\Support\Hooks::filter( 'localepro_allow_provider', $allowed, $environment );
+		return (bool) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_allow_provider', $allowed, $environment );
 	}
 
 	/**
@@ -133,7 +133,7 @@ final class SpendGuard {
 		 *
 		 * @param int $limit Characters per calendar month, 0 for no limit.
 		 */
-		return max( 0, (int) \Localepro\Statamic\Support\Hooks::filter( 'localepro_monthly_character_limit', $limit ) );
+		return max( 0, (int) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_monthly_character_limit', $limit ) );
 	}
 
 	/**

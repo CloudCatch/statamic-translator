@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Media\UrlRules;
+use CloudCatch\StatamicTranslator\Media\UrlRules;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rule is two usable addresses and a language the site serves.
  *
- * @covers \Localepro\Statamic\Media\UrlRules
+ * @covers \CloudCatch\StatamicTranslator\Media\UrlRules
  */
 final class UrlRulesTest extends TestCase {
 

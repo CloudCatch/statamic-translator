@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\HTML;
+namespace CloudCatch\StatamicTranslator\HTML;
 
 
 
@@ -109,7 +109,7 @@ final class ElementRules {
 	 * Ligature icon fonts render the text "search" as a magnifying glass, so a
 	 * translated node becomes the wrong icon or a literal word. Anything a
 	 * particular plugin marks up as data -- a price, a counter -- is added by
-	 * that plugin's integration through `localepro_exclude_classes`.
+	 * that plugin's integration through `translator_exclude_classes`.
 	 */
 	private const EXCLUDED_CLASSES = array(
 		'notranslate',
@@ -162,7 +162,7 @@ final class ElementRules {
 		 *
 		 * @param string[] $excluded Excluded class names.
 		 */
-		$excluded = (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_exclude_classes', self::EXCLUDED_CLASSES );
+		$excluded = (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_exclude_classes', self::EXCLUDED_CLASSES );
 
 		return array_map( 'strtolower', array_map( 'strval', $excluded ) );
 	}
@@ -178,7 +178,7 @@ final class ElementRules {
 		 *
 		 * @param string[] $excluded Element ids, without a leading hash.
 		 */
-		$excluded = (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_exclude_ids', self::EXCLUDED_IDS );
+		$excluded = (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_exclude_ids', self::EXCLUDED_IDS );
 
 		return array_map( 'strtolower', array_map( 'strval', $excluded ) );
 	}
@@ -194,7 +194,7 @@ final class ElementRules {
 		 *
 		 * @param string[] $inline Upper-case tag names.
 		 */
-		return array_values( array_filter( (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_inline_elements', self::INLINE ), 'is_string' ) );
+		return array_values( array_filter( (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_inline_elements', self::INLINE ), 'is_string' ) );
 	}
 
 	/**
@@ -230,7 +230,7 @@ final class ElementRules {
 	/**
 	 * Whether the current element opts its subtree out of translation.
 	 *
-	 * An element opts out with `translate="no"`, `data-localepro-ignore`, an
+	 * An element opts out with `translate="no"`, `data-translator-ignore`, an
 	 * excluded class such as `notranslate`, or an excluded id such as the admin bar.
 	 *
 	 * @param HtmlProcessor                                          $processor Processor positioned on an opening tag.
@@ -238,7 +238,7 @@ final class ElementRules {
 	 * @param array{inline: string[], classes: string[], ids: string[]}|null $snapshot  Lists from {@see snapshot()}, or null to ask the filters.
 	 */
 	public static function isExcluded( HtmlProcessor $processor, string $tag = '', ?array $snapshot = null ): bool {
-		$ignore = $processor->attribute( 'data-localepro-ignore' );
+		$ignore = $processor->attribute( 'data-translator-ignore' );
 		if ( null !== $ignore ) {
 			return true;
 		}

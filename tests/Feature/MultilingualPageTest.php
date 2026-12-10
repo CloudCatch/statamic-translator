@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Tests\Support\MockProvider;
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * A real Statamic page, through the real frontend, in other languages.
@@ -73,7 +73,7 @@ final class MultilingualPageTest extends TestCase
 
     public function test_the_opt_out_can_be_turned_off(): void
     {
-        \Localepro\Statamic\Support\Hooks::addFilter('localepro_disable_browser_translation', fn () => false);
+        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_disable_browser_translation', fn () => false);
 
         $this->get('/es/about')->assertDontSee('notranslate', false)->assertDontSee('translate="no"', false);
     }
@@ -113,7 +113,7 @@ final class MultilingualPageTest extends TestCase
         $this->app['view']->addLocation(__DIR__ . '/../__fixtures__/views');
         $this->app->make('view')->share('x', 1);
 
-        \Localepro\Statamic\Support\Hooks::addFilter('localepro_should_translate_request', fn ($yes) => $yes);
+        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_should_translate_request', fn ($yes) => $yes);
 
         // Route with its own hreflang in the head.
         $this->app['router']->get('/own-alternates', fn () => response(
@@ -124,7 +124,7 @@ final class MultilingualPageTest extends TestCase
 
         // Routes added after boot lose to Statamic's catch-all, so assert on the processor directly.
         $html = '<html><head><title>T</title><link rel="alternate" hreflang="de" href="http://x.test/de" /></head><body>x</body></html>';
-        $out  = $this->app->make(\Localepro\Statamic\SEO\SeoManager::class)->apply($html);
+        $out  = $this->app->make(\CloudCatch\StatamicTranslator\SEO\SeoManager::class)->apply($html);
 
         $this->assertSame(1, substr_count($out, 'hreflang='));
     }
@@ -133,7 +133,7 @@ final class MultilingualPageTest extends TestCase
     {
         $fragment = '<div>Hello</div>';
 
-        $this->assertSame($fragment, $this->app->make(\Localepro\Statamic\SEO\SeoManager::class)->apply($fragment));
+        $this->assertSame($fragment, $this->app->make(\CloudCatch\StatamicTranslator\SEO\SeoManager::class)->apply($fragment));
     }
 
     // -- Links -----------------------------------------------------------------------------
@@ -274,9 +274,9 @@ final class MultilingualPageTest extends TestCase
         // Statamic's catch-all would win for a route added now, so exercise the rule directly.
         $response = new \Illuminate\Http\RedirectResponse('http://localhost/thanks');
 
-        $middleware = $this->app->make(\Localepro\Statamic\Http\Middleware\TranslateResponse::class);
-        $this->app->make(\Localepro\Statamic\Support\RequestContext::class)->configure('en', ['es', 'fr']);
-        $this->app->make(\Localepro\Statamic\Support\RequestContext::class)->setCurrentLocale('es');
+        $middleware = $this->app->make(\CloudCatch\StatamicTranslator\Http\Middleware\TranslateResponse::class);
+        $this->app->make(\CloudCatch\StatamicTranslator\Support\RequestContext::class)->configure('en', ['es', 'fr']);
+        $this->app->make(\CloudCatch\StatamicTranslator\Support\RequestContext::class)->setCurrentLocale('es');
 
         $method = new \ReflectionMethod($middleware, 'keepLanguageOnRedirect');
         $out    = $method->invoke($middleware, $response);
@@ -288,9 +288,9 @@ final class MultilingualPageTest extends TestCase
     {
         $response = new \Illuminate\Http\RedirectResponse('https://elsewhere.test/pay');
 
-        $middleware = $this->app->make(\Localepro\Statamic\Http\Middleware\TranslateResponse::class);
-        $this->app->make(\Localepro\Statamic\Support\RequestContext::class)->configure('en', ['es']);
-        $this->app->make(\Localepro\Statamic\Support\RequestContext::class)->setCurrentLocale('es');
+        $middleware = $this->app->make(\CloudCatch\StatamicTranslator\Http\Middleware\TranslateResponse::class);
+        $this->app->make(\CloudCatch\StatamicTranslator\Support\RequestContext::class)->configure('en', ['es']);
+        $this->app->make(\CloudCatch\StatamicTranslator\Support\RequestContext::class)->setCurrentLocale('es');
 
         $out = (new \ReflectionMethod($middleware, 'keepLanguageOnRedirect'))->invoke($middleware, $response);
 

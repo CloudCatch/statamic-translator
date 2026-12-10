@@ -1,29 +1,29 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http\Controllers\CP;
+namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Localepro\Statamic\Cache\Invalidator;
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Contracts\StreamingMemoryFormat;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\TranslationRequest;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Memory\MemoryDoctor;
-use Localepro\Statamic\Memory\MemoryExporter;
-use Localepro\Statamic\Memory\MemoryFormats;
-use Localepro\Statamic\Memory\MemoryImporter;
-use Localepro\Statamic\Providers\MachineTranslationProviderResolver;
-use Localepro\Statamic\Providers\ProviderCircuit;
-use Localepro\Statamic\Providers\SpendGuard;
-use Localepro\Statamic\Support\CpAccess;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\UsageTracker;
+use CloudCatch\StatamicTranslator\Cache\Invalidator;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Memory\MemoryDoctor;
+use CloudCatch\StatamicTranslator\Memory\MemoryExporter;
+use CloudCatch\StatamicTranslator\Memory\MemoryFormats;
+use CloudCatch\StatamicTranslator\Memory\MemoryImporter;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
+use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
+use CloudCatch\StatamicTranslator\Providers\SpendGuard;
+use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\UsageTracker;
 use Statamic\Http\Controllers\CP\CpController;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -57,7 +57,7 @@ class ToolsController extends CpController
 
         $statuses = $this->translations->countByStatus();
 
-        return Inertia::render('localepro::Tools/Index', [
+        return Inertia::render('translator::Tools/Index', [
             'spend'     => $this->guard->summary(),
             'usage'     => $this->usage(),
             'providers' => $this->providers(),
@@ -70,12 +70,12 @@ class ToolsController extends CpController
             'formats'   => MemoryFormats::IDS,
             'limits'    => ['importBytes' => $this->maxImportBytes()],
             'urls'      => [
-                'export'       => cp_route('localepro.tools.export'),
-                'import'       => cp_route('localepro.tools.import'),
-                'doctor'       => cp_route('localepro.tools.doctor'),
-                'flushCache'   => cp_route('localepro.tools.flush-cache'),
-                'testProvider' => cp_route('localepro.tools.test-provider'),
-                'closeCircuit' => cp_route('localepro.tools.close-circuit'),
+                'export'       => cp_route('translator.tools.export'),
+                'import'       => cp_route('translator.tools.import'),
+                'doctor'       => cp_route('translator.tools.doctor'),
+                'flushCache'   => cp_route('translator.tools.flush-cache'),
+                'testProvider' => cp_route('translator.tools.test-provider'),
+                'closeCircuit' => cp_route('translator.tools.close-circuit'),
             ],
         ]);
     }
@@ -97,7 +97,7 @@ class ToolsController extends CpController
             'human'  => $request->boolean('human'),
         ], static fn ($value): bool => $value !== '' && $value !== false);
 
-        $name = 'localepro-memory-' . gmdate('Y-m-d') . '.' . $format->extension();
+        $name = 'translator-memory-' . gmdate('Y-m-d') . '.' . $format->extension();
 
         return response()->streamDownload(function () use ($filters, $format): void {
             $out = fopen('php://output', 'w');
@@ -126,7 +126,7 @@ class ToolsController extends CpController
         $contents = (string) file_get_contents($path);
         $format   = $this->formats->detect($contents, (string) $file->getClientOriginalName());
 
-        abort_if($format === null, 422, 'That file is not a format LocalePro reads.');
+        abort_if($format === null, 422, 'That file is not a format Statamic Translator reads.');
 
         $strategy = $request->input('strategy') === 'overwrite' ? TranslationRepository::OVERWRITE : TranslationRepository::FILL;
         $dryRun   = $request->boolean('dry_run');
@@ -267,6 +267,6 @@ class ToolsController extends CpController
 
     private function maxImportBytes(): int
     {
-        return (int) config('localepro.max_import_bytes', 20 * 1024 * 1024);
+        return (int) config('translator.max_import_bytes', 20 * 1024 * 1024);
     }
 }

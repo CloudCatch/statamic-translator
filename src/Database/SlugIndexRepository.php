@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Database;
+namespace CloudCatch\StatamicTranslator\Database;
 
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -192,18 +192,18 @@ final class SlugIndexRepository
 
     private function flagKey(string $locale, string $objectType): string
     {
-        return 'localepro:slugs:any:' . $this->flagVersion() . ':' . $locale . ':' . $objectType;
+        return 'translator:slugs:any:' . $this->flagVersion() . ':' . $locale . ':' . $objectType;
     }
 
     private function flagVersion(): int
     {
-        return (int) Cache::get('localepro:slugs:flags', 1);
+        return (int) Cache::get('translator:slugs:flags', 1);
     }
 
     private function bumpFlags(): void
     {
         $this->anyMemo = [];
 
-        Cache::forever('localepro:slugs:flags', $this->flagVersion() + 1);
+        Cache::forever('translator:slugs:flags', $this->flagVersion() + 1);
     }
 }

@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Media;
+namespace CloudCatch\StatamicTranslator\Media;
 
 /**
  * A hosted video, read out of whichever address a page used for it.

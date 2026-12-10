@@ -1,19 +1,19 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
-use Localepro\Statamic\Cache\Invalidator;
-use Localepro\Statamic\Contracts\Hasher;
-use Localepro\Statamic\Contracts\MemoryFormat;
-use Localepro\Statamic\Contracts\StreamingMemoryFormat;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\MemoryRecord;
-use Localepro\Statamic\HTML\InlineMarkup;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Cache\Invalidator;
+use CloudCatch\StatamicTranslator\Contracts\Hasher;
+use CloudCatch\StatamicTranslator\Contracts\MemoryFormat;
+use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 /**
  * Writes a file of translations back into the stored memory.
@@ -75,7 +75,7 @@ final class MemoryImporter {
 	 *
 	 * For a caller with no request deadline -- WP-CLI -- that still must not
 	 * hold a large file in memory. The REST import spreads the same work over
-	 * several requests through {@see \Localepro\Statamic\Import\ImportRunner}.
+	 * several requests through {@see \CloudCatch\StatamicTranslator\Import\ImportRunner}.
 	 *
 	 * @param StreamingMemoryFormat $format   Format of the file.
 	 * @param string                  $path     Readable local path.
@@ -194,7 +194,7 @@ final class MemoryImporter {
 
 		if ( '' === $source_locale || '' === $locale ) {
 			++$report['invalid'];
-			$report['messages'][] = \Localepro\Statamic\Support\Text::t( 'A row named a language this site does not recognise, and was skipped.' );
+			$report['messages'][] = \CloudCatch\StatamicTranslator\Support\Text::t( 'A row named a language this site does not recognise, and was skipped.' );
 			return null;
 		}
 
@@ -219,7 +219,7 @@ final class MemoryImporter {
 			++$report['invalid'];
 			$report['messages'][] = sprintf(
 				/* translators: %s: beginning of the source string. */
-				\Localepro\Statamic\Support\Text::t( 'A translation for “%s” lost its inline markup and was skipped.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'A translation for “%s” lost its inline markup and was skipped.' ),
 				mb_substr( strip_tags( $record->source_text ), 0, 48 )
 			);
 			return null;

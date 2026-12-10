@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
-use Localepro\Statamic\Dto\TranslationBatchResult;
-use Localepro\Statamic\Dto\TranslationContext;
-use Localepro\Statamic\Dto\TranslationRefinementRequest;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationContext;
+use CloudCatch\StatamicTranslator\Dto\TranslationRefinementRequest;
 
 /**
  * An optional layer that improves existing machine translations.

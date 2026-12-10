@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
-use Localepro\Statamic\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
 
 /**
  * Keeps monetary amounts out of the hands of a translation provider.
@@ -161,6 +161,6 @@ final class CurrencyProtector {
 		 *
 		 * @param string $pattern A PCRE pattern; every match is withheld from the provider.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_currency_pattern', $pattern );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_currency_pattern', $pattern );
 	}
 }

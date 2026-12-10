@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * Pages served from the static cache carry the browser's half of the language redirect.
@@ -37,7 +37,7 @@ final class ClientRedirectTest extends TestCase
 
     private function config(string $html): array
     {
-        $this->assertSame(1, preg_match('/window\.localeproLocale=(\{.*?\});/s', $html, $m));
+        $this->assertSame(1, preg_match('/window\.translatorLocale=(\{.*?\});/s', $html, $m));
 
         return json_decode($m[1], true);
     }
@@ -64,20 +64,20 @@ final class ClientRedirectTest extends TestCase
     {
         Options::set(['auto_redirect' => false]);
 
-        $this->bot('/about')->assertOk()->assertDontSee('localeproLocale', false);
+        $this->bot('/about')->assertOk()->assertDontSee('translatorLocale', false);
     }
 
     public function test_no_script_without_static_caching(): void
     {
         config()->set('statamic.static_caching.strategy', null);
 
-        $this->bot('/about')->assertOk()->assertDontSee('localeproLocale', false);
+        $this->bot('/about')->assertOk()->assertDontSee('translatorLocale', false);
     }
 
     public function test_the_script_survives_the_cache(): void
     {
         $this->bot('/about')->assertOk();
 
-        $this->bot('/about')->assertOk()->assertSee('id="localepro-redirect-js"', false);
+        $this->bot('/about')->assertOk()->assertSee('id="translator-redirect-js"', false);
     }
 }

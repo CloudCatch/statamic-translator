@@ -1,23 +1,23 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http\Controllers\CP;
+namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Connectors\ConnectorRegistrar;
-use Localepro\Statamic\Frontend\FloatingSwitcher;
-use Localepro\Statamic\Frontend\Flags;
-use Localepro\Statamic\Frontend\Switcher;
-use Localepro\Statamic\Frontend\SwitcherAssets;
-use Localepro\Statamic\Frontend\SwitcherOptions;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Support\CpAccess;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorRegistrar;
+use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
+use CloudCatch\StatamicTranslator\Frontend\Flags;
+use CloudCatch\StatamicTranslator\Frontend\Switcher;
+use CloudCatch\StatamicTranslator\Frontend\SwitcherAssets;
+use CloudCatch\StatamicTranslator\Frontend\SwitcherOptions;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\Support\Locales;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Taxonomy;
 use Statamic\Http\Controllers\CP\CpController;
@@ -54,12 +54,12 @@ class SettingsController extends CpController
     {
         CpAccess::authorize(CpAccess::SETTINGS);
 
-        return Inertia::render('localepro::Settings/Index', [
+        return Inertia::render('translator::Settings/Index', [
             'settings' => $this->settings(),
             'options'  => $this->options(),
             'urls'     => [
-                'save'    => cp_route('localepro.settings.update'),
-                'preview' => cp_route('localepro.settings.preview'),
+                'save'    => cp_route('translator.settings.update'),
+                'preview' => cp_route('translator.settings.preview'),
             ],
         ]);
     }
@@ -103,7 +103,7 @@ class SettingsController extends CpController
             (string) $request->input('flag_shape', '')
         );
 
-        return response()->json(['html' => $html, 'css' => str_replace(['<style id="localepro-switcher-css">', '</style>'], '', $assets->styleTag())]);
+        return response()->json(['html' => $html, 'css' => str_replace(['<style id="translator-switcher-css">', '</style>'], '', $assets->styleTag())]);
     }
 
     /**

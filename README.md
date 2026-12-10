@@ -1,8 +1,8 @@
-# LocalePro for Statamic
+# Statamic Translator for Statamic
 
-Automatic multilingual translation for Statamic. LocalePro translates the final rendered HTML once, stores every translation in your own database, and serves it locally from then on. Nothing calls a translation service on the hot path.
+Automatic multilingual translation for Statamic. Statamic Translator translates the final rendered HTML once, stores every translation in your own database, and serves it locally from then on. Nothing calls a translation service on the hot path.
 
-This is the Statamic edition of LocalePro (localepro.com), ported from the WordPress plugin.
+Statamic Translator translates your site automatically.
 
 ## Status
 
@@ -31,13 +31,13 @@ A request for `/es/about` is rewritten to `/about` before Statamic routes it. St
 
 **Language switcher**
 
-- Antlers: `{{ localepro:switcher }}`, `{{ localepro:links }}`, `{{ localepro:locale }}`, `{{ localepro:url locale="es" }}` and friends.
-- Blade: `<x-localepro-switcher layout="dropdown" flags="on" />`.
+- Antlers: `{{ translator:switcher }}`, `{{ translator:links }}`, `{{ translator:locale }}`, `{{ translator:url locale="es" }}` and friends.
+- Blade: `<x-translator-switcher layout="dropdown" flags="on" />`.
 - List, dropdown and select layouts, names in the language itself, English or both, optional flags, and a corner switcher for sites that place none. Accessible by default.
 
 **Control panel**
 
-A LocalePro section in the menu, with a permission for each part.
+A Statamic Translator section in the menu, with a permission for each part.
 
 - **Translations:** search, filter and sort every stored sentence. Click one to correct it. A correction locks the row, wins over the machine from then on, and shows on the site at once. Lock, revert, translate again or delete, one at a time or in bulk. Anything a person wrote is never replaced by the machine.
 - **URLs:** give each page its own slug per language, with machine-translated suggestions you review before saving. Switch a page off for a language and it answers 404 there and disappears from hreflang, the switcher and the redirect.
@@ -49,42 +49,42 @@ Provider keys are never stored in the control panel. They live in the environmen
 **Commands**
 
 ```bash
-php please localepro:slug /about es "Sobre nosotros"   # set one slug
-php please localepro:slugs list
-php please localepro:slugs suggest --locale=es --dry-run  # machine-translate slug words
-php please localepro:slugs prune
+php please translator:slug /about es "Sobre nosotros"   # set one slug
+php please translator:slugs list
+php please translator:slugs suggest --locale=es --dry-run  # machine-translate slug words
+php please translator:slugs prune
 ```
 
 **Beyond the rendered page**
 
 - **Cached pages:** with static caching on and `auto_redirect` enabled, each page carries a small script that does what the server redirect cannot do on a cache hit: remember the visitor's language and send a first-time visitor to their browser's language. The cached HTML is the same for everyone.
-- **API, GraphQL and other JSON** (`dynamic`, off by default): a caller names its language with an `X-LocalePro-Locale` header, or by the page it is called from (`Referer`). Only keys that hold prose, markup or a site URL are translated: `title`, `content`, `url` and the like. A person's `name`, slugs, statuses and every key nobody vouched for are left alone. Answered from stored translations only, so a caller can never spend your provider quota; a response with one string memory cannot answer goes out whole in the source language. Extend the key lists with the `localepro_json_*_keys` filters.
-- **Email** (`translate_email`, off by default): a form confirmation reaches a visitor in the language they were reading. A message can name its own language with an `X-LocalePro-Locale` header (removed before sending), a Statamic user's profile language wins for that user, and your team's own addresses never inherit a visitor's language. Mail sent from a queue worker has no page behind it, so it needs the header. Bard and Replicator content is covered by the page translation already: it is HTML by the time it is rendered.
+- **API, GraphQL and other JSON** (`dynamic`, off by default): a caller names its language with an `X-Translator-Locale` header, or by the page it is called from (`Referer`). Only keys that hold prose, markup or a site URL are translated: `title`, `content`, `url` and the like. A person's `name`, slugs, statuses and every key nobody vouched for are left alone. Answered from stored translations only, so a caller can never spend your provider quota; a response with one string memory cannot answer goes out whole in the source language. Extend the key lists with the `translator_json_*_keys` filters.
+- **Email** (`translate_email`, off by default): a form confirmation reaches a visitor in the language they were reading. A message can name its own language with an `X-Translator-Locale` header (removed before sending), a Statamic user's profile language wins for that user, and your team's own addresses never inherit a visitor's language. Mail sent from a queue worker has no page behind it, so it needs the header. Bard and Replicator content is covered by the page translation already: it is HTML by the time it is rendered.
 
 Still to come:
 
 
 - Phase 6: benchmarks, docs and Marketplace packaging.
 
-**Static caching and sitemaps:** pages are cached under the address the visitor typed, source changes clear their translated copies, and corrections clear the language's pages. Sitemaps gain hreflang alternates and a listing per language. `php please localepro:warm` translates the site ahead of visitors; set `warmup` to do it on save.
+**Static caching and sitemaps:** pages are cached under the address the visitor typed, source changes clear their translated copies, and corrections clear the language's pages. Sitemaps gain hreflang alternates and a listing per language. `php please translator:warm` translates the site ahead of visitors; set `warmup` to do it on save.
 
 Known gaps: the browser-side language redirect for static-cached pages, translated API and GraphQL responses, and translated form emails.
 
 ## Configuration
 
 ```env
-LOCALEPRO_SOURCE_LOCALE=en
-LOCALEPRO_LOCALES=es,fr,de
-LOCALEPRO_DEEPL_API_KEY=...
+STATAMIC_TRANSLATOR_SOURCE_LOCALE=en
+STATAMIC_TRANSLATOR_LOCALES=es,fr,de
+STATAMIC_TRANSLATOR_DEEPL_API_KEY=...
 # Providers are only called in production. Opt in elsewhere:
-LOCALEPRO_ALLOW_PROVIDER=true
+STATAMIC_TRANSLATOR_ALLOW_PROVIDER=true
 # Send first-time visitors to their browser's language:
-LOCALEPRO_AUTO_REDIRECT=true
+STATAMIC_TRANSLATOR_AUTO_REDIRECT=true
 # Optional ceiling on characters sent to providers each month:
-LOCALEPRO_MONTHLY_CHARACTER_LIMIT=500000
+STATAMIC_TRANSLATOR_MONTHLY_CHARACTER_LIMIT=500000
 ```
 
-Publish the config with `php artisan vendor:publish --tag=localepro-config` and run `php artisan migrate`.
+Publish the config with `php artisan vendor:publish --tag=translator-config` and run `php artisan migrate`.
 
 ## Building the control panel
 
@@ -101,14 +101,14 @@ The addon is linked into the `statamic` DDEV playground project through a Compos
 
 ```bash
 cd ../statamic
-ddev exec 'cd /var/www/localepro-statamic && composer install && vendor/bin/phpunit'
+ddev exec 'cd /var/www/translator-statamic && composer install && vendor/bin/phpunit'
 ```
 
 Requirements: Statamic 6, PHP 8.3 or higher, and a database.
 
 ## Performance
 
-Measured on a ddev site (median of eight requests, home page, translations already stored): the source page 27 ms, the Spanish page 26 ms, the French page 26 ms. Serving a translated page costs one memory lookup, not a provider call. A page that has never been translated pays the provider round trip once; `php please localepro:warm` pays it ahead of visitors.
+Measured on a ddev site (median of eight requests, home page, translations already stored): the source page 27 ms, the Spanish page 26 ms, the French page 26 ms. Serving a translated page costs one memory lookup, not a provider call. A page that has never been translated pays the provider round trip once; `php please translator:warm` pays it ahead of visitors.
 
 ## Selling it
 

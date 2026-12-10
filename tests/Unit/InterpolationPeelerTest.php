@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\InterpolationPeeler;
+use CloudCatch\StatamicTranslator\Support\InterpolationPeeler;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\InterpolationPeeler
+ * @covers \CloudCatch\StatamicTranslator\Support\InterpolationPeeler
  */
 final class InterpolationPeelerTest extends TestCase {
 
@@ -15,7 +15,7 @@ final class InterpolationPeelerTest extends TestCase {
 
 	protected function setUp(): void {
 		// `###` is WooCommerce's quantity token, contributed by its integration
-		// through `localepro_interpolation_tokens`; the peeler itself knows no
+		// through `translator_interpolation_tokens`; the peeler itself knows no
 		// tokens until it is handed some.
 		$this->peeler = new InterpolationPeeler( array( '###' ) );
 	}

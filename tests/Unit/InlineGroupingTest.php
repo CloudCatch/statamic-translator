@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\HTML\HtmlSegmenter;
-use Localepro\Statamic\Support\MetricsCollector;
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\HTML\HtmlSegmenter;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 /**
  * A sentence that contains inline markup is translated as one sentence.
  *
- * @covers \Localepro\Statamic\HTML\HtmlSegmenter
- * @covers \Localepro\Statamic\HTML\GroupBuilder
+ * @covers \CloudCatch\StatamicTranslator\HTML\HtmlSegmenter
+ * @covers \CloudCatch\StatamicTranslator\HTML\GroupBuilder
  */
 final class InlineGroupingTest extends \PHPUnit\Framework\TestCase {
 
@@ -20,16 +20,16 @@ final class InlineGroupingTest extends \PHPUnit\Framework\TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_group_inline_markup', static fn(): bool => true );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_group_inline_markup', static fn(): bool => true );
 
 		$this->metrics   = new MetricsCollector();
 		$this->segmenter = new HtmlSegmenter( new TextNormalizer(), $this->metrics );
 	}
 
 	protected function tearDown(): void {
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 		parent::tearDown();
 	}
 
@@ -257,8 +257,8 @@ final class InlineGroupingTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_grouping_can_be_turned_off(): void {
-		\Localepro\Statamic\Support\Hooks::flush();
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_group_inline_markup', static fn(): bool => false );
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_group_inline_markup', static fn(): bool => false );
 
 		$this->assertSame(
 			array( 'Read our', 'pricing guide', 'today.' ),

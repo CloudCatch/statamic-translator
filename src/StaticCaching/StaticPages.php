@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\StaticCaching;
+namespace CloudCatch\StatamicTranslator\StaticCaching;
 
-use Localepro\Statamic\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\Router;
 use Statamic\Facades\StaticCache;
 use Statamic\StaticCaching\Cachers\NullCacher;
 
@@ -75,7 +75,7 @@ final class StaticPages
             return;
         }
 
-        $locales  ??= app(\Localepro\Statamic\Language\LanguageConfigRepository::class)->enabled();
+        $locales  ??= app(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::class)->enabled();
         $segments   = array_map(fn (string $locale): string => '/' . $this->router->slugs()->slug($locale), $locales);
         $doomed     = [];
 

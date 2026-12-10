@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Queue;
-use Localepro\Statamic\Database\Tables;
-use Localepro\Statamic\Jobs\WarmEntry;
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Database\Tables;
+use CloudCatch\StatamicTranslator\Jobs\WarmEntry;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 final class WarmTest extends TestCase
 {
@@ -22,7 +22,7 @@ final class WarmTest extends TestCase
 
     public function test_the_command_translates_every_page_into_every_language(): void
     {
-        $this->artisan('localepro:warm')->expectsOutputToContain('Warmed 2 page(s)')->assertSuccessful();
+        $this->artisan('translator:warm')->expectsOutputToContain('Warmed 2 page(s)')->assertSuccessful();
 
         $this->assertSame(['es', 'fr'], DB::table(Tables::translations())->distinct()->orderBy('locale')->pluck('locale')->all());
     }
@@ -33,12 +33,12 @@ final class WarmTest extends TestCase
             'operator' => 'START_WITH', 'value' => '/about', 'languages' => ['fr'], 'behavior' => 'not_found', 'hide_switcher' => false,
         ]]]);
 
-        $this->artisan('localepro:warm')->expectsOutputToContain('Warmed 1 page(s); 1 not offered')->assertSuccessful();
+        $this->artisan('translator:warm')->expectsOutputToContain('Warmed 1 page(s); 1 not offered')->assertSuccessful();
     }
 
     public function test_an_unserved_language_is_refused(): void
     {
-        $this->artisan('localepro:warm', ['--locale' => 'de'])->assertFailed();
+        $this->artisan('translator:warm', ['--locale' => 'de'])->assertFailed();
     }
 
     public function test_saving_an_entry_queues_a_warm_up_only_when_switched_on(): void
