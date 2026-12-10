@@ -13,10 +13,10 @@ const state = ref(null);
 const busy = ref('');
 
 const modeOptions = (language) => [
-    { label: 'Automatic translation', value: 'auto' },
+    { label: 'Automatic (whole page)', value: 'auto' },
     { label: 'Not translated (original text)', value: 'source' },
     { label: 'Hidden in this language (404)', value: 'disabled' },
-    { label: 'Written by hand', value: 'custom', disabled: !language.canHandwrite },
+    { label: 'Written by hand (fields only)', value: 'custom', disabled: !language.canHandwrite },
 ];
 
 const url = computed(() => props.meta?.url || null);
@@ -25,11 +25,19 @@ const provider = computed(() => state.value?.provider || null);
 const liveNow = computed(() => current.value?.mode === 'custom' && !!current.value?.localization?.published);
 const statusLine = computed(() => {
     if (!current.value) return '';
-    if (liveNow.value) return 'Visitors read this version, written by hand.';
+    if (liveNow.value) return 'Visitors read this version.';
     if (current.value.mode === 'custom') return 'Chosen for visitors, but still a draft. Publish it to make it live.';
 
-    return 'Visitors read the automatic translation. Translate and edit this version, then use it instead.';
+    return 'Visitors read the automatic translation of the whole page, not this version.';
 });
+
+// What a language's mode means, in plain words. Written by hand is the one that surprises people.
+const explain = (language) => ({
+    auto: `The whole page is translated automatically, template text included.`,
+    source: `Visitors see the original ${state.value.source} text.`,
+    disabled: 'This page does not exist in this language.',
+    custom: `Visitors read the ${language.name} version you write. Only this entry's fields are in ${language.name}: text written in the template, such as headings, buttons and menus, stays in ${state.value.source}.`,
+}[language.mode] || '');
 
 const load = async () => {
     if (!url.value) return;
@@ -97,6 +105,9 @@ onMounted(load);
                         <Badge v-else color="default" text="Not in use" size="sm" />
                     </div>
                     <p class="translator-panel__hint">{{ statusLine }}</p>
+                    <p v-if="liveNow" class="translator-panel__note">
+                        Only this entry's fields are in {{ current.name }}. Text written in the template (headings, buttons, menus) is not part of the entry and stays in {{ state.source }}. To translate the whole page, switch back to automatic translation.
+                    </p>
                 </div>
 
                 <div class="translator-panel__actions">
@@ -148,6 +159,8 @@ onMounted(load);
                         :disabled="busy === 'mode-' + language.code"
                         @update:model-value="(mode) => setMode(language, mode)"
                     />
+
+                    <p class="translator-panel__hint">{{ explain(language) }}</p>
 
                     <template v-if="language.canHandwrite">
                         <div v-if="language.localization" class="translator-panel__link">
