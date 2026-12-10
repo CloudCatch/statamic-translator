@@ -98,7 +98,12 @@ class ServiceProvider extends AddonServiceProvider
         WarmCommand::class,
     ];
 
+    protected $fieldtypes = [
+        \CloudCatch\StatamicTranslator\Fieldtypes\TranslatorPanel::class,
+    ];
+
     protected $listen = [
+        \Statamic\Events\EntryBlueprintFound::class => [\CloudCatch\StatamicTranslator\Listeners\AddTranslatorPanel::class],
         EntrySaved::class   => [KeepSlugsInStep::class, WarmSavedEntry::class],
         EntryDeleted::class => [KeepSlugsInStep::class],
         TermSaved::class    => [KeepSlugsInStep::class],

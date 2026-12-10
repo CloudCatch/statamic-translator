@@ -41,6 +41,14 @@ final class EntryTranslator
     public function copy(Entry $entry, string $siteHandle, ?string $userId = null): Entry
     {
         $root     = $entry->root();
+
+        // A structured collection keeps a tree per site, and a site added after the collection was made has none yet.
+        $structure = $root->collection()->hasStructure() ? $root->collection()->structure() : null;
+
+        if ($structure !== null && ! $structure->existsIn($siteHandle)) {
+            $structure->makeTree($siteHandle)->save();
+        }
+
         $existing = $root->in($siteHandle);
 
         if ($existing !== null) {

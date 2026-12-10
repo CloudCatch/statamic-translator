@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use CloudCatch\StatamicTranslator\Http\Controllers\CP\EntryPanelController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\SettingsController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\ToolsController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\TranslationsController;
@@ -26,6 +27,12 @@ Route::prefix('translator')->name('translator.')->group(function () {
     Route::put('urls/{type}/{id}/{locale}', [UrlsController::class, 'update'])->where('type', 'entry|term')->name('urls.update');
     Route::put('urls/{type}/{id}/{locale}/availability', [UrlsController::class, 'availability'])->where('type', 'entry|term')->name('urls.availability');
     Route::post('urls/suggest', [UrlsController::class, 'suggest'])->name('urls.suggest');
+
+    // The panel on an entry's edit screen
+    Route::get('entries/{id}', [EntryPanelController::class, 'show'])->name('entry.show');
+    Route::put('entries/{id}/mode', [EntryPanelController::class, 'mode'])->name('entry.mode');
+    Route::post('entries/{id}/copy', [EntryPanelController::class, 'copy'])->name('entry.copy');
+    Route::post('entries/{id}/translate', [EntryPanelController::class, 'translate'])->name('entry.translate');
 
     // Settings
     Route::get('settings', [SettingsController::class, 'show'])->name('settings.show');

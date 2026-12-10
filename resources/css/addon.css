@@ -321,3 +321,15 @@
     margin-top: 0.35rem;
     font-size: 0.78rem;
 }
+
+/* The panel on an entry's edit screen */
+.translator-panel { display: flex; flex-direction: column; gap: 0.75rem; font-size: 0.875rem; }
+.translator-panel__language { display: flex; flex-direction: column; gap: 0.35rem; padding-bottom: 0.75rem; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.translator-panel__language:last-of-type { border-bottom: 0; padding-bottom: 0; }
+.translator-panel__name { font-weight: 600; }
+.translator-panel__row { display: flex; align-items: center; gap: 0.5rem; }
+.translator-panel__stack { display: flex; flex-direction: column; gap: 0.5rem; align-items: flex-start; }
+.translator-panel__lead { margin: 0; }
+.translator-panel__gap { margin-block: 0.25rem; }
+.translator-panel__muted { margin: 0; font-size: 0.8125rem; opacity: 0.65; }
+.translator-panel .translator-panel__stack > button { white-space: normal; max-width: 100%; height: auto; text-align: start; }
