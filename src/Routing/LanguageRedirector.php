@@ -27,7 +27,7 @@ final class LanguageRedirector
      *
      * @var string[]
      */
-    private const BOTS = [
+    public const BOTS = [
         'bot', 'crawl', 'spider', 'slurp', 'facebookexternalhit', 'embedly', 'quora link preview',
         'pinterest', 'preview', 'wget', 'curl', 'headless', 'lighthouse', 'monitor',
     ];

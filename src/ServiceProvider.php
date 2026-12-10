@@ -149,6 +149,13 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(MemoryDoctor::class);
         $this->app->scoped(LanguageRedirector::class);
 
+        $this->app->scoped(\Localepro\Statamic\Frontend\ClientRedirect::class, fn ($app) => new \Localepro\Statamic\Frontend\ClientRedirect(
+            $app->make(LanguageConfigRepository::class),
+            $app->make(RequestContext::class),
+            $app->make(Router::class),
+            $app->make(ExcludedPaths::class),
+            __DIR__ . '/../resources/frontend'
+        ));
         $this->app->scoped(SwitcherAssets::class, fn () => new SwitcherAssets(__DIR__ . '/../resources/frontend'));
         $this->app->scoped(Flags::class, fn ($app) => new Flags(
             $app->make(LanguageConfigRepository::class),
