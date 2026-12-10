@@ -118,6 +118,11 @@ final class PageModeRepository
 
     public function set(string $objectType, string $objectId, string $locale, bool $disabled): void
     {
+        // Switching a page back on only undoes "disabled"; a hand-written or source page stays as it is.
+        if (! $disabled && $this->modeFor($objectType, $objectId, $locale) !== self::DISABLED) {
+            return;
+        }
+
         $this->setMode($objectType, $objectId, $locale, $disabled ? self::DISABLED : self::AUTO);
     }
 
