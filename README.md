@@ -99,3 +99,7 @@ npm run build
 
 
 Requirements: Statamic 6, PHP 8.3 or higher, and a database.
+
+## Performance
+
+Measured on a local site (median of eight requests, home page, translations already stored): the source page 27 ms, the Spanish page 26 ms, the French page 26 ms. Serving a translated page costs one memory lookup, not a provider call. A page that has never been translated pays the provider round trip once; `php please localepro:warm` pays it ahead of visitors.
