@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { Fieldtype } from '@statamic/cms';
 import { Badge, Button, Select } from '@statamic/cms/ui';
 import { error, get, post, put, success } from '../lib/http.js';
@@ -40,12 +40,21 @@ const explain = (language) => ({
 }[language.mode] || '');
 
 const load = async () => {
-    if (!url.value) return;
+    const requested = url.value;
+
+    if (!requested) {
+        state.value = null;
+        return;
+    }
 
     try {
-        state.value = await get(url.value);
+        const loaded = await get(requested);
+
+        // Switching to another language swaps the entry under this panel while it stays mounted, and
+        // a slow answer for the one just left must not land on top of the one now shown.
+        if (requested === url.value) state.value = loaded;
     } catch (e) {
-        state.value = null;
+        if (requested === url.value) state.value = null;
     }
 };
 
@@ -88,6 +97,10 @@ const translate = () => {
 const useThisVersion = () => setMode(current.value, 'custom', true);
 
 onMounted(load);
+watch(url, () => {
+    state.value = null;
+    load();
+});
 </script>
 
 <template>
