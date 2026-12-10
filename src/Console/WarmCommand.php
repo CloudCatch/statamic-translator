@@ -33,7 +33,7 @@ final class WarmCommand extends Command
         $entries = Entry::query()
             ->when($this->option('collection'), fn ($q, $c) => $q->where('collection', $c))
             ->get()
-            ->filter(fn ($entry) => $entry->published() && $entry->absoluteUrl() !== null)
+            ->filter(fn ($entry) => PageWarmer::warmable($entry))
             ->values();
 
         $limit = (int) $this->option('limit');
