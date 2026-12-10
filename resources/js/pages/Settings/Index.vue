@@ -1,4 +1,5 @@
 <script setup>
+import ProviderAlerts from '../../lib/ProviderAlerts.vue';
 import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { Head } from '@statamic/cms/inertia';
@@ -6,6 +7,7 @@ import { Alert, Badge, Button, Field, Header, Input, Panel, Select, Switch, Text
 import { debounce, error, post, put, success } from '../../lib/http.js';
 
 const props = defineProps({
+    providerAlerts: { type: Array, default: () => [] },
     settings: { type: Object, required: true },
     options: { type: Object, required: true },
     urls: { type: Object, required: true },
@@ -178,6 +180,7 @@ onMounted(refreshPreview);
         <Header title="Statamic Translator settings" icon="cog">
             <Button variant="primary" text="Save" :disabled="!dirty" :loading="saving" @click="save" />
         </Header>
+        <ProviderAlerts :alerts="providerAlerts" />
 
         <div class="lp-tabs" role="tablist">
             <button v-for="t in tabs" :key="t.id" class="lp-tab" role="tab" :aria-selected="tab === t.id" @click="tab = t.id">{{ t.label }}</button>

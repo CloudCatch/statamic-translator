@@ -55,6 +55,7 @@ class SettingsController extends CpController
         CpAccess::authorize(CpAccess::SETTINGS);
 
         return Inertia::render('translator::Settings/Index', [
+            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
             'settings' => $this->settings(),
             'options'  => $this->options(),
             'urls'     => [

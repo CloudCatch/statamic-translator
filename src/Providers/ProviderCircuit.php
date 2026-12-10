@@ -17,6 +17,7 @@ final class ProviderCircuit {
 	public const TTL_QUOTA       = 3600;
 	public const TTL_THROTTLED   = 60;
 	public const TTL_UNAVAILABLE = 120;
+	public const TTL_AUTH        = 600;
 
 	/**
 	 * Known provider ids, used when asking which circuits are open.
@@ -155,6 +156,7 @@ final class ProviderCircuit {
 			ProviderError::QUOTA       => $this->quotaTtl( $id ),
 			ProviderError::THROTTLED   => self::TTL_THROTTLED,
 			ProviderError::UNAVAILABLE => self::TTL_UNAVAILABLE,
+			ProviderError::AUTH        => self::TTL_AUTH,
 			default                     => self::TTL_THROTTLED,
 		};
 

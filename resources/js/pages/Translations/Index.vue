@@ -1,4 +1,5 @@
 <script setup>
+import ProviderAlerts from '../../lib/ProviderAlerts.vue';
 import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, onMounted, reactive, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
@@ -6,6 +7,7 @@ import { Badge, Button, Header, Input, Select, Textarea } from '@statamic/cms/ui
 import { ago, debounce, del, error, get, number, patch, post, success } from '../../lib/http.js';
 
 const props = defineProps({
+    providerAlerts: { type: Array, default: () => [] },
     locales: { type: Array, required: true },
     statuses: { type: Array, required: true },
     canEdit: { type: Boolean, default: false },
@@ -163,6 +165,7 @@ onMounted(() => load(1));
                 <Button text="Export" icon="download" :href="exportUrl('jsonl')" />
             </template>
         </Header>
+        <ProviderAlerts :alerts="providerAlerts" />
 
         <p class="lp-muted">
             Every sentence the site has translated, stored once and served from your own database. Correct a translation

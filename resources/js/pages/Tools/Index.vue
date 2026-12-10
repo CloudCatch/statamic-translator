@@ -1,4 +1,5 @@
 <script setup>
+import ProviderAlerts from '../../lib/ProviderAlerts.vue';
 import ChoiceSelect from '../../lib/ChoiceSelect.vue';
 import { computed, reactive, ref } from 'vue';
 import { Head } from '@statamic/cms/inertia';
@@ -6,6 +7,7 @@ import { Alert, Badge, Button, Header, Panel, Select, Switch } from '@statamic/c
 import { bytes, error, number, post, success } from '../../lib/http.js';
 
 const props = defineProps({
+    providerAlerts: { type: Array, default: () => [] },
     spend: { type: Object, required: true },
     usage: { type: Array, default: () => [] },
     providers: { type: Array, default: () => [] },
@@ -121,6 +123,7 @@ async function flush() {
 
     <div class="lp-page">
         <Header title="Tools" icon="cog" />
+        <ProviderAlerts :alerts="providerAlerts" />
 
         <Panel heading="This month's spend" subheading="What has been sent to translation providers">
 <div class="lp-body">
