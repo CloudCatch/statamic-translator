@@ -279,7 +279,7 @@ class ServiceProvider extends AddonServiceProvider
                 }
             }
 
-            $nav->content('Statamic Translator')
+            $nav->content('Translator')
                 ->section('Tools')
                 ->route($this->firstRoute())
                 ->icon('globe-arrow')
