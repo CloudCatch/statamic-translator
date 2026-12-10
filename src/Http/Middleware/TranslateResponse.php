@@ -46,7 +46,8 @@ final class TranslateResponse
         private readonly TranslationService $translator,
         private readonly LanguageRedirector $redirector,
         private readonly \Localepro\Statamic\SEO\SitemapLocalizer $sitemaps,
-        private readonly \Localepro\Statamic\Frontend\ClientRedirect $clientRedirect
+        private readonly \Localepro\Statamic\Frontend\ClientRedirect $clientRedirect,
+        private readonly \Localepro\Statamic\Translation\DynamicResponses $dynamic
     ) {
     }
 
@@ -167,6 +168,12 @@ final class TranslateResponse
 
         if ($this->isSitemap($request, $response)) {
             $response->setContent($this->sitemaps->localize((string) $response->getContent()));
+
+            return $response;
+        }
+
+        if ($this->dynamic->handles($request, $response)) {
+            $this->dynamic->translate($request, $response);
 
             return $response;
         }
