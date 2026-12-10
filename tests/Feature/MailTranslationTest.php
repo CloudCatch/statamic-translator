@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Mail;
-use Localepro\Statamic\Mail\RecipientLocale;
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Mail\RecipientLocale;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 use Symfony\Component\Mime\Email;
 
 /**
@@ -125,7 +125,7 @@ final class MailTranslationTest extends TestCase
     {
         $this->expectsLoggedErrors = true;
 
-        \Localepro\Statamic\Support\Hooks::addFilter('localepro_translate_email', function () {
+        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_translate_email', function () {
             throw new \RuntimeException('boom');
         });
 

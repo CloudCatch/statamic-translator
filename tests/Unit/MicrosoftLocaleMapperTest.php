@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\Locale\MicrosoftLocaleMapper;
+use CloudCatch\StatamicTranslator\Providers\Locale\MicrosoftLocaleMapper;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Providers\Locale\MicrosoftLocaleMapper
+ * @covers \CloudCatch\StatamicTranslator\Providers\Locale\MicrosoftLocaleMapper
  */
 final class MicrosoftLocaleMapperTest extends TestCase {
 

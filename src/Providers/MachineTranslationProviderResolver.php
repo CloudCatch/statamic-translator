@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Contracts\MachineTranslationProvider;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Environment;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Contracts\MachineTranslationProvider;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Environment;
 
 /**
  * Decides which machine-translation provider handles a language pair.
@@ -28,7 +28,7 @@ final class MachineTranslationProviderResolver {
 	 * it is saved -- so an organisation that may only use approved services can
 	 * say so in configuration instead of relying on nobody entering a key.
 	 */
-	public const ALLOWED_CONSTANT = 'LOCALEPRO_ALLOWED_PROVIDERS';
+	public const ALLOWED_CONSTANT = 'STATAMIC_TRANSLATOR_ALLOWED_PROVIDERS';
 
 	/**
 	 * Holds the full provider registry the resolver picks from.
@@ -57,7 +57,7 @@ final class MachineTranslationProviderResolver {
 		 *
 		 * @param MachineTranslationProvider[] $providers Registered providers.
 		 */
-		$providers = (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_machine_translation_providers', $this->providers );
+		$providers = (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_machine_translation_providers', $this->providers );
 		$allowed   = self::allowed();
 
 		return array_values(

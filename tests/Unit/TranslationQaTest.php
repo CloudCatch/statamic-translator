@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\TranslationQa;
+use CloudCatch\StatamicTranslator\Providers\TranslationQa;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Providers\TranslationQa
+ * @covers \CloudCatch\StatamicTranslator\Providers\TranslationQa
  */
 final class TranslationQaTest extends TestCase {
 

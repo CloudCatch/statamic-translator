@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Dto;
+namespace CloudCatch\StatamicTranslator\Dto;
 
 /**
  * A single segment to be translated, addressed by a stable id (hash).

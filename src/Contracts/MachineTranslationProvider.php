@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
-use Localepro\Statamic\Dto\TranslationBatchResult;
-use Localepro\Statamic\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
 
 /**
  * A fast, deterministic machine-translation service (DeepL, Google, ...).

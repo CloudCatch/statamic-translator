@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
 /**
  * Lightweight background job queue abstraction.

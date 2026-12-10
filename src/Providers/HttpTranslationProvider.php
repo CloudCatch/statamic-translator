@@ -1,17 +1,17 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Contracts\HttpTransport;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Contracts\MachineTranslationProvider;
-use Localepro\Statamic\Dto\TranslationBatchResult;
-use Localepro\Statamic\Dto\TranslationRequest;
-use Localepro\Statamic\Dto\TranslationResult;
-use Localepro\Statamic\HTML\InlineMarkup;
-use Localepro\Statamic\Support\WarmupToken;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Contracts\MachineTranslationProvider;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\Dto\TranslationResult;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\Support\WarmupToken;
 
 /**
  * Shared plumbing for machine-translation services reached over HTTP.
@@ -324,7 +324,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	 * Send the first chunk, then the rest together, honouring one 429 retry.
 	 *
 	 * @param array<int, array{url:string, args:array<string, mixed>}> $outgoing Requests as prepared.
-	 * @return array{raw: array<int, \Localepro\Statamic\Http\Response|\Localepro\Statamic\Http\TransportError|null>, attempts: int}
+	 * @return array{raw: array<int, \CloudCatch\StatamicTranslator\Http\Response|\CloudCatch\StatamicTranslator\Http\TransportError|null>, attempts: int}
 	 */
 	private function dispatch( array $outgoing ): array {
 		$raw      = array();
@@ -392,7 +392,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	 * second call will say the same thing.
 	 *
 	 * @param array<int, array{url:string, args:array<string, mixed>}> $outgoing Requests to send.
-	 * @return array{raw: array<int, \Localepro\Statamic\Http\Response|\Localepro\Statamic\Http\TransportError|null>, attempts: int}
+	 * @return array{raw: array<int, \CloudCatch\StatamicTranslator\Http\Response|\CloudCatch\StatamicTranslator\Http\TransportError|null>, attempts: int}
 	 */
 	private function sendAndRetry( array $outgoing ): array {
 		$raw      = $this->transport->postMany( $outgoing );
@@ -426,14 +426,14 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	/**
 	 * What a transport outcome means for the circuit.
 	 *
-	 * @param \Localepro\Statamic\Http\Response|\Localepro\Statamic\Http\TransportError|null $response Transport outcome.
+	 * @param \CloudCatch\StatamicTranslator\Http\Response|\CloudCatch\StatamicTranslator\Http\TransportError|null $response Transport outcome.
 	 */
 	private function kindOf( $response ): string {
 		if ( null === $response ) {
 			return ProviderError::UNAVAILABLE;
 		}
 
-		if ( $response instanceof \Localepro\Statamic\Http\TransportError ) {
+		if ( $response instanceof \CloudCatch\StatamicTranslator\Http\TransportError ) {
 			return ProviderError::UNAVAILABLE;
 		}
 
@@ -482,7 +482,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	/**
 	 * The requests the provider refused for going too fast.
 	 *
-	 * @param array<int, \Localepro\Statamic\Http\Response|\Localepro\Statamic\Http\TransportError|null>          $raw      Transport outcomes.
+	 * @param array<int, \CloudCatch\StatamicTranslator\Http\Response|\CloudCatch\StatamicTranslator\Http\TransportError|null>          $raw      Transport outcomes.
 	 * @param array<int, array{url:string, args:array<string, mixed>}> $outgoing Requests as sent.
 	 * @return array<int, array{url:string, args:array<string, mixed>}> Requests worth sending again.
 	 */
@@ -492,7 +492,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 		foreach ( $outgoing as $index => $request ) {
 			$response = $raw[ $index ] ?? null;
 
-			if ( $response instanceof \Localepro\Statamic\Http\Response && self::STATUS_THROTTLED === (int) $response->status ) {
+			if ( $response instanceof \CloudCatch\StatamicTranslator\Http\Response && self::STATUS_THROTTLED === (int) $response->status ) {
 				$retry[ $index ] = $request;
 			}
 		}
@@ -503,13 +503,13 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	/**
 	 * How long the provider asked us to wait, bounded by what a page can afford.
 	 *
-	 * @param array<int, \Localepro\Statamic\Http\Response|\Localepro\Statamic\Http\TransportError|null> $raw Transport outcomes.
+	 * @param array<int, \CloudCatch\StatamicTranslator\Http\Response|\CloudCatch\StatamicTranslator\Http\TransportError|null> $raw Transport outcomes.
 	 */
 	private function retryAfter( array $raw ): float {
 		$wait = 0.0;
 
 		foreach ( $raw as $response ) {
-			if ( ! $response instanceof \Localepro\Statamic\Http\Response || self::STATUS_THROTTLED !== (int) $response->status ) {
+			if ( ! $response instanceof \CloudCatch\StatamicTranslator\Http\Response || self::STATUS_THROTTLED !== (int) $response->status ) {
 				continue;
 			}
 
@@ -522,7 +522,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 		 * @param float  $seconds     Maximum wait in seconds.
 		 * @param string $provider_id Provider identifier.
 		 */
-		$cap = (float) \Localepro\Statamic\Support\Hooks::filter( 'localepro_max_retry_wait', self::MAX_RETRY_WAIT, $this->getId() );
+		$cap = (float) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_max_retry_wait', self::MAX_RETRY_WAIT, $this->getId() );
 
 		return min( max( 0.0, $wait ), max( 0.0, $cap ) );
 	}
@@ -570,7 +570,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 	/**
 	 * Normalize one transport outcome into a decoded body or a safe error string.
 	 *
-	 * @param \Localepro\Statamic\Http\Response|\Localepro\Statamic\Http\TransportError|null $response Transport outcome.
+	 * @param \CloudCatch\StatamicTranslator\Http\Response|\CloudCatch\StatamicTranslator\Http\TransportError|null $response Transport outcome.
 	 * @param string                              $api_key  Credential to keep out of errors.
 	 * @return array{body:array<mixed>, error:?string}
 	 */
@@ -582,7 +582,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 			);
 		}
 
-		if ( $response instanceof \Localepro\Statamic\Http\TransportError ) {
+		if ( $response instanceof \CloudCatch\StatamicTranslator\Http\TransportError ) {
 			return array(
 				'body'  => array(),
 				'error' => 'transport: ' . $this->safe( $response->message, $api_key ),
@@ -629,7 +629,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider {
 		 * @param float  $timeout     Timeout in seconds.
 		 * @param string $provider_id Provider identifier.
 		 */
-		$timeout = (float) \Localepro\Statamic\Support\Hooks::filter( 'localepro_provider_timeout', $default, $this->getId() );
+		$timeout = (float) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_provider_timeout', $default, $this->getId() );
 
 		return $timeout > 0 ? $timeout : $default;
 	}

@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\Sha256Hasher;
+use CloudCatch\StatamicTranslator\Support\Sha256Hasher;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\Sha256Hasher
+ * @covers \CloudCatch\StatamicTranslator\Support\Sha256Hasher
  */
 final class Sha256HasherTest extends TestCase {
 

@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Cache;
+namespace CloudCatch\StatamicTranslator\Cache;
 
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Facades\Cache;
@@ -16,9 +16,9 @@ use Illuminate\Support\Facades\Cache;
  */
 final class TranslationCache
 {
-    private const MISS = "\0__localepro_miss__\0";
+    private const MISS = "\0__translator_miss__\0";
     private const TTL  = 86400;
-    private const GENERATION_KEY = 'localepro:generation';
+    private const GENERATION_KEY = 'translator:generation';
 
     /** @var array<string, string> */
     private array $resolved = [];
@@ -168,7 +168,7 @@ final class TranslationCache
 
     private function key(string $locale, string $hash): string
     {
-        return 'localepro:' . $this->generation() . ':' . $locale . ':' . $hash;
+        return 'translator:' . $this->generation() . ':' . $locale . ':' . $hash;
     }
 
     private function generation(): int
@@ -178,7 +178,7 @@ final class TranslationCache
 
     private function store(): Repository
     {
-        $name = config('localepro.cache_store');
+        $name = config('translator.cache_store');
 
         return $name ? Cache::store($name) : Cache::store();
     }

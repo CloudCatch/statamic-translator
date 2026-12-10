@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
 use Generator;
-use Localepro\Statamic\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
 
 /**
  * A memory format that can be read a record at a time from a file on disk.

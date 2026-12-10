@@ -1,15 +1,15 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\Locale\DeepLLocaleMapper;
-use Localepro\Statamic\Providers\Locale\GoogleLocaleMapper;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Providers\Locale\DeepLLocaleMapper;
+use CloudCatch\StatamicTranslator\Providers\Locale\GoogleLocaleMapper;
+use CloudCatch\StatamicTranslator\Support\Locales;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\Locales
+ * @covers \CloudCatch\StatamicTranslator\Support\Locales
  */
 final class LocalesTest extends TestCase {
 

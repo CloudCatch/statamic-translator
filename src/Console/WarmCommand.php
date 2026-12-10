@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Console;
+namespace CloudCatch\StatamicTranslator\Console;
 
 use Illuminate\Console\Command;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Queue\PageWarmer;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Queue\PageWarmer;
 use Statamic\Facades\Entry;
 
 /**
@@ -13,7 +13,7 @@ use Statamic\Facades\Entry;
  */
 final class WarmCommand extends Command
 {
-    protected $signature = 'localepro:warm
+    protected $signature = 'translator:warm
         {--locale= : Only this language}
         {--collection= : Only entries in this collection}
         {--limit=0 : Stop after this many pages}';

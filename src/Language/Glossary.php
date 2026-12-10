@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Language;
+namespace CloudCatch\StatamicTranslator\Language;
 
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
  * The site's own vocabulary: terms that must come out a particular way.

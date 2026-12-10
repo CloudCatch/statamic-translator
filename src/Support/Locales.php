@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
-use Localepro\Statamic\Dto\Language;
+use CloudCatch\StatamicTranslator\Dto\Language;
 
 /**
  * Static catalog and validation helpers for locales.
@@ -18,7 +18,7 @@ final class Locales {
 	 *
 	 * This is the union of what DeepL and Google Cloud Translation can handle, so
 	 * a language appears here when at least one of them covers it. Roughly a third
-	 * are served by only one of the two; {@see \Localepro\Statamic\Admin\SettingsPage} is
+	 * are served by only one of the two; {@see \CloudCatch\StatamicTranslator\Admin\SettingsPage} is
 	 * where a site owner is told whether their connected services reach a language.
 	 *
 	 * A variant names its region; a base language never does. `en` is "English" and
@@ -653,7 +653,7 @@ final class Locales {
 		 * @param string                                           $locale  Locale code.
 		 * @param string                                           $style   Requested label style.
 		 */
-		return (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_switcher_label', $display, $code, $style );
+		return (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_switcher_label', $display, $code, $style );
 	}
 
 	/**
@@ -814,7 +814,7 @@ final class Locales {
 		 * @param string $og_locale Value in language_TERRITORY form.
 		 * @param string $locale    Locale code.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_og_locale', $language . '_' . $territory, $code );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_og_locale', $language . '_' . $territory, $code );
 	}
 
 	/**

@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
-use Localepro\Statamic\Contracts\Hasher;
-use Localepro\Statamic\Dto\Segment;
+use CloudCatch\StatamicTranslator\Contracts\Hasher;
+use CloudCatch\StatamicTranslator\Dto\Segment;
 
 /**
  * Deduplicates extracted segments and computes their identity hashes.

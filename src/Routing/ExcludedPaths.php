@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Routing;
+namespace CloudCatch\StatamicTranslator\Routing;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\SafePattern;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\SafePattern;
 
 /**
  * The site's rules about which pages are not translated.
@@ -21,7 +21,7 @@ use Localepro\Statamic\Support\SafePattern;
  * sitemap ask before advertising one, and the warmup queue asks before spending
  * provider credit on a page nobody will be served. Answering it inside `Router`
  * would answer it only for the current request, which is exactly how the
- * per-object mode came to need {@see \Localepro\Statamic\Language\LanguageVersionRepository}
+ * per-object mode came to need {@see \CloudCatch\StatamicTranslator\Language\LanguageVersionRepository}
  * in the first place.
  *
  * Path matching is on the path alone, with the install's own base path taken off
@@ -112,7 +112,7 @@ final class ExcludedPaths {
 	public function __construct(
 		private readonly LanguageConfigRepository $config,
 		private readonly SubjectResolver $resolver = new SubjectResolver(),
-		private readonly ?\Localepro\Statamic\Database\PageModeRepository $modes = null
+		private readonly ?\CloudCatch\StatamicTranslator\Database\PageModeRepository $modes = null
 	) {}
 
 	/**

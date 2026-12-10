@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Frontend;
+namespace CloudCatch\StatamicTranslator\Frontend;
 
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
  * The one description of what a language switcher can be told to do.
@@ -17,7 +17,7 @@ use Localepro\Statamic\Support\Locales;
  * item renders its fields from it, and the Settings screen edits the defaults the
  * rest inherit. Adding an option means editing {@see self::FIELDS}, and adding one
  * with a site-wide default means naming it in
- * {@see \Localepro\Statamic\Language\LanguageConfigRepository::DEFAULTS} too, which
+ * {@see \CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::DEFAULTS} too, which
  * is the only thing here a constant cannot work out for itself.
  */
 final class SwitcherOptions {
@@ -182,20 +182,20 @@ final class SwitcherOptions {
 	/**
 	 * What each option is called where a human has to choose it.
 	 *
-	 * Kept out of {@see self::FIELDS} because a constant cannot call `\Localepro\Statamic\Support\Text::t()`, and
+	 * Kept out of {@see self::FIELDS} because a constant cannot call `\CloudCatch\StatamicTranslator\Support\Text::t()`, and
 	 * these have to reach the editor in the site's language.
 	 *
 	 * @return array<string, string>
 	 */
 	public static function labels(): array {
 		return array(
-			'layout'        => \Localepro\Statamic\Support\Text::t( 'Layout' ),
-			'labelStyle'    => \Localepro\Statamic\Support\Text::t( 'Language names' ),
-			'hideCurrent'   => \Localepro\Statamic\Support\Text::t( 'Hide the language being read' ),
-			'showLandmark'  => \Localepro\Statamic\Support\Text::t( 'Wrap in a navigation landmark' ),
-			'landmarkLabel' => \Localepro\Statamic\Support\Text::t( 'Name for that landmark' ),
-			'flags'         => \Localepro\Statamic\Support\Text::t( 'Flags' ),
-			'flagShape'     => \Localepro\Statamic\Support\Text::t( 'Flag shape' ),
+			'layout'        => \CloudCatch\StatamicTranslator\Support\Text::t( 'Layout' ),
+			'labelStyle'    => \CloudCatch\StatamicTranslator\Support\Text::t( 'Language names' ),
+			'hideCurrent'   => \CloudCatch\StatamicTranslator\Support\Text::t( 'Hide the language being read' ),
+			'showLandmark'  => \CloudCatch\StatamicTranslator\Support\Text::t( 'Wrap in a navigation landmark' ),
+			'landmarkLabel' => \CloudCatch\StatamicTranslator\Support\Text::t( 'Name for that landmark' ),
+			'flags'         => \CloudCatch\StatamicTranslator\Support\Text::t( 'Flags' ),
+			'flagShape'     => \CloudCatch\StatamicTranslator\Support\Text::t( 'Flag shape' ),
 		);
 	}
 
@@ -319,7 +319,7 @@ final class SwitcherOptions {
 		 * @param string               $placement Which placement is rendering.
 		 * @param array<string, mixed> $overrides What that placement was configured with.
 		 */
-		$values = (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_switcher_options', $values, $placement, $overrides );
+		$values = (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_switcher_options', $values, $placement, $overrides );
 
 		$flags = self::oneOf( (string) ( $values['flags'] ?? '' ), array( self::ON, self::OFF ), self::fallback( 'flags' ) );
 

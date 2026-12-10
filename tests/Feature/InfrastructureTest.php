@@ -1,19 +1,19 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
-use Localepro\Statamic\Cache\TranslationCache;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\Tables;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\TranslationStatus;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Providers\SpendGuard;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\UsageTracker;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Cache\TranslationCache;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\Tables;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\SpendGuard;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\UsageTracker;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 final class InfrastructureTest extends TestCase
 {
@@ -176,7 +176,7 @@ final class InfrastructureTest extends TestCase
 
     public function test_a_non_production_environment_never_spends(): void
     {
-        $this->app['config']->set('localepro.allow_provider_outside_production', false);
+        $this->app['config']->set('translator.allow_provider_outside_production', false);
         $this->app['config']->set('app.env', 'local');
         $this->app->detectEnvironment(fn () => 'local');
 
@@ -188,14 +188,14 @@ final class InfrastructureTest extends TestCase
     public function test_the_environment_can_be_opted_in(): void
     {
         $this->app->detectEnvironment(fn () => 'local');
-        $this->app['config']->set('localepro.allow_provider_outside_production', true);
+        $this->app['config']->set('translator.allow_provider_outside_production', true);
 
         $this->assertNull((new SpendGuard(new LanguageConfigRepository(), new UsageTracker()))->reason());
     }
 
     public function test_the_monthly_ceiling_pauses_spending_and_warns_first(): void
     {
-        $this->app['config']->set('localepro.monthly_character_limit', 1000);
+        $this->app['config']->set('translator.monthly_character_limit', 1000);
         $usage = new UsageTracker();
         $guard = new SpendGuard(new LanguageConfigRepository(), $usage);
 
@@ -231,8 +231,8 @@ final class InfrastructureTest extends TestCase
 
     public function test_a_filter_can_raise_the_limit(): void
     {
-        $this->app['config']->set('localepro.monthly_character_limit', 10);
-        Hooks::addFilter('localepro_monthly_character_limit', fn () => 5000);
+        $this->app['config']->set('translator.monthly_character_limit', 10);
+        Hooks::addFilter('translator_monthly_character_limit', fn () => 5000);
 
         $usage = new UsageTracker();
         $usage->record(['provider' => 'deepl', 'characters' => 100]);

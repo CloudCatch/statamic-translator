@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
-use Localepro\Statamic\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
 
 /**
  * A file format a translation memory can travel as.

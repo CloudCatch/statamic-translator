@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Dto\TranslationRequest;
-use Localepro\Statamic\Providers\TranslationProviderFallbackChain;
-use Localepro\Statamic\Tests\Support\MockProvider;
-use Localepro\Statamic\Tests\Support\RecordingLogger;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\Providers\TranslationProviderFallbackChain;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
+use CloudCatch\StatamicTranslator\Tests\Support\RecordingLogger;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Providers\TranslationProviderFallbackChain
+ * @covers \CloudCatch\StatamicTranslator\Providers\TranslationProviderFallbackChain
  */
 final class TranslationProviderFallbackChainTest extends TestCase {
 

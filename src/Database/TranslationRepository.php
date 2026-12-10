@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Database;
+namespace CloudCatch\StatamicTranslator\Database;
 
 use Illuminate\Support\Facades\DB;
-use Localepro\Statamic\Dto\Translation;
-use Localepro\Statamic\Dto\TranslationStatus;
+use CloudCatch\StatamicTranslator\Dto\Translation;
+use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
 
 /**
  * Stored translations, automatic and manual.

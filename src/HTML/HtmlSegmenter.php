@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\HTML;
+namespace CloudCatch\StatamicTranslator\HTML;
 
-use Localepro\Statamic\Contracts\Segmenter;
-use Localepro\Statamic\Dto\Segment;
-use Localepro\Statamic\Support\MetricsCollector;
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Contracts\Segmenter;
+use CloudCatch\StatamicTranslator\Dto\Segment;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 
 /**
@@ -148,7 +148,7 @@ final class HtmlSegmenter implements Segmenter {
 		 * @param bool    $should  Whether to translate.
 		 * @param Segment $segment The segment.
 		 */
-		if ( ! \Localepro\Statamic\Support\Hooks::filter( 'localepro_should_translate_segment', true, $segment ) ) {
+		if ( ! \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_should_translate_segment', true, $segment ) ) {
 			return;
 		}
 
@@ -481,7 +481,7 @@ final class HtmlSegmenter implements Segmenter {
 		 *
 		 * @param bool $group Whether to group across inline elements.
 		 */
-		return (bool) \Localepro\Statamic\Support\Hooks::filter( 'localepro_group_inline_markup', true );
+		return (bool) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_group_inline_markup', true );
 	}
 
 	/**
@@ -552,7 +552,7 @@ final class HtmlSegmenter implements Segmenter {
 		 * @param string[] $attributes Attribute names.
 		 * @param string   $tag        Upper-case tag name.
 		 */
-		return (array) \Localepro\Statamic\Support\Hooks::filter( 'localepro_translatable_attributes', $attributes, $tag );
+		return (array) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_translatable_attributes', $attributes, $tag );
 	}
 
 	/**

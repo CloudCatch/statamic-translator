@@ -1,13 +1,13 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use Illuminate\Support\Facades\Http;
-use Localepro\Statamic\Http\LaravelTransport;
-use Localepro\Statamic\Http\Response;
-use Localepro\Statamic\Http\TransportError;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Http\LaravelTransport;
+use CloudCatch\StatamicTranslator\Http\Response;
+use CloudCatch\StatamicTranslator\Http\TransportError;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 final class LaravelTransportTest extends TestCase
 {

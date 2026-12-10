@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 /**
  * Request-scoped counters, values and timers for one translated page.
  *
- * This is LocalePro's own metrics store, not a Query Monitor feature: the
+ * This is Statamic Translator's own metrics store, not a Query Monitor feature: the
  * pipeline records what it already knows as it goes, and anything that wants to
  * read those numbers (the debug log, the Query Monitor panel) does so afterwards.
  * Nothing here queries, parses or persists anything, so the instrumentation is
@@ -27,12 +27,12 @@ final class MetricsCollector {
 	 * @var array<string, string>
 	 */
 	private const QM_TIMERS = array(
-		'total'      => 'LocalePro: Total',
-		'html_parse' => 'LocalePro: HTML parsing',
-		'lookup'     => 'LocalePro: Translation lookup',
-		'provider'   => 'LocalePro: Machine translation',
-		'replace'    => 'LocalePro: HTML replacement',
-		'links'      => 'LocalePro: Link rewriting',
+		'total'      => 'Statamic Translator: Total',
+		'html_parse' => 'Statamic Translator: HTML parsing',
+		'lookup'     => 'Statamic Translator: Translation lookup',
+		'provider'   => 'Statamic Translator: Machine translation',
+		'replace'    => 'Statamic Translator: HTML replacement',
+		'links'      => 'Statamic Translator: Link rewriting',
 	);
 
 	/**

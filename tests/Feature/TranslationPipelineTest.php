@@ -1,20 +1,20 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Localepro\Statamic\Cache\TranslationCache;
-use Localepro\Statamic\Database\SegmentRepository;
-use Localepro\Statamic\Database\Tables;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Providers\MachineTranslationProviderResolver;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Tests\Support\MockProvider;
-use Localepro\Statamic\Tests\TestCase;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Cache\TranslationCache;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\Tables;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 
 final class TranslationPipelineTest extends TestCase
 {

@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
 
 /**
  * Packs missing segments into the fewest provider requests allowed by the

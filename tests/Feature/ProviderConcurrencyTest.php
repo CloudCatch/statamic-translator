@@ -1,21 +1,21 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Dto\TranslationRequest;
-use Localepro\Statamic\Providers\DeepLTranslationProvider;
-use Localepro\Statamic\Providers\ProviderCircuit;
-use Localepro\Statamic\Providers\ProviderError;
-use Localepro\Statamic\Providers\TranslationBatcher;
-use Localepro\Statamic\Providers\WpHttpTransport;
-use Localepro\Statamic\Support\WarmupToken;
-use Localepro\Statamic\Tests\Support\FakeMultiTransport;
-use Localepro\Statamic\Tests\Support\RecordingLogger;
-use Localepro\Statamic\Tests\Support\RecordingTransport;
-use Localepro\Statamic\Http\Response;
-use Localepro\Statamic\Http\TransportError;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
+use CloudCatch\StatamicTranslator\Providers\DeepLTranslationProvider;
+use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
+use CloudCatch\StatamicTranslator\Providers\ProviderError;
+use CloudCatch\StatamicTranslator\Providers\TranslationBatcher;
+use CloudCatch\StatamicTranslator\Providers\WpHttpTransport;
+use CloudCatch\StatamicTranslator\Support\WarmupToken;
+use CloudCatch\StatamicTranslator\Tests\Support\FakeMultiTransport;
+use CloudCatch\StatamicTranslator\Tests\Support\RecordingLogger;
+use CloudCatch\StatamicTranslator\Tests\Support\RecordingTransport;
+use CloudCatch\StatamicTranslator\Http\Response;
+use CloudCatch\StatamicTranslator\Http\TransportError;
 
 /**
  * How a page's requests reach the provider, and how long they are given.
@@ -24,10 +24,10 @@ use Localepro\Statamic\Http\TransportError;
  * what. What matters for a visitor is whether those requests are paid for one
  * after another or all at once.
  *
- * @covers \Localepro\Statamic\Providers\HttpTranslationProvider
- * @covers \Localepro\Statamic\Providers\WpHttpTransport
+ * @covers \CloudCatch\StatamicTranslator\Providers\HttpTranslationProvider
+ * @covers \CloudCatch\StatamicTranslator\Providers\WpHttpTransport
  */
-final class ProviderConcurrencyTest extends \Localepro\Statamic\Tests\TestCase {
+final class ProviderConcurrencyTest extends \CloudCatch\StatamicTranslator\Tests\TestCase {
 
 	private const DEEPL_SETTING = 'connectors_translation_provider_deepl_api_key';
 
@@ -35,16 +35,16 @@ final class ProviderConcurrencyTest extends \Localepro\Statamic\Tests\TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 
 		$this->transport = new RecordingTransport();
 
-		$this->app['config']->set( 'localepro.providers.deepl.api_key', 'deepl-secret-key' );
+		$this->app['config']->set( 'translator.providers.deepl.api_key', 'deepl-secret-key' );
 	}
 
 	protected function tearDown(): void {
 		\Illuminate\Support\Carbon::setTestNow();
-		unset( $_SERVER['HTTP_X_LOCALEPRO_PRETRANSLATE'] );
+		unset( $_SERVER['HTTP_X_STATAMIC_TRANSLATOR_PRETRANSLATE'] );
 		( new ProviderCircuit() )->close( 'deepl' );
 
 		parent::tearDown();
@@ -183,7 +183,7 @@ final class ProviderConcurrencyTest extends \Localepro\Statamic\Tests\TestCase {
 	}
 
 	public function test_an_unaffordable_retry_after_is_not_waited_out(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_max_retry_wait', static fn() => 0.0 );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_max_retry_wait', static fn() => 0.0 );
 
 		$this->queueThrottled( '120' );
 		$this->queueChunk( 0, 1 );
@@ -196,7 +196,7 @@ final class ProviderConcurrencyTest extends \Localepro\Statamic\Tests\TestCase {
 	}
 
 	public function test_a_retry_after_http_date_is_parsed_and_actually_waited(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_max_retry_wait', static fn() => 5.0 );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_max_retry_wait', static fn() => 5.0 );
 
 		// RFC 7231 permits an HTTP-date as well as delta-seconds. Casting it
 		// straight to float, as before, silently reads it as 0 and skips the
@@ -223,7 +223,7 @@ final class ProviderConcurrencyTest extends \Localepro\Statamic\Tests\TestCase {
 
 
 	public function test_the_timeout_remains_filterable(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_provider_timeout', static fn() => 1.5 );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_provider_timeout', static fn() => 1.5 );
 		$this->queueChunk( 0, 1 );
 
 		$this->provider()->translateBatch( $this->segments( 1 ), 'en', 'es' );

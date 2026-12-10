@@ -1,12 +1,12 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
-use Localepro\Statamic\Contracts\MemoryFormat;
-use Localepro\Statamic\Database\TranslationRepository;
-use Localepro\Statamic\Dto\MemoryRecord;
-use Localepro\Statamic\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Contracts\MemoryFormat;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 
 /**
  * Reads the stored memory out as a file.

@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * JSON an API or script fetches is read in the language of the page that asked.
@@ -40,7 +40,7 @@ final class DynamicResponsesTest extends TestCase
     private function warm(): void
     {
         // Memory is filled by rendering, so the JSON can be answered without a provider.
-        $service = app(\Localepro\Statamic\Translation\TranslationService::class);
+        $service = app(\CloudCatch\StatamicTranslator\Translation\TranslationService::class);
         $service->translateStrings(['Hello world'], 'es');
         $service->translateHtml('<p>Some copy</p>', 'es');
     }
@@ -50,14 +50,14 @@ final class DynamicResponsesTest extends TestCase
         Options::set(['dynamic' => false]);
 
         
-        $this->withHeaders(['X-LocalePro-Locale' => 'es'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
+        $this->withHeaders(['X-Translator-Locale' => 'es'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
     }
 
     public function test_the_header_names_the_language(): void
     {
         $this->warm();
 
-        $response = $this->withHeaders(['X-LocalePro-Locale' => 'es'])->getJson('/feed/things');
+        $response = $this->withHeaders(['X-Translator-Locale' => 'es'])->getJson('/feed/things');
 
         $response->assertJsonPath('data.0.title', '[es] Hello world');
         $response->assertJsonPath('data.0.content', '<p>[es] Some copy</p>');
@@ -69,7 +69,7 @@ final class DynamicResponsesTest extends TestCase
     {
         $this->warm();
 
-        $response = $this->withHeaders(['X-LocalePro-Locale' => 'es'])->getJson('/feed/things');
+        $response = $this->withHeaders(['X-Translator-Locale' => 'es'])->getJson('/feed/things');
 
         $response->assertJsonPath('data.0.slug', 'hello-world');
         $response->assertJsonPath('data.0.status', 'published');
@@ -96,7 +96,7 @@ final class DynamicResponsesTest extends TestCase
     {
         $this->warm();
 
-        $this->withHeaders(['X-LocalePro-Locale' => 'en'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
+        $this->withHeaders(['X-Translator-Locale' => 'en'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
     }
 
     public function test_the_response_varies_on_what_names_the_language(): void
@@ -105,7 +105,7 @@ final class DynamicResponsesTest extends TestCase
 
         $vary = (string) $this->getJson('/feed/things')->headers->get('Vary');
 
-        $this->assertStringContainsString('X-LocalePro-Locale', $vary);
+        $this->assertStringContainsString('X-Translator-Locale', $vary);
         $this->assertStringContainsString('Referer', $vary);
     }
 
@@ -113,7 +113,7 @@ final class DynamicResponsesTest extends TestCase
     {
         $provider = $this->useMockProvider();
 
-        $this->withHeaders(['X-LocalePro-Locale' => 'fr'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
+        $this->withHeaders(['X-Translator-Locale' => 'fr'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
 
         $this->assertSame(0, $provider->calls ?? 0);
     }
@@ -122,7 +122,7 @@ final class DynamicResponsesTest extends TestCase
     {
         $this->warm();
 
-        $this->withHeaders(['X-LocalePro-Locale' => 'es'])->postJson('/graphql', ['query' => '{ entry { title } }'])
+        $this->withHeaders(['X-Translator-Locale' => 'es'])->postJson('/graphql', ['query' => '{ entry { title } }'])
             ->assertJsonPath('data.entry.title', '[es] Hello world');
     }
 
@@ -130,7 +130,7 @@ final class DynamicResponsesTest extends TestCase
     {
         $this->warm();
 
-        $this->withHeaders(['X-LocalePro-Locale' => 'es'])->postJson('/feed/things')->assertJsonPath('title', 'Hello world');
+        $this->withHeaders(['X-Translator-Locale' => 'es'])->postJson('/feed/things')->assertJsonPath('title', 'Hello world');
     }
 
     public function test_signed_in_users_get_the_source(): void
@@ -138,6 +138,6 @@ final class DynamicResponsesTest extends TestCase
         $this->warm();
         $this->actAsSuper();
 
-        $this->withHeaders(['X-LocalePro-Locale' => 'es'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
+        $this->withHeaders(['X-Translator-Locale' => 'es'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
     }
 }

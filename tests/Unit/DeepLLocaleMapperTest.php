@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\Locale\DeepLLocaleMapper;
+use CloudCatch\StatamicTranslator\Providers\Locale\DeepLLocaleMapper;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Providers\Locale\DeepLLocaleMapper
+ * @covers \CloudCatch\StatamicTranslator\Providers\Locale\DeepLLocaleMapper
  */
 final class DeepLLocaleMapperTest extends TestCase {
 

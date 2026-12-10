@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
 use Generator;
-use Localepro\Statamic\Contracts\StreamingMemoryFormat;
-use Localepro\Statamic\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
 use RuntimeException;
 
 /**
@@ -25,7 +25,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 	/**
 	 * Key that marks the header line, and the version of the shape that follows.
 	 */
-	public const HEADER_KEY = 'localepro_memory';
+	public const HEADER_KEY = 'translator_memory';
 
 	/**
 	 * Shape version written into the header.
@@ -135,7 +135,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The uploaded file could not be read.' ) );
+			throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The uploaded file could not be read.' ) );
 		}
 
 		try {
@@ -198,7 +198,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 		if ( ! is_array( $data ) ) {
 			return sprintf(
 				/* translators: %d: line number. */
-				\Localepro\Statamic\Support\Text::t( 'Line %d is not valid JSON and was skipped.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'Line %d is not valid JSON and was skipped.' ),
 				$number
 			);
 		}
@@ -213,7 +213,7 @@ final class JsonlFormat implements StreamingMemoryFormat {
 		if ( null === $record ) {
 			return sprintf(
 				/* translators: %d: line number. */
-				\Localepro\Statamic\Support\Text::t( 'Line %d does not say which string in which language it translates, and was skipped.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'Line %d does not say which string in which language it translates, and was skipped.' ),
 				$number
 			);
 		}

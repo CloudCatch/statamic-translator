@@ -1,21 +1,21 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * The register map only ever names languages the site serves and choices
  * the provider has a word for.
  *
- * @covers \Localepro\Statamic\Language\LanguageConfigRepository
+ * @covers \CloudCatch\StatamicTranslator\Language\LanguageConfigRepository
  */
 final class LanguageConfigFormalityTest extends TestCase {
 
 	public function test_registers_are_kept_for_enabled_languages_only(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'    => 'en',
 				'enabled'   => array( 'de', 'fr' ),
@@ -41,7 +41,7 @@ final class LanguageConfigFormalityTest extends TestCase {
 	}
 
 	public function test_default_and_unknown_values_are_not_stored(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'    => 'en',
 				'enabled'   => array( 'de', 'fr', 'it' ),
@@ -57,7 +57,7 @@ final class LanguageConfigFormalityTest extends TestCase {
 	}
 
 	public function test_locale_keys_are_normalized_and_values_case_insensitive(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'    => 'en',
 				'enabled'   => array( 'pt-br' ),
@@ -72,7 +72,7 @@ final class LanguageConfigFormalityTest extends TestCase {
 	}
 
 	public function test_saving_drops_the_register_of_a_language_being_removed(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'    => 'en',
 				'enabled'   => array( 'de', 'fr' ),
@@ -90,7 +90,7 @@ final class LanguageConfigFormalityTest extends TestCase {
 	}
 
 	public function test_quality_on_first_view_is_off_unless_asked_for(): void {
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'  => 'en',
 				'enabled' => array( 'de' ),
@@ -99,7 +99,7 @@ final class LanguageConfigFormalityTest extends TestCase {
 
 		$this->assertFalse( ( new LanguageConfigRepository() )->all()['mt_quality_first_view'] );
 
-		\Localepro\Statamic\Tests\Support\Options::set(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set(
 			array(
 				'source'                => 'en',
 				'enabled'               => array( 'de' ),

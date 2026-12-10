@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\StaticCaching;
+namespace CloudCatch\StatamicTranslator\StaticCaching;
 
 use Illuminate\Http\Request;
 
@@ -14,7 +14,7 @@ use Illuminate\Http\Request;
  */
 trait UsesTheAddressVisitorsSaw
 {
-    public const ORIGINAL_URI = 'localepro.original_uri';
+    public const ORIGINAL_URI = 'translator.original_uri';
 
     public function getUrl(Request $request)
     {

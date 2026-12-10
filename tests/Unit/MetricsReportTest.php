@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\MetricsCollector;
-use Localepro\Statamic\Support\MetricsReport;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\MetricsReport;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\MetricsReport
+ * @covers \CloudCatch\StatamicTranslator\Support\MetricsReport
  */
 final class MetricsReportTest extends TestCase {
 
@@ -186,7 +186,7 @@ final class MetricsReportTest extends TestCase {
 		usleep( 30000 );
 		$this->metrics->stop( 'total' );
 
-		$this->assertStringContainsString( 'LocalePro processing took', implode( "\n", $this->report->warnings() ) );
+		$this->assertStringContainsString( 'Statamic Translator processing took', implode( "\n", $this->report->warnings() ) );
 	}
 
 	public function test_a_missing_persistent_object_cache_is_reported(): void {

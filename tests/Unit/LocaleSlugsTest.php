@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Routing\LocaleSlugs;
+use CloudCatch\StatamicTranslator\Routing\LocaleSlugs;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Routing\LocaleSlugs
+ * @covers \CloudCatch\StatamicTranslator\Routing\LocaleSlugs
  */
 final class LocaleSlugsTest extends TestCase {
 

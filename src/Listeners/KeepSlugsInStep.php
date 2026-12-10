@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Listeners;
+namespace CloudCatch\StatamicTranslator\Listeners;
 
-use Localepro\Statamic\Language\SlugService;
+use CloudCatch\StatamicTranslator\Language\SlugService;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaved;
 use Statamic\Events\TermDeleted;
@@ -16,7 +16,7 @@ final class KeepSlugsInStep
 {
     public function __construct(
         private readonly SlugService $slugs,
-        private readonly \Localepro\Statamic\Database\PageModeRepository $modes
+        private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes
     ) {
     }
 

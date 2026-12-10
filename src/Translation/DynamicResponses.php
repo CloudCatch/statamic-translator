@@ -1,16 +1,16 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Translation;
+namespace CloudCatch\StatamicTranslator\Translation;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Localepro\Statamic\Json\JsonTranslator;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Json\JsonTranslator;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,18 +18,18 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * A headless front end or a script fetching `/api/collections/pages/entries` is reading the same
  * content as the page, so it should read it in the same language. The caller says which with an
- * `X-LocalePro-Locale` header, or by the page it is calling from (`Referer`), since a URL under
+ * `X-Translator-Locale` header, or by the page it is calling from (`Referer`), since a URL under
  * `/api` has no language of its own.
  *
  * Off by default (`dynamic`), because these endpoints carry machine traffic as well as visible
- * text, and the difference between the two is a judgement encoded in {@see \Localepro\Statamic\Json\JsonRules}.
+ * text, and the difference between the two is a judgement encoded in {@see \CloudCatch\StatamicTranslator\Json\JsonRules}.
  * Always answers from memory: a caller can hit these endpoints without limit, so they never get to
  * spend a provider. A response with a string memory could not answer goes out whole in the source
  * language, because a translated title beside an English excerpt looks finished and nobody reports it.
  */
 final class DynamicResponses
 {
-    public const HEADER = 'X-LocalePro-Locale';
+    public const HEADER = 'X-Translator-Locale';
 
     private const VARIES_ON = [self::HEADER, 'Referer', 'Cookie'];
 
@@ -78,7 +78,7 @@ final class DynamicResponses
          * Think twice before turning it on for a route an anonymous caller can write to: whatever
          * their input is echoed back as would be sent to the provider and stored.
          */
-        $immediate = (bool) Hooks::filter('localepro_dynamic_translate_immediately', false, $locale, $request->path());
+        $immediate = (bool) Hooks::filter('translator_dynamic_translate_immediately', false, $locale, $request->path());
 
         $before = $this->translator->deferred();
         $result = $immediate
@@ -87,7 +87,7 @@ final class DynamicResponses
 
         if (! $immediate && $this->translator->deferred() > $before) {
             // Whole or nothing, unless the site says a partial answer is better for this route.
-            if (! Hooks::filter('localepro_dynamic_partial_response', false, $request->path())) {
+            if (! Hooks::filter('translator_dynamic_partial_response', false, $request->path())) {
                 return;
             }
         }
@@ -121,13 +121,13 @@ final class DynamicResponses
             // GraphQL queries travel in a POST body; any other write answers an author.
             $graphql = $path === '/graphql' || str_starts_with($path, '/graphql/');
 
-            if (! $graphql && ! Hooks::filter('localepro_translate_write', false, $path, $request)) {
+            if (! $graphql && ! Hooks::filter('translator_translate_write', false, $path, $request)) {
                 return false;
             }
         }
 
         return $request->query->get('context') !== 'edit'
-            && (bool) Hooks::filter('localepro_translate_json_response', true, $path, $request);
+            && (bool) Hooks::filter('translator_translate_json_response', true, $path, $request);
     }
 
     /**

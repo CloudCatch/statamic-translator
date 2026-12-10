@@ -1,14 +1,14 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\ExclusionSubject;
-use Localepro\Statamic\Routing\SubjectResolver;
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\ExclusionSubject;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * Whole sections of a site kept out of translation by their address.

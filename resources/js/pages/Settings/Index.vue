@@ -18,7 +18,7 @@ const saving = ref(false);
 const tab = ref('languages');
 const languageSearch = ref('');
 const previewHtml = ref('');
-const antlersTag = '{' + '{ localepro:switcher }' + '}';
+const antlersTag = '{' + '{ translator:switcher }' + '}';
 
 // Archive segments are stored as { es: { blog: 'diario' } }; a list of rows is what a person edits.
 const archiveRows = ref(flattenArchive(form.archive_slugs));
@@ -174,7 +174,7 @@ onMounted(refreshPreview);
     <Head title="Settings" />
 
     <div class="lp-page">
-        <Header title="LocalePro settings" icon="cog">
+        <Header title="Statamic Translator settings" icon="cog">
             <Button variant="primary" text="Save" :disabled="!dirty" :loading="saving" @click="save" />
         </Header>
 
@@ -275,7 +275,7 @@ onMounted(refreshPreview);
                     <Field inline label="Translate pages in the background when an entry is saved" instructions="Queues a job that visits the entry in every language, so the first visitor never waits. Needs a queue worker.">
                         <Switch v-model="form.warmup" />
                     </Field>
-                    <Field inline label="Translate API and GraphQL responses" instructions="A caller names its language with an X-LocalePro-Locale header or by the page it calls from. Answered from stored translations only, so a caller can never spend your provider quota.">
+                    <Field inline label="Translate API and GraphQL responses" instructions="A caller names its language with an X-Translator-Locale header or by the page it calls from. Answered from stored translations only, so a caller can never spend your provider quota.">
                         <Switch v-model="form.dynamic" />
                     </Field>
                     <Field inline label="Translate outgoing email" instructions="Visitors get mail in the language they were reading. Your own team's addresses are never translated unless a user's profile language says so.">
@@ -417,7 +417,7 @@ onMounted(refreshPreview);
             <Panel heading="Preview" subheading="Updates as you change the options">
 <div class="lp-body">
                 <iframe class="lp-preview" title="Switcher preview" :srcdoc="previewHtml" sandbox="" />
-                <p class="lp-muted">In a template use <code v-text="antlersTag"></code> in Antlers or <code>&lt;x-localepro-switcher /&gt;</code> in Blade.</p>
+                <p class="lp-muted">In a template use <code v-text="antlersTag"></code> in Antlers or <code>&lt;x-translator-switcher /&gt;</code> in Blade.</p>
             </div>
 </Panel>
         </div>

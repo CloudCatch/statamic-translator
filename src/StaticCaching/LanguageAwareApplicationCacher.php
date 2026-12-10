@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\StaticCaching;
+namespace CloudCatch\StatamicTranslator\StaticCaching;
 
 use Statamic\StaticCaching\Cachers\ApplicationCacher;
 

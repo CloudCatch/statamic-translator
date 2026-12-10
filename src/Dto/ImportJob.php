@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Dto;
+namespace CloudCatch\StatamicTranslator\Dto;
 
 /**
  * One translation file being written into the memory, as stored.

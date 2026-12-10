@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\HTML;
+namespace CloudCatch\StatamicTranslator\HTML;
 
 /**
  * A byte-preserving HTML token walker with in-place edits.

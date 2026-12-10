@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http;
+namespace CloudCatch\StatamicTranslator\Http;
 
 /**
  * A request that could not be made (DNS failure, timeout, TLS error).

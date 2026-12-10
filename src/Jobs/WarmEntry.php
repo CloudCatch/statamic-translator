@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Jobs;
+namespace CloudCatch\StatamicTranslator\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Queue\PageWarmer;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Queue\PageWarmer;
 use Statamic\Facades\Entry;
 
 /**

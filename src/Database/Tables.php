@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Database;
+namespace CloudCatch\StatamicTranslator\Database;
 
 /**
  * Table names, so the prefix is configured in one place.
@@ -30,6 +30,6 @@ final class Tables
 
     private static function prefix(): string
     {
-        return (string) config('localepro.table_prefix', 'localepro_');
+        return (string) config('translator.table_prefix', 'translator_');
     }
 }

@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http;
+namespace CloudCatch\StatamicTranslator\Http;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Http;
-use Localepro\Statamic\Contracts\HttpTransport;
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
 use Throwable;
 
 /**

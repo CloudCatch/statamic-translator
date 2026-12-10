@@ -1,10 +1,10 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\HTML\ElementRules;
-use Localepro\Statamic\HTML\HtmlProcessor;
+use CloudCatch\StatamicTranslator\HTML\ElementRules;
+use CloudCatch\StatamicTranslator\HTML\HtmlProcessor;
 
 
 /**
@@ -15,13 +15,13 @@ use Localepro\Statamic\HTML\HtmlProcessor;
  * all. A wrong answer here does not fail loudly -- it silently over- or
  * under-translates a page, or skips past a closing tag that was never emitted.
  *
- * @covers \Localepro\Statamic\HTML\ElementRules
+ * @covers \CloudCatch\StatamicTranslator\HTML\ElementRules
  */
 final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 	}
 
 	public function test_a_snapshot_answers_without_asking_the_filters_again(): void {
@@ -30,7 +30,7 @@ final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 			++$calls;
 			return $classes;
 		};
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_exclude_classes', $spy );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_exclude_classes', $spy );
 
 		$snapshot = ElementRules::snapshot();
 		$this->assertSame( 1, $calls );
@@ -46,9 +46,9 @@ final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function tear_down(): void {
-		remove_all_filters( 'localepro_inline_elements' );
-		remove_all_filters( 'localepro_exclude_classes' );
-		remove_all_filters( 'localepro_exclude_ids' );
+		remove_all_filters( 'translator_inline_elements' );
+		remove_all_filters( 'translator_exclude_classes' );
+		remove_all_filters( 'translator_exclude_ids' );
 
 		parent::tear_down();
 	}
@@ -78,7 +78,7 @@ final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_the_inline_list_is_filterable(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_inline_elements', static fn(): array => array( 'DIV' ) );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_inline_elements', static fn(): array => array( 'DIV' ) );
 
 		$this->assertTrue( ElementRules::isInline( 'DIV' ) );
 		$this->assertFalse( ElementRules::isInline( 'A' ), 'A filtered list replaces the default rather than adding to it.' );
@@ -121,8 +121,8 @@ final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 		$this->assertTrue( ElementRules::hasSubtree( $processor, 'P' ) );
 	}
 
-	public function test_data_localepro_ignore_excludes_an_element(): void {
-		$processor = $this->processor( '<div data-localepro-ignore>Do not touch</div>' );
+	public function test_data_translator_ignore_excludes_an_element(): void {
+		$processor = $this->processor( '<div data-translator-ignore>Do not touch</div>' );
 
 		$this->assertTrue( ElementRules::isExcluded( $processor, 'DIV' ) );
 	}
@@ -148,7 +148,7 @@ final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_the_excluded_id_list_is_filterable(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_exclude_ids', static fn(): array => array( 'my-widget' ) );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_exclude_ids', static fn(): array => array( 'my-widget' ) );
 
 		$processor = $this->processor( '<div id="my-widget">Widget</div>' );
 
@@ -163,7 +163,7 @@ final class ElementRulesTest extends \PHPUnit\Framework\TestCase {
 
 
 	public function test_the_excluded_class_list_is_filterable(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_exclude_classes', static fn(): array => array( 'do-not-translate' ) );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_exclude_classes', static fn(): array => array( 'do-not-translate' ) );
 
 		$processor = $this->processor( '<span class="do-not-translate">Text</span>' );
 		$this->assertTrue( ElementRules::isExcluded( $processor, 'SPAN' ) );

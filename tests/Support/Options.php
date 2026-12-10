@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Support;
+namespace CloudCatch\StatamicTranslator\Tests\Support;
 
 /**
  * Sets the addon's settings for a test, the way a site's config file would.
@@ -13,7 +13,7 @@ final class Options
      */
     public static function set(array $values): void
     {
-        $config = config('localepro', []);
+        $config = config('translator', []);
 
         // A test that names settings means exactly those: nothing from the harness's own
         // defaults (enabled languages, for one) may leak into what it is asserting.
@@ -21,7 +21,7 @@ final class Options
             $config[$reset] = [];
         }
 
-        config()->set('localepro', array_merge($config, $values));
-        app(\Localepro\Statamic\Language\LanguageConfigRepository::class)->flush();
+        config()->set('translator', array_merge($config, $values));
+        app(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::class)->flush();
     }
 }

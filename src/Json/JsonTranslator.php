@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Json;
+namespace CloudCatch\StatamicTranslator\Json;
 
-use Localepro\Statamic\HTML\LinkRewriter;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use stdClass;
 
 /**

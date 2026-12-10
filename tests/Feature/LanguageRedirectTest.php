@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\Routing\LanguageRedirector;
-use Localepro\Statamic\Tests\Support\Options;
-use Localepro\Statamic\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
+use CloudCatch\StatamicTranslator\Tests\Support\Options;
+use CloudCatch\StatamicTranslator\Tests\TestCase;
 
 /**
  * A first-time visitor lands in the language their browser asks for.
@@ -137,7 +137,7 @@ final class LanguageRedirectTest extends TestCase
 
     public function test_the_redirect_can_be_overridden(): void
     {
-        \Localepro\Statamic\Support\Hooks::addFilter('localepro_redirect_locale', fn () => '');
+        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_redirect_locale', fn () => '');
 
         $this->visit('/about')->assertOk();
     }

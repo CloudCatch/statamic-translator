@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><title>{{ title }}</title></head><body>
-{{ localepro:switcher layout="list" }}
-<ul class="custom">{{ localepro:links }}<li data-locale="{{ locale }}" data-current="{{ current ? 'yes' : 'no' }}"><a href="{{ url }}">{{ label }}</a></li>{{ /localepro:links }}</ul>
-<p id="where">{{ localepro:locale }}|{{ localepro:lang }}|{{ localepro:dir }}|{{ localepro:source }}</p>
-<a id="es-url" href="{{ localepro:url locale='es' }}">es</a>
+{{ translator:switcher layout="list" }}
+<ul class="custom">{{ translator:links }}<li data-locale="{{ locale }}" data-current="{{ current ? 'yes' : 'no' }}"><a href="{{ url }}">{{ label }}</a></li>{{ /translator:links }}</ul>
+<p id="where">{{ translator:locale }}|{{ translator:lang }}|{{ translator:dir }}|{{ translator:source }}</p>
+<a id="es-url" href="{{ translator:url locale='es' }}">es</a>
 </body></html>

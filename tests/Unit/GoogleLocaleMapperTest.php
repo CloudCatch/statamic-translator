@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\Locale\GoogleLocaleMapper;
+use CloudCatch\StatamicTranslator\Providers\Locale\GoogleLocaleMapper;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Providers\Locale\GoogleLocaleMapper
+ * @covers \CloudCatch\StatamicTranslator\Providers\Locale\GoogleLocaleMapper
  */
 final class GoogleLocaleMapperTest extends TestCase {
 

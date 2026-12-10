@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Contracts;
+namespace CloudCatch\StatamicTranslator\Contracts;
 
-use Localepro\Statamic\Inventory\Surface;
+use CloudCatch\StatamicTranslator\Inventory\Surface;
 
 /**
  * Notes which stored strings a render resolved.
  *
- * {@see \Localepro\Statamic\Translation\TranslationService} reports every identity it
+ * {@see \CloudCatch\StatamicTranslator\Translation\TranslationService} reports every identity it
  * looks up, whichever entry point asked, so a page's inventory is what the
  * pipeline actually used rather than a second guess at it.
  */

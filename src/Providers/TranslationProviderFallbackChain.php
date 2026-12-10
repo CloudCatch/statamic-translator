@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Contracts\MachineTranslationProvider;
-use Localepro\Statamic\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Contracts\MachineTranslationProvider;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
 
 /**
  * Tries providers in order, asking each one only for what is still missing.

@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Providers;
+namespace CloudCatch\StatamicTranslator\Providers;
 
-use Localepro\Statamic\Connectors\ConnectorCredentials;
-use Localepro\Statamic\Connectors\ConnectorRegistrar;
-use Localepro\Statamic\Contracts\HttpTransport;
-use Localepro\Statamic\Contracts\Logger;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Providers\Locale\DeepLLocaleMapper;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorRegistrar;
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\Locale\DeepLLocaleMapper;
 
 /**
  * DeepL machine translation over the v2 REST API.
@@ -275,7 +275,7 @@ final class DeepLTranslationProvider extends HttpTranslationProvider {
 		 * @param string $register      "more", "less", or "" for DeepL's default.
 		 * @param string $target_locale Target locale.
 		 */
-		$register = (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_formality', $register, $target_locale );
+		$register = (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_formality', $register, $target_locale );
 
 		return in_array( $register, LanguageConfigRepository::REGISTERS, true ) ? 'prefer_' . $register : '';
 	}
@@ -301,8 +301,8 @@ final class DeepLTranslationProvider extends HttpTranslationProvider {
 		 * @param bool   $background    Whether nobody is waiting on this request.
 		 * @param string $target_locale Target locale.
 		 */
-		$model_type = (string) \Localepro\Statamic\Support\Hooks::filter(
-			'localepro_deepl_model_type',
+		$model_type = (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter(
+			'translator_deepl_model_type',
 			$quality ? self::MODEL_QUALITY : self::MODEL_FAST,
 			$background,
 			$target_locale
@@ -337,6 +337,6 @@ final class DeepLTranslationProvider extends HttpTranslationProvider {
 		 *
 		 * @param string $endpoint Endpoint URL.
 		 */
-		return (string) \Localepro\Statamic\Support\Hooks::filter( 'localepro_deepl_endpoint', $endpoint );
+		return (string) \CloudCatch\StatamicTranslator\Support\Hooks::filter( 'translator_deepl_endpoint', $endpoint );
 	}
 }

@@ -1,5 +1,5 @@
 {
-    "name": "localepro-statamic",
+    "name": "statamic-translator",
     "private": true,
     "type": "module",
     "scripts": {

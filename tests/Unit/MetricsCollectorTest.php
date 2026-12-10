@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\MetricsCollector
+ * @covers \CloudCatch\StatamicTranslator\Support\MetricsCollector
  */
 final class MetricsCollectorTest extends TestCase {
 

@@ -1,18 +1,18 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http\Controllers\CP;
+namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Language\SlugService;
-use Localepro\Statamic\Support\CpAccess;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Language\SlugService;
+use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Taxonomy;
@@ -32,7 +32,7 @@ class UrlsController extends CpController
         private readonly SlugIndexRepository $index,
         private readonly LanguageConfigRepository $config,
         private readonly TranslationService $translator,
-        private readonly \Localepro\Statamic\Database\PageModeRepository $modes
+        private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes
     ) {
         parent::__construct($request);
     }
@@ -41,7 +41,7 @@ class UrlsController extends CpController
     {
         CpAccess::authorize(CpAccess::SLUGS);
 
-        return Inertia::render('localepro::Urls/Index', [
+        return Inertia::render('translator::Urls/Index', [
             'locales'     => array_map(fn (string $code): array => [
                 'code'   => $code,
                 'name'   => Locales::label($code),
@@ -51,10 +51,10 @@ class UrlsController extends CpController
             'collections' => Collection::all()->map(fn ($c): array => ['handle' => $c->handle(), 'title' => $c->title()])->values(),
             'taxonomies'  => Taxonomy::all()->map(fn ($t): array => ['handle' => $t->handle(), 'title' => $t->title()])->values(),
             'urls'        => [
-                'list'    => cp_route('localepro.urls.list'),
-                'item'    => cp_route('localepro.urls.update', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
-                'availability' => cp_route('localepro.urls.availability', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
-                'suggest' => cp_route('localepro.urls.suggest'),
+                'list'    => cp_route('translator.urls.list'),
+                'item'    => cp_route('translator.urls.update', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
+                'availability' => cp_route('translator.urls.availability', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
+                'suggest' => cp_route('translator.urls.suggest'),
             ],
         ]);
     }
@@ -171,7 +171,7 @@ class UrlsController extends CpController
 
     private function prefixFor(string $locale): string
     {
-        return '/' . app(\Localepro\Statamic\Routing\Router::class)->slugs()->slug($locale);
+        return '/' . app(\CloudCatch\StatamicTranslator\Routing\Router::class)->slugs()->slug($locale);
     }
 
     /**

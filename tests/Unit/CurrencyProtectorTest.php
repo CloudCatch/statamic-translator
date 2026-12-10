@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\CurrencyProtector;
+use CloudCatch\StatamicTranslator\Support\CurrencyProtector;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\CurrencyProtector
+ * @covers \CloudCatch\StatamicTranslator\Support\CurrencyProtector
  */
 final class CurrencyProtectorTest extends TestCase {
 

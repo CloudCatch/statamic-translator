@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Dto\TranslationBatchResult;
-use Localepro\Statamic\Dto\TranslationResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationResult;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Dto\TranslationBatchResult
+ * @covers \CloudCatch\StatamicTranslator\Dto\TranslationBatchResult
  */
 final class TranslationBatchResultTest extends TestCase {
 

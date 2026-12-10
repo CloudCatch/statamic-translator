@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Support;
+namespace CloudCatch\StatamicTranslator\Tests\Support;
 
-use Localepro\Statamic\Contracts\Queue;
+use CloudCatch\StatamicTranslator\Contracts\Queue;
 
 /**
  * A queue that remembers what was handed to it instead of scheduling anything.

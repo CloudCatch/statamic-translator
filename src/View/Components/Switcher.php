@@ -1,17 +1,17 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\View\Components;
+namespace CloudCatch\StatamicTranslator\View\Components;
 
 use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Component;
-use Localepro\Statamic\Frontend\Switcher as SwitcherService;
+use CloudCatch\StatamicTranslator\Frontend\Switcher as SwitcherService;
 
 /**
- * <x-localepro-switcher /> for Blade templates.
+ * <x-translator-switcher /> for Blade templates.
  *
  * Takes the same options as the Antlers tag: layout, label style, flags and so on.
  */

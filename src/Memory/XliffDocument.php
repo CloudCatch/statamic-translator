@@ -1,7 +1,7 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
 use DOMDocument;
 use DOMElement;
@@ -9,12 +9,12 @@ use DOMNode;
 use DOMText;
 use DOMXPath;
 use Generator;
-use Localepro\Statamic\Contracts\StreamingMemoryFormat;
-use Localepro\Statamic\Dto\MemoryRecord;
-use Localepro\Statamic\Dto\TranslationStatus;
-use Localepro\Statamic\HTML\ElementRules;
-use Localepro\Statamic\HTML\InlineMarkup;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
+use CloudCatch\StatamicTranslator\HTML\ElementRules;
+use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
+use CloudCatch\StatamicTranslator\Support\Locales;
 use RuntimeException;
 use XMLReader;
 
@@ -108,14 +108,14 @@ final class XliffDocument implements StreamingMemoryFormat {
 			}
 
 			$files .= sprintf(
-				'  <file original="localepro" source-language="%1$s" target-language="%2$s" datatype="html" date="%3$s">' . "\n"
+				'  <file original="translator" source-language="%1$s" target-language="%2$s" datatype="html" date="%3$s">' . "\n"
 				. '    <body>' . "\n"
 				. '%4$s'
 				. '    </body>' . "\n"
 				. '  </file>' . "\n",
-				\Localepro\Statamic\Support\Xml::escape( Locales::bcp47( $source ) ),
-				\Localepro\Statamic\Support\Xml::escape( Locales::bcp47( $locale ) ),
-				\Localepro\Statamic\Support\Xml::escape( (string) ( $this->header['generated_at'] ?? gmdate( 'c' ) ) ),
+				\CloudCatch\StatamicTranslator\Support\Xml::escape( Locales::bcp47( $source ) ),
+				\CloudCatch\StatamicTranslator\Support\Xml::escape( Locales::bcp47( $locale ) ),
+				\CloudCatch\StatamicTranslator\Support\Xml::escape( (string) ( $this->header['generated_at'] ?? gmdate( 'c' ) ) ),
 				$units
 			);
 		}
@@ -168,7 +168,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 			return array(
 				'records'  => array(),
 				'header'   => array(),
-				'messages' => array( \Localepro\Statamic\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) ),
+				'messages' => array( \CloudCatch\StatamicTranslator\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) ),
 				'invalid'  => 1,
 			);
 		}
@@ -219,7 +219,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 					$unit_id    = $unit->getAttribute( 'id' );
 					$messages[] = sprintf(
 						/* translators: %s: trans-unit id. */
-						\Localepro\Statamic\Support\Text::t( 'Translation unit %s is missing a source string or a language, and was skipped.' ),
+						\CloudCatch\StatamicTranslator\Support\Text::t( 'Translation unit %s is missing a source string or a language, and was skipped.' ),
 						'' !== $unit_id ? $unit_id : '?'
 					);
 					continue;
@@ -256,7 +256,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 		$prolog = file_get_contents( $path, false, null, 0, 4096 );
 
 		if ( false === $prolog ) {
-			throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The uploaded file could not be read.' ) );
+			throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The uploaded file could not be read.' ) );
 		}
 
 		if ( '' === trim( $prolog ) ) {
@@ -267,7 +267,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 		// use for a DTD, and the cost of one is paid before anything can be
 		// inspected.
 		if ( $this->declaresDoctype( $prolog ) ) {
-			throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
+			throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 		}
 
 		$previous = libxml_use_internal_errors( true );
@@ -275,7 +275,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 
 		try {
 			if ( ! $reader->open( $path, null, LIBXML_NONET ) ) {
-				throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
+				throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 			}
 
 			$reader->setParserProperty( XMLReader::LOADDTD, false );
@@ -322,7 +322,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 				$unit = @$reader->expand( new DOMDocument() );
 
 				if ( ! $unit instanceof DOMElement ) {
-					throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
+					throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 				}
 
 				$record = $this->recordFromUnit( $unit, $source_locale, $locale );
@@ -332,7 +332,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 
 					yield sprintf(
 						/* translators: %s: trans-unit id. */
-						\Localepro\Statamic\Support\Text::t( 'Translation unit %s is missing a source string or a language, and was skipped.' ),
+						\CloudCatch\StatamicTranslator\Support\Text::t( 'Translation unit %s is missing a source string or a language, and was skipped.' ),
 						'' !== $unit_id ? $unit_id : '?'
 					);
 				} else {
@@ -344,7 +344,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 
 			foreach ( libxml_get_errors() as $error ) {
 				if ( LIBXML_ERR_FATAL === $error->level ) {
-					throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
+					throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The XLIFF file is not well-formed XML and could not be read.' ) );
 				}
 			}
 		} finally {
@@ -391,7 +391,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 	private function unit( MemoryRecord $record ): string {
 		$state = $this->state( $record );
 		$note  = $this->note( $record );
-		$hash  = \Localepro\Statamic\Support\Xml::escape( $record->source_hash );
+		$hash  = \CloudCatch\StatamicTranslator\Support\Xml::escape( $record->source_hash );
 		$src   = $this->inlineToXliff( $record->source_text );
 
 		$effective = $record->effective();
@@ -401,7 +401,7 @@ final class XliffDocument implements StreamingMemoryFormat {
 		if ( null !== $record->manual && null !== $record->automatic ) {
 			$alt = sprintf(
 				'        <alt-trans origin="%s"><target>%s</target></alt-trans>' . "\n",
-				\Localepro\Statamic\Support\Xml::escape( '' !== $record->provider ? $record->provider : 'automatic' ),
+				\CloudCatch\StatamicTranslator\Support\Xml::escape( '' !== $record->provider ? $record->provider : 'automatic' ),
 				$this->inlineToXliff( $record->automatic )
 			);
 		}
@@ -415,10 +415,10 @@ final class XliffDocument implements StreamingMemoryFormat {
 			. '      </trans-unit>' . "\n",
 			$hash,
 			$src,
-			\Localepro\Statamic\Support\Xml::escape( $state ),
+			\CloudCatch\StatamicTranslator\Support\Xml::escape( $state ),
 			$target,
 			$alt,
-			\Localepro\Statamic\Support\Xml::escape( $note )
+			\CloudCatch\StatamicTranslator\Support\Xml::escape( $note )
 		);
 	}
 
@@ -580,16 +580,16 @@ final class XliffDocument implements StreamingMemoryFormat {
 	 */
 	private function inlineToXliff( string $markup ): string {
 		if ( ! str_contains( $markup, InlineMarkup::ATTRIBUTE ) ) {
-			return \Localepro\Statamic\Support\Xml::escape( $markup );
+			return \CloudCatch\StatamicTranslator\Support\Xml::escape( $markup );
 		}
 
 		$parsed = InlineMarkup::parse( $markup );
-		$out    = \Localepro\Statamic\Support\Xml::escape( $parsed['regions'][0] ?? '' );
+		$out    = \CloudCatch\StatamicTranslator\Support\Xml::escape( $parsed['regions'][0] ?? '' );
 		$index  = 0;
 
 		foreach ( $parsed['signature'] as $marker ) {
 			++$index;
-			$region = \Localepro\Statamic\Support\Xml::escape( $parsed['regions'][ $index ] ?? '' );
+			$region = \CloudCatch\StatamicTranslator\Support\Xml::escape( $parsed['regions'][ $index ] ?? '' );
 
 			if ( str_starts_with( $marker, '/' ) ) {
 				$out .= '</g>' . $region;
@@ -606,9 +606,9 @@ final class XliffDocument implements StreamingMemoryFormat {
 			}
 
 			if ( ElementRules::isVoid( strtoupper( $tag ) ) ) {
-				$out .= sprintf( '<x id="%s" ctype="x-html-%s"/>', \Localepro\Statamic\Support\Xml::escape( $id ), \Localepro\Statamic\Support\Xml::escape( $tag ) );
+				$out .= sprintf( '<x id="%s" ctype="x-html-%s"/>', \CloudCatch\StatamicTranslator\Support\Xml::escape( $id ), \CloudCatch\StatamicTranslator\Support\Xml::escape( $tag ) );
 			} else {
-				$out .= sprintf( '<g id="%s" ctype="x-html-%s">', \Localepro\Statamic\Support\Xml::escape( $id ), \Localepro\Statamic\Support\Xml::escape( $tag ) );
+				$out .= sprintf( '<g id="%s" ctype="x-html-%s">', \CloudCatch\StatamicTranslator\Support\Xml::escape( $id ), \CloudCatch\StatamicTranslator\Support\Xml::escape( $tag ) );
 			}
 
 			$out .= $region;

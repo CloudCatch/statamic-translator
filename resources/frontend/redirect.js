@@ -1,5 +1,5 @@
 (function () {
-    var cfg = window.localeproLocale || {};
+    var cfg = window.translatorLocale || {};
     var urls = cfg.urls || {};
     function readCookie() {
         var name = cfg.cookie + '=';

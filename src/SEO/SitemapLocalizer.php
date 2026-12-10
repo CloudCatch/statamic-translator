@@ -1,15 +1,15 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\SEO;
+namespace CloudCatch\StatamicTranslator\SEO;
 
 use DOMDocument;
 use DOMElement;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Routing\SubjectResolver;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
+use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
  * Tells search engines about every language of every page in a sitemap.

@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\HTML;
+namespace CloudCatch\StatamicTranslator\HTML;
 
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 /**
  * Collects the pieces of one sentence as the document is walked.

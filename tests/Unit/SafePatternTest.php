@@ -1,9 +1,9 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\SafePattern;
+use CloudCatch\StatamicTranslator\Support\SafePattern;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  * These assert that an ordinary pattern still works and that an expensive one
  * is refused at the point it is written rather than paid for forever.
  *
- * @covers \Localepro\Statamic\Support\SafePattern
+ * @covers \CloudCatch\StatamicTranslator\Support\SafePattern
  */
 final class SafePatternTest extends TestCase {
 

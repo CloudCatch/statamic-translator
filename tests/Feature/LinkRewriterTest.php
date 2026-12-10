@@ -1,23 +1,23 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Feature;
+namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Localepro\Statamic\HTML\LinkRewriter;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Support\RequestContext;
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Routing\SubjectResolver;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
 
 /**
  * Internal links keep the visitor inside the language they are reading.
  *
- * @covers \Localepro\Statamic\HTML\LinkRewriter
+ * @covers \CloudCatch\StatamicTranslator\HTML\LinkRewriter
  */
-final class LinkRewriterTest extends \Localepro\Statamic\Tests\TestCase {
+final class LinkRewriterTest extends \CloudCatch\StatamicTranslator\Tests\TestCase {
 
 	private RequestContext $context;
 	private MetricsCollector $metrics;
@@ -25,9 +25,9 @@ final class LinkRewriterTest extends \Localepro\Statamic\Tests\TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 
-		\Localepro\Statamic\Tests\Support\Options::set( array(
+		\CloudCatch\StatamicTranslator\Tests\Support\Options::set( array(
 				'source'  => 'en',
 				'enabled' => array( 'es', 'fr' ),
 			) );
@@ -149,7 +149,7 @@ final class LinkRewriterTest extends \Localepro\Statamic\Tests\TestCase {
 		$switcher = '<ul class="notranslate"><li><a href="/about/">English</a></li></ul>';
 
 		$this->assertUntouched( $switcher );
-		$this->assertUntouched( '<div data-localepro-ignore><a href="/about/">About</a></div>' );
+		$this->assertUntouched( '<div data-translator-ignore><a href="/about/">About</a></div>' );
 	}
 
 	public function test_an_exclusion_ends_with_its_element(): void {
@@ -174,30 +174,30 @@ final class LinkRewriterTest extends \Localepro\Statamic\Tests\TestCase {
 	}
 
 	public function test_the_filter_can_turn_rewriting_off(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_rewrite_links', static fn(): bool => false );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_rewrite_links', static fn(): bool => false );
 
 		$this->assertUntouched( '<a href="/about/">About</a>' );
 
-		\Localepro\Statamic\Support\Hooks::flush(); // 'localepro_rewrite_links', static fn(): bool => false );
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush(); // 'translator_rewrite_links', static fn(): bool => false );
 	}
 
 	public function test_the_filter_can_change_a_rewritten_url(): void {
 		$filter = static fn(): string => '/es/elsewhere/';
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_rewrite_link', $filter );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_rewrite_link', $filter );
 
 		$this->assertSame( '<a href="/es/elsewhere/">About</a>', $this->rewrite( '<a href="/about/">About</a>' ) );
 
-		\Localepro\Statamic\Support\Hooks::flush(); // 'localepro_rewrite_link', $filter );
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush(); // 'translator_rewrite_link', $filter );
 	}
 
 	public function test_paths_belonging_to_another_site_on_the_host_are_left_alone(): void {
 		$filter = static fn(): array => array( '/site2/' );
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_foreign_paths', $filter );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_foreign_paths', $filter );
 
 		$this->assertUntouched( '<a href="/site2/about/">Other site</a>' );
 		$this->assertSame( '<a href="/es/about/">Ours</a>', $this->rewrite( '<a href="/about/">Ours</a>' ) );
 
-		\Localepro\Statamic\Support\Hooks::flush(); // 'localepro_foreign_paths', $filter );
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush(); // 'translator_foreign_paths', $filter );
 	}
 
 	public function test_social_metadata_names_the_translated_page(): void {
@@ -214,14 +214,14 @@ final class LinkRewriterTest extends \Localepro\Statamic\Tests\TestCase {
 
 	public function test_the_og_locale_territory_can_be_overridden(): void {
 		$filter = static fn(): string => 'es_MX';
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_og_locale', $filter );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_og_locale', $filter );
 
 		$this->assertStringContainsString(
 			'content="es_MX"',
 			$this->rewrite( '<meta property="og:locale" content="en_US">' )
 		);
 
-		\Localepro\Statamic\Support\Hooks::flush(); // 'localepro_og_locale', $filter );
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush(); // 'translator_og_locale', $filter );
 	}
 
 	public function test_other_meta_tags_are_left_alone(): void {
@@ -243,7 +243,7 @@ final class LinkRewriterTest extends \Localepro\Statamic\Tests\TestCase {
 			. '<link rel="alternate" hreflang="fr" href="/fr/blog/">'
 			. '</head><body>'
 			. '<nav><a href="/">Home</a><a href="/blog/">Blog</a></nav>'
-			. '<ul class="localepro-switcher notranslate"><li><a href="/blog/">EN</a></li></ul>'
+			. '<ul class="translator-switcher notranslate"><li><a href="/blog/">EN</a></li></ul>'
 			. '<form action="/"><input name="s"></form>'
 			. '<a href="https://another-site.test">WordPress</a>'
 			. '</body></html>';

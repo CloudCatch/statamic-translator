@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Providers\ProviderError;
+use CloudCatch\StatamicTranslator\Providers\ProviderError;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Quota is not a 429. These are the shapes that decide whether the next visitor
  * is allowed to call the provider at all.
  *
- * @covers \Localepro\Statamic\Providers\ProviderError
+ * @covers \CloudCatch\StatamicTranslator\Providers\ProviderError
  */
 final class ProviderErrorTest extends TestCase {
 

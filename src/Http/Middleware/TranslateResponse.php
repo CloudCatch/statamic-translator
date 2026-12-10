@@ -1,24 +1,24 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http\Middleware;
+namespace CloudCatch\StatamicTranslator\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Localepro\Statamic\Frontend\FloatingSwitcher;
-use Localepro\Statamic\Frontend\Switcher;
-use Localepro\Statamic\Frontend\SwitcherAssets;
-use Localepro\Statamic\HTML\LinkRewriter;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\LanguageRedirector;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\SEO\SeoManager;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\RequestContext;
-use Localepro\Statamic\Translation\TranslationService;
+use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
+use CloudCatch\StatamicTranslator\Frontend\Switcher;
+use CloudCatch\StatamicTranslator\Frontend\SwitcherAssets;
+use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\SEO\SeoManager;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -45,9 +45,9 @@ final class TranslateResponse
         private readonly SwitcherAssets $assets,
         private readonly TranslationService $translator,
         private readonly LanguageRedirector $redirector,
-        private readonly \Localepro\Statamic\SEO\SitemapLocalizer $sitemaps,
-        private readonly \Localepro\Statamic\Frontend\ClientRedirect $clientRedirect,
-        private readonly \Localepro\Statamic\Translation\DynamicResponses $dynamic
+        private readonly \CloudCatch\StatamicTranslator\SEO\SitemapLocalizer $sitemaps,
+        private readonly \CloudCatch\StatamicTranslator\Frontend\ClientRedirect $clientRedirect,
+        private readonly \CloudCatch\StatamicTranslator\Translation\DynamicResponses $dynamic
     ) {
     }
 
@@ -135,7 +135,7 @@ final class TranslateResponse
      */
     private function isFrontendRequest(Request $request): bool
     {
-        return ! app()->runningInConsole() || app()->runningUnitTests() || $request->attributes->get(\Localepro\Statamic\Queue\PageWarmer::ATTRIBUTE, false) === true;
+        return ! app()->runningInConsole() || app()->runningUnitTests() || $request->attributes->get(\CloudCatch\StatamicTranslator\Queue\PageWarmer::ATTRIBUTE, false) === true;
     }
 
     /**
@@ -153,7 +153,7 @@ final class TranslateResponse
         $rewritten = $request->duplicate(null, null, null, null, null, $server);
 
         // The static cache must key the page by what the visitor typed, not by what Statamic routes.
-        $rewritten->attributes->set(\Localepro\Statamic\StaticCaching\LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
+        $rewritten->attributes->set(\CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
 
         app()->instance('request', $rewritten);
 
@@ -223,7 +223,7 @@ final class TranslateResponse
         return $request->getMethod() === 'GET'
             && $response->getStatusCode() === 200
             && ! $this->context->isTranslated()
-            && \Localepro\Statamic\SEO\SitemapLocalizer::isSitemapPath($request->getPathInfo())
+            && \CloudCatch\StatamicTranslator\SEO\SitemapLocalizer::isSitemapPath($request->getPathInfo())
             && str_contains(strtolower((string) $response->headers->get('Content-Type', '')), 'xml');
     }
 
@@ -317,14 +317,14 @@ final class TranslateResponse
             return false;
         }
 
-        return (bool) Hooks::filter('localepro_should_translate_request', true, $request, $response);
+        return (bool) Hooks::filter('translator_should_translate_request', true, $request, $response);
     }
 
     private function isIgnoredPath(Request $request): bool
     {
         $path = ltrim($request->getPathInfo(), '/');
 
-        foreach ((array) config('localepro.ignore_paths', []) as $pattern) {
+        foreach ((array) config('translator.ignore_paths', []) as $pattern) {
             $pattern = ltrim((string) $pattern, '/');
 
             if ($pattern !== '' && ($pattern === $path || fnmatch($pattern, $path))) {

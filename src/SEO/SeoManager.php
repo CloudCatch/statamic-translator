@@ -1,18 +1,18 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\SEO;
+namespace CloudCatch\StatamicTranslator\SEO;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\HTML\HtmlProcessor;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\Router;
-use Localepro\Statamic\Routing\SubjectResolver;
-use Localepro\Statamic\Support\Escape;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\Locales;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\HTML\HtmlProcessor;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
+use CloudCatch\StatamicTranslator\Support\Escape;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Statamic\Contracts\Taxonomies\Term;
 
 /**
@@ -20,7 +20,7 @@ use Statamic\Contracts\Taxonomies\Term;
  * the browser-translation opt-out.
  *
  * Statamic has already rendered the page when this runs, so it works on the finished
- * document. The canonical URL is corrected by {@see \Localepro\Statamic\HTML\LinkRewriter},
+ * document. The canonical URL is corrected by {@see \CloudCatch\StatamicTranslator\HTML\LinkRewriter},
  * which moves every page address in the head along with the ones in the body.
  */
 final class SeoManager
@@ -227,6 +227,6 @@ final class SeoManager
             return false;
         }
 
-        return (bool) Hooks::filter('localepro_disable_browser_translation', true);
+        return (bool) Hooks::filter('translator_disable_browser_translation', true);
     }
 }

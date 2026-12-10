@@ -1,13 +1,13 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Support\PageHint;
+use CloudCatch\StatamicTranslator\Support\PageHint;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \Localepro\Statamic\Support\PageHint
+ * @covers \CloudCatch\StatamicTranslator\Support\PageHint
  */
 final class PageHintTest extends TestCase {
 

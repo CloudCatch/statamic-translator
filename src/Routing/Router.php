@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Routing;
+namespace CloudCatch\StatamicTranslator\Routing;
 
-use Localepro\Statamic\Database\SlugIndexRepository;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Hooks;
-use Localepro\Statamic\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Hooks;
+use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Statamic\Contracts\Entries\Entry;
 use Statamic\Contracts\Taxonomies\Term;
 
@@ -388,7 +388,7 @@ final class Router
             '!',
         ];
 
-        $paths = (array) Hooks::filter('localepro_reserved_paths', $paths);
+        $paths = (array) Hooks::filter('translator_reserved_paths', $paths);
 
         return $this->reserved = array_values(array_unique(array_map(
             static fn (string $path): string => '/' . trim($path, '/'),

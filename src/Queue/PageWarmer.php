@@ -1,12 +1,12 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Queue;
+namespace CloudCatch\StatamicTranslator\Queue;
 
 use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Http\Request;
-use Localepro\Statamic\Routing\ExcludedPaths;
-use Localepro\Statamic\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\Router;
 
 /**
  * Translates a page before a visitor asks for it, by requesting it the way a visitor would.
@@ -16,7 +16,7 @@ use Localepro\Statamic\Routing\Router;
  */
 final class PageWarmer
 {
-    public const ATTRIBUTE = 'localepro.warm';
+    public const ATTRIBUTE = 'translator.warm';
 
     public function __construct(
         private readonly Router $router,
@@ -35,7 +35,7 @@ final class PageWarmer
 
         $request = Request::create($this->router->translatedUrl($sourceUrl, $locale), 'GET', [], [], [], [
             'HTTP_ACCEPT'     => 'text/html',
-            'HTTP_USER_AGENT' => 'LocalePro-Warmer',
+            'HTTP_USER_AGENT' => 'Statamic-Translator-Warmer',
         ]);
         $request->attributes->set(self::ATTRIBUTE, true);
 

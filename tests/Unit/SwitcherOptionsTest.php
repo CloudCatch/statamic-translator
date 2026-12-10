@@ -1,16 +1,16 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\Frontend\SwitcherOptions;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Frontend\SwitcherOptions;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Locales;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
- * @covers \Localepro\Statamic\Frontend\SwitcherOptions
+ * @covers \CloudCatch\StatamicTranslator\Frontend\SwitcherOptions
  */
 final class SwitcherOptionsTest extends TestCase {
 

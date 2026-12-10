@@ -1,11 +1,11 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Http\Middleware;
+namespace CloudCatch\StatamicTranslator\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
-use Localepro\Statamic\Routing\LanguageRedirector;
+use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
 use Symfony\Component\HttpFoundation\Response;
 
 /**

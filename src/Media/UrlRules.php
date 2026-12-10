@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Media;
+namespace CloudCatch\StatamicTranslator\Media;
 
-use Localepro\Statamic\Cache\Invalidator;
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\Support\Locales;
+use CloudCatch\StatamicTranslator\Cache\Invalidator;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
  * Files that are not in the Media Library, and what each language shows instead.
@@ -60,7 +60,7 @@ final class UrlRules {
 	/**
 	 * What one language shows in place of the addresses that have a rule.
 	 *
-	 * Keys are in the two shapes {@see \Localepro\Statamic\HTML\MediaRewriter} looks
+	 * Keys are in the two shapes {@see \CloudCatch\StatamicTranslator\HTML\MediaRewriter} looks
 	 * an address up by: `//host/path`, which is the address without the part
 	 * that says how it was fetched, and the name of a hosted video.
 	 *

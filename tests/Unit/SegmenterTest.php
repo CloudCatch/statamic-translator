@@ -1,14 +1,14 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Tests\Unit;
+namespace CloudCatch\StatamicTranslator\Tests\Unit;
 
-use Localepro\Statamic\HTML\HtmlSegmenter;
-use Localepro\Statamic\Support\MetricsCollector;
-use Localepro\Statamic\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\HTML\HtmlSegmenter;
+use CloudCatch\StatamicTranslator\Support\MetricsCollector;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 /**
- * @covers \Localepro\Statamic\HTML\HtmlSegmenter
+ * @covers \CloudCatch\StatamicTranslator\HTML\HtmlSegmenter
  */
 final class SegmenterTest extends \PHPUnit\Framework\TestCase {
 
@@ -17,7 +17,7 @@ final class SegmenterTest extends \PHPUnit\Framework\TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		\Localepro\Statamic\Support\Hooks::flush();
+		\CloudCatch\StatamicTranslator\Support\Hooks::flush();
 		$this->metrics   = new MetricsCollector();
 		$this->segmenter = new HtmlSegmenter( new TextNormalizer(), $this->metrics );
 	}
@@ -99,7 +99,7 @@ final class SegmenterTest extends \PHPUnit\Framework\TestCase {
 
 	public function test_honors_exclusion_class_and_attribute(): void {
 		$html = '<div class="notranslate"><p>Do not touch</p></div>'
-			. '<div data-localepro-ignore><span>Leave alone</span></div>'
+			. '<div data-translator-ignore><span>Leave alone</span></div>'
 			. '<p>Translate this</p>';
 
 		$sources = $this->sources( $html );
@@ -122,7 +122,7 @@ final class SegmenterTest extends \PHPUnit\Framework\TestCase {
 	}
 
 	public function test_the_excluded_id_list_can_be_extended(): void {
-		\Localepro\Statamic\Support\Hooks::addFilter( 'localepro_exclude_ids', static fn(): array => array( 'ticker' ) );
+		\CloudCatch\StatamicTranslator\Support\Hooks::addFilter( 'translator_exclude_ids', static fn(): array => array( 'ticker' ) );
 
 		$sources = $this->sources( '<div id="ticker"><span>ACME 41.20</span></div><p>Translate this</p>' );
 

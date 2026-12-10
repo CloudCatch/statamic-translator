@@ -10,5 +10,5 @@ First release.
 - Language switcher: Antlers tag, Blade component and an optional floating corner switcher.
 - Control panel: translation editor, URL manager, settings, tools (import and export as JSONL, CSV and XLIFF, Weglot import).
 - Static caching that keeps each language apart, with a browser-side redirect for cached pages.
-- Sitemaps with hreflang alternates, queue warm-up and `localepro:warm`.
+- Sitemaps with hreflang alternates, queue warm-up and `translator:warm`.
 - Opt-in translation of API, GraphQL and other JSON, and of outgoing email.

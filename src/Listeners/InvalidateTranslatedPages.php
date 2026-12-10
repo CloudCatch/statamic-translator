@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Listeners;
+namespace CloudCatch\StatamicTranslator\Listeners;
 
-use Localepro\Statamic\Language\LanguageConfigRepository;
-use Localepro\Statamic\StaticCaching\StaticPages;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
 use Statamic\Events\UrlInvalidated;
 
 /**

@@ -1,13 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Localepro\Statamic\Http\Controllers\CP\SettingsController;
-use Localepro\Statamic\Http\Controllers\CP\ToolsController;
-use Localepro\Statamic\Http\Controllers\CP\TranslationsController;
-use Localepro\Statamic\Http\Controllers\CP\UrlsController;
+use CloudCatch\StatamicTranslator\Http\Controllers\CP\SettingsController;
+use CloudCatch\StatamicTranslator\Http\Controllers\CP\ToolsController;
+use CloudCatch\StatamicTranslator\Http\Controllers\CP\TranslationsController;
+use CloudCatch\StatamicTranslator\Http\Controllers\CP\UrlsController;
 
-Route::prefix('localepro')->name('localepro.')->group(function () {
-    Route::redirect('/', 'localepro/translations')->name('index');
+Route::prefix('translator')->name('translator.')->group(function () {
+    Route::redirect('/', 'translator/translations')->name('index');
 
     // Translations
     Route::get('translations', [TranslationsController::class, 'index'])->name('translations.index');

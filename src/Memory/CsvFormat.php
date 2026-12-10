@@ -1,11 +1,11 @@
 <?php
 declare( strict_types=1 );
 
-namespace Localepro\Statamic\Memory;
+namespace CloudCatch\StatamicTranslator\Memory;
 
 use Generator;
-use Localepro\Statamic\Contracts\StreamingMemoryFormat;
-use Localepro\Statamic\Dto\MemoryRecord;
+use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
+use CloudCatch\StatamicTranslator\Dto\MemoryRecord;
 use RuntimeException;
 
 /**
@@ -166,7 +166,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 			return array(
 				'records'  => array(),
 				'header'   => array(),
-				'messages' => array( \Localepro\Statamic\Support\Text::t( 'The uploaded file could not be read.' ) ),
+				'messages' => array( \CloudCatch\StatamicTranslator\Support\Text::t( 'The uploaded file could not be read.' ) ),
 				'invalid'  => 1,
 			);
 		}
@@ -211,7 +211,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 		$handle = fopen( $path, 'rb' );
 
 		if ( false === $handle ) {
-			throw new RuntimeException( \Localepro\Statamic\Support\Text::t( 'The uploaded file could not be read.' ) );
+			throw new RuntimeException( \CloudCatch\StatamicTranslator\Support\Text::t( 'The uploaded file could not be read.' ) );
 		}
 
 		try {
@@ -388,7 +388,7 @@ final class CsvFormat implements StreamingMemoryFormat {
 		if ( null === $record ) {
 			return sprintf(
 				/* translators: %d: row number, 1-based including the header. */
-				\Localepro\Statamic\Support\Text::t( 'Row %d does not say which string in which language it translates, and was skipped.' ),
+				\CloudCatch\StatamicTranslator\Support\Text::t( 'Row %d does not say which string in which language it translates, and was skipped.' ),
 				$number
 			);
 		}

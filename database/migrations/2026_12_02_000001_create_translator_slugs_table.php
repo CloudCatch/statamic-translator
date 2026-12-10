@@ -8,7 +8,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        $prefix = config('localepro.table_prefix', 'localepro_');
+        $prefix = config('translator.table_prefix', 'translator_');
 
         // The reverse index that turns a translated URL segment back into the source object,
         // and the forward map that builds a translated address.
@@ -22,14 +22,14 @@ return new class extends Migration
             $table->string('parent_id', 191)->default('');
             $table->timestamps();
 
-            $table->unique(['object_type', 'object_id', 'locale'], 'localepro_slugs_object_locale');
-            $table->index(['locale', 'object_type', 'translated_slug', 'parent_id'], 'localepro_slugs_reverse');
-            $table->index(['object_type', 'object_id'], 'localepro_slugs_object');
+            $table->unique(['object_type', 'object_id', 'locale'], 'translator_slugs_object_locale');
+            $table->index(['locale', 'object_type', 'translated_slug', 'parent_id'], 'translator_slugs_reverse');
+            $table->index(['object_type', 'object_id'], 'translator_slugs_object');
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists(config('localepro.table_prefix', 'localepro_') . 'slugs');
+        Schema::dropIfExists(config('translator.table_prefix', 'translator_') . 'slugs');
     }
 };

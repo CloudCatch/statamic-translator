@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-namespace Localepro\Statamic\Support;
+namespace CloudCatch\StatamicTranslator\Support;
 
 /**
  * Developer extension points.
@@ -9,7 +9,7 @@ namespace Localepro\Statamic\Support;
  * Every tunable value in the addon passes through {@see Hooks::filter()} so a
  * site can adjust it from a service provider without forking the addon:
  *
- *     Hooks::addFilter('localepro_formality', fn ($register, $locale) => 'more');
+ *     Hooks::addFilter('translator_formality', fn ($register, $locale) => 'more');
  */
 final class Hooks
 {
