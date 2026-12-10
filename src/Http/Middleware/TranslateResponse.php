@@ -47,7 +47,10 @@ final class TranslateResponse
         private readonly LanguageRedirector $redirector,
         private readonly \CloudCatch\StatamicTranslator\SEO\SitemapLocalizer $sitemaps,
         private readonly \CloudCatch\StatamicTranslator\Frontend\ClientRedirect $clientRedirect,
-        private readonly \CloudCatch\StatamicTranslator\Translation\DynamicResponses $dynamic
+        private readonly \CloudCatch\StatamicTranslator\Translation\DynamicResponses $dynamic,
+        private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes,
+        private readonly \CloudCatch\StatamicTranslator\Multisite\LocalizedSites $sites,
+        private readonly \CloudCatch\StatamicTranslator\Routing\SubjectResolver $resolver
     ) {
     }
 
@@ -92,6 +95,17 @@ final class TranslateResponse
             abort(404);
         }
 
+        // A page somebody wrote for this language is served as it is, under the address its own
+        // localization has. Looked up by the address as typed, before the language segment is dropped.
+        $handwritten = $this->handwrittenPage($request, $locale);
+
+        if ($handwritten !== null) {
+            $this->context->setSourceUrl($handwritten);
+            $this->context->setTranslateOutput(false);
+
+            return $this->finish($request, $next($request));
+        }
+
         $query     = $request->getQueryString();
         $sourceUrl = url($detected['path']) . ($query !== null && $query !== '' ? '?' . $query : '');
 
@@ -118,6 +132,13 @@ final class TranslateResponse
             $this->context->setServesSourceText(true);
         }
 
+        // The source address of a page that is written by hand in this language leads there.
+        $own = $this->handwrittenAddress($sourceUrl, $locale);
+
+        if ($own !== null) {
+            return redirect()->to($own, 302);
+        }
+
         // Reached by the source slug under the prefix: send it on to the translated address.
         $canonical = $this->router->translatedSlugRedirect($locale, $path);
 
@@ -128,6 +149,59 @@ final class TranslateResponse
         $request = $this->withoutLanguageSegment($request, $detected['path']);
 
         return $this->finish($request, $next($request));
+    }
+
+    /**
+     * The source address of the page this request is for, when its localization was written by hand.
+     *
+     * Null for anything else, which is nearly every request.
+     */
+    private function handwrittenPage(Request $request, string $locale): ?string
+    {
+        if (! $this->modes->anyCustom()) {
+            return null;
+        }
+
+        $site = $this->sites->forLocale($locale);
+
+        if ($site === null) {
+            return null;
+        }
+
+        $data = $this->resolver->dataFor($request->fullUrl());
+
+        if (! $data instanceof \Statamic\Contracts\Entries\Entry || $data->locale() !== $site->handle() || ! $data->published()) {
+            return null;
+        }
+
+        $root = $data->root();
+
+        if ($this->modes->modeFor('entry', (string) $root->id(), $locale) !== \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+            return null;
+        }
+
+        return (string) $root->absoluteUrl();
+    }
+
+    /**
+     * Where the hand-written version of a source address lives, or null when it has none.
+     */
+    private function handwrittenAddress(string $sourceUrl, string $locale): ?string
+    {
+        if (! $this->modes->anyCustom() || $this->sites->forLocale($locale) === null) {
+            return null;
+        }
+
+        $data = $this->resolver->dataFor($sourceUrl);
+
+        if (! $data instanceof \Statamic\Contracts\Entries\Entry
+            || $this->modes->modeFor('entry', (string) $data->root()->id(), $locale) !== \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+            return null;
+        }
+
+        $local = $this->sites->localization($data, $locale);
+
+        return $local === null ? null : (string) $local->absoluteUrl();
     }
 
     /**

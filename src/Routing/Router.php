@@ -32,7 +32,9 @@ final class Router
         private readonly RequestContext $context,
         private readonly LanguageConfigRepository $config,
         private readonly SlugIndexRepository $slugIndex,
-        private readonly SubjectResolver $resolver
+        private readonly SubjectResolver $resolver,
+        private readonly ?\CloudCatch\StatamicTranslator\Database\PageModeRepository $modes = null,
+        private readonly ?\CloudCatch\StatamicTranslator\Multisite\LocalizedSites $sites = null
     ) {
     }
 
@@ -286,6 +288,12 @@ final class Router
             return $url;
         }
 
+        $custom = $this->customUrl($url, $locale, $objectId, $objectType);
+
+        if ($custom !== null) {
+            return $custom;
+        }
+
         $parts = parse_url($url);
 
         if ($parts === false) {
@@ -314,6 +322,37 @@ final class Router
         }
 
         return $this->assemble($parts, $newPath);
+    }
+
+    /**
+     * The address of a page that was written by hand for a language, when this is one.
+     *
+     * Its own Statamic localization has an address of its own, slug and all, so nothing is derived
+     * from the source address.
+     */
+    private function customUrl(string $url, string $locale, string $objectId, string $objectType): ?string
+    {
+        if ($this->modes === null || $this->sites === null || $objectType !== SlugIndexRepository::TYPE_ENTRY || ! $this->modes->anyCustom()) {
+            return null;
+        }
+
+        $id = $objectId !== '' ? $objectId : $this->resolver->fromUrl($url)->objectId;
+
+        if ($id === '' || $this->modes->modeFor(SlugIndexRepository::TYPE_ENTRY, $id, $locale) !== \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+            return null;
+        }
+
+        $entry = \Statamic\Facades\Entry::find($id);
+        $local = $entry === null ? null : $this->sites->localization($entry, $locale);
+        $own   = $local === null ? '' : (string) $local->absoluteUrl();
+
+        if ($own === '') {
+            return null;
+        }
+
+        $parts = parse_url($url);
+
+        return $own . (isset($parts['query']) ? '?' . $parts['query'] : '') . (isset($parts['fragment']) ? '#' . $parts['fragment'] : '');
     }
 
     /**

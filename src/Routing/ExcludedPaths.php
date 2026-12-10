@@ -133,16 +133,30 @@ final class ExcludedPaths {
 
 		// A page switched off for a language is the more specific statement, and wins over any rule:
 		// somebody said this page, in this language, does not exist.
-		if ( null !== $this->modes && $this->modes->anyDisabled() ) {
+		if ( null !== $this->modes && $this->modes->any() ) {
 			$subject = $subject ?? $this->subjectFromUrl( $url );
 
-			if ( '' !== $subject->objectId && $this->modes->isDisabled( $subject->objectType, $subject->objectId, $locale ) ) {
+			$mode = '' !== $subject->objectId ? $this->modes->modeFor( $subject->objectType, $subject->objectId, $locale ) : \CloudCatch\StatamicTranslator\Database\PageModeRepository::AUTO;
+
+			if ( \CloudCatch\StatamicTranslator\Database\PageModeRepository::DISABLED === $mode ) {
 				return array(
 					'kind'          => 'page',
 					'operator'      => '',
 					'value'         => $subject->objectId,
 					'languages'     => array( $locale ),
 					'behavior'      => self::NOT_FOUND,
+					'hide_switcher' => false,
+				);
+			}
+
+			// Said to be left as written: reachable in the language, in the source text.
+			if ( \CloudCatch\StatamicTranslator\Database\PageModeRepository::SOURCE === $mode ) {
+				return array(
+					'kind'          => 'page',
+					'operator'      => '',
+					'value'         => $subject->objectId,
+					'languages'     => array( $locale ),
+					'behavior'      => self::NOT_TRANSLATED,
 					'hide_switcher' => false,
 				);
 			}
