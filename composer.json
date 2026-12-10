@@ -26,7 +26,7 @@
         "statamic": {
             "name": "Statamic Translator",
             "description": "Automatic multilingual translation. Translate remotely once, serve locally forever.",
-            "slug": "translator"
+            "slug": "statamic-translator"
         },
         "laravel": {
             "providers": [
