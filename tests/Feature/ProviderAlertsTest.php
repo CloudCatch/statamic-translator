@@ -30,4 +30,16 @@ final class ProviderAlertsTest extends TestCase
         $circuit->trip($id, ProviderError::QUOTA);
         $this->assertStringContainsString('quota', app(ProviderAlerts::class)->all()[0]['message']);
     }
+
+    public function test_a_rejected_key_stops_counting_once_the_key_changes(): void
+    {
+        $id = $this->useMockProvider()->getId();
+
+        config(['translator.providers.' . $id . '.api_key' => 'old']);
+        app(ProviderCircuit::class)->trip($id, ProviderError::AUTH);
+        $this->assertTrue(app(ProviderCircuit::class)->isOpen($id));
+
+        config(['translator.providers.' . $id . '.api_key' => 'new']);
+        $this->assertFalse(app(ProviderCircuit::class)->isOpen($id));
+    }
 }

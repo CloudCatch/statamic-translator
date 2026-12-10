@@ -64,6 +64,7 @@ final class ProviderCircuit {
 			array(
 				'reason' => $reason,
 				'until'  => time() + $ttl,
+				'key'    => self::keyFingerprint( $id ),
 			),
 			$ttl
 		);
@@ -139,10 +140,24 @@ final class ProviderCircuit {
 			return null;
 		}
 
+		// A rejected key stops mattering the moment the key is changed.
+		if ( ProviderError::AUTH === $reason && ( $stored['key'] ?? '' ) !== self::keyFingerprint( $id ) ) {
+			return null;
+		}
+
 		return array(
 			'reason' => $reason,
 			'until'  => $until,
 		);
+	}
+
+	/**
+	 * Which key the provider was configured with, without keeping the key.
+	 *
+	 * @param string $id Provider id.
+	 */
+	private static function keyFingerprint( string $id ): string {
+		return md5( (string) config( 'translator.providers.' . $id . '.api_key', '' ) . '|' . (string) config( 'translator.providers.' . $id . '.region', '' ) );
 	}
 
 	/**
