@@ -140,6 +140,7 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(Segmenter::class, HtmlSegmenter::class);
         $this->app->scoped(SlugIndexRepository::class);
         $this->app->scoped(PageModeRepository::class);
+        $this->app->singleton(\CloudCatch\StatamicTranslator\HTML\AutoRegions::class);
         $this->app->singleton(\CloudCatch\StatamicTranslator\Multisite\LocalizedSites::class);
         $this->app->scoped(\CloudCatch\StatamicTranslator\Multisite\EntryTranslator::class);
         $this->app->scoped(SubjectResolver::class);

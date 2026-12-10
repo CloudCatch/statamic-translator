@@ -50,7 +50,8 @@ final class TranslateResponse
         private readonly \CloudCatch\StatamicTranslator\Translation\DynamicResponses $dynamic,
         private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes,
         private readonly \CloudCatch\StatamicTranslator\Multisite\LocalizedSites $sites,
-        private readonly \CloudCatch\StatamicTranslator\Routing\SubjectResolver $resolver
+        private readonly \CloudCatch\StatamicTranslator\Routing\SubjectResolver $resolver,
+        private readonly \CloudCatch\StatamicTranslator\HTML\AutoRegions $regions
     ) {
     }
 
@@ -117,6 +118,7 @@ final class TranslateResponse
         if ($handwritten !== null) {
             $this->context->setSourceUrl($handwritten);
             $this->context->setTranslateOutput(false);
+            $this->context->setHandwritten(true);
 
             return $this->finish($request, $next($request));
         }
@@ -246,6 +248,7 @@ final class TranslateResponse
         if ($this->modes->modeFor('entry', (string) $root->id(), $locale) === \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
             $this->context->setOwnUrl($request->url());
             $this->context->setTranslateOutput(false);
+            $this->context->setHandwritten(true);
 
             return $this->finish($request, $next($request));
         }
@@ -347,6 +350,13 @@ final class TranslateResponse
         $html = (string) $response->getContent();
         $locale = $this->context->current();
 
+        // Template text a hand-written page marked for translation. Everywhere else the marks are just removed.
+        if ($this->regions->has($html)) {
+            $html = $this->context->isHandwritten() && $this->context->isTranslated()
+                ? $this->regions->translate($html, fn (string $fragment): string => $this->translateFragment($fragment, $request, $locale))
+                : $this->regions->strip($html);
+        }
+
         if ($this->context->isTranslated()) {
             if ($this->context->shouldTranslateOutput()) {
                 // A page built from visitor-supplied input, or shown to a signed-in user, may only use
@@ -378,6 +388,19 @@ final class TranslateResponse
         }
 
         return $response;
+    }
+
+    /**
+     * Translate a marked region of a hand-written page, from memory only when the page is built from
+     * visitor input or shown to someone signed in, as a whole page would be.
+     */
+    private function translateFragment(string $fragment, Request $request, string $locale): string
+    {
+        $memoryOnly = $request->query->count() > 0 || $this->signedIn();
+
+        return $memoryOnly
+            ? $this->translator->fromMemory(fn (): string => $this->translator->translateHtml($fragment, $locale))
+            : $this->translator->translateHtml($fragment, $locale);
     }
 
     private function isSitemap(Request $request, Response $response): bool

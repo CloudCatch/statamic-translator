@@ -18,6 +18,7 @@ use Statamic\Tags\Tags;
  *   {{ translator:locale }}  {{ translator:lang }}     The language being read.
  *   {{ translator:dir }}                              ltr or rtl.
  *   {{ translator:url locale="es" }}                  This page in another language.
+ *   {{ translator:auto }}...{{ /translator:auto }}     Template text to translate even on a hand-written page.
  */
 class Translator extends Tags
 {
@@ -29,6 +30,24 @@ class Translator extends Tags
     public function switcher(): string
     {
         return app(Switcher::class)->template($this->overrides());
+    }
+
+    /**
+     * {{ translator:auto }}...{{ /translator:auto }}
+     *
+     * Marks template text that should be machine-translated on a page that is otherwise written by hand.
+     * Anywhere else it is a no-op.
+     */
+    public function auto(): string
+    {
+        $content = (string) $this->parse();
+
+        // Only a hand-written page has anything to translate: every other page is translated whole or not at all.
+        if (! app(RequestContext::class)->isHandwritten()) {
+            return $content;
+        }
+
+        return \CloudCatch\StatamicTranslator\HTML\AutoRegions::OPEN . $content . \CloudCatch\StatamicTranslator\HTML\AutoRegions::CLOSE;
     }
 
     /**
