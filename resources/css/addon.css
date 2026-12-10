@@ -334,3 +334,4 @@
 .translator-panel__link { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8125rem; }
 .translator-panel__button { width: 100%; justify-content: center; white-space: normal; min-height: 2.25rem; text-align: center; }
 .translator-panel__select { width: 100%; }
+.translator-panel__note { margin: 0.25rem 0 0; padding: 0.625rem 0.75rem; font-size: 0.8125rem; line-height: 1.45; border-radius: 0.5rem; background: color-mix(in srgb, currentColor 6%, transparent); }
