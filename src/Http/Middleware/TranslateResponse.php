@@ -66,6 +66,13 @@ final class TranslateResponse
             return $next($request);
         }
 
+        // A language chosen on another domain arrives as a parameter; keep it as a cookie here.
+        $choice = $request->query->get(Router::CHOICE);
+
+        if (is_string($choice) && $choice !== '' && in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+            return $this->redirector->adoptChoice($request, $choice);
+        }
+
         $uri      = $request->getRequestUri();
         $path     = (string) parse_url($uri, PHP_URL_PATH);
         $detected = $this->router->detect($path);
@@ -77,6 +84,19 @@ final class TranslateResponse
 
             if ($canonical !== '') {
                 return redirect()->to($canonical, 301);
+            }
+
+            // A page Statamic serves from a site of its own, such as a Spanish domain, is a page in that
+            // language even though nothing in its address says so.
+            $own = $this->sites->forRequest($request->fullUrl(), $this->config->enabled());
+
+            if ($own !== null) {
+                $this->context->setCurrentLocale($own['locale']);
+                $this->context->setSourceUrl((string) $own['entry']->root()->absoluteUrl());
+                $this->context->setOwnUrl($request->url());
+                $this->context->setTranslateOutput(false);
+
+                return $this->finish($request, $next($request));
             }
 
             $this->context->setSourceUrl($request->fullUrl());
@@ -273,7 +293,10 @@ final class TranslateResponse
                     : $this->translator->translateHtml($html, $locale);
             }
 
-            $html = $this->links->rewrite($html, $locale);
+            // A page on a site of its own was written with that site's own addresses.
+            if ($this->context->ownUrl() === '') {
+                $html = $this->links->rewrite($html, $locale);
+            }
         }
 
         // Last, so nothing above can touch what the switcher and the head signals contribute. The

@@ -192,6 +192,11 @@ final class SeoManager
             $links[$locale] = $this->router->translatedUrl($sourceUrl, $locale, $objectId, $objectType);
         }
 
+        // A page on a site of its own is its own alternate, at the address it really has.
+        if ($this->context->ownUrl() !== '' && isset($links[$this->context->current()])) {
+            $links[$this->context->current()] = $this->context->ownUrl();
+        }
+
         $out = '';
 
         foreach ($links as $locale => $url) {

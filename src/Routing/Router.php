@@ -19,6 +19,9 @@ use Statamic\Contracts\Taxonomies\Term;
  */
 final class Router
 {
+    /** The query parameter that carries a language choice from one domain to another. */
+    public const CHOICE = 'translator_lang';
+
     /** @var array<string, string|null> */
     private array $slugMemo = [];
 
@@ -322,6 +325,29 @@ final class Router
         }
 
         return $this->assemble($parts, $newPath);
+    }
+
+    /**
+     * Add the visitor's language choice to a link that leaves this host.
+     *
+     * The choice is remembered in a cookie, and a cookie belongs to one host. A visitor who picks English
+     * on the Spanish domain arrives on the English one with no cookie, so the language redirect would send
+     * them back. The parameter carries the choice across, and the middleware turns it into a cookie.
+     */
+    public function withChoice(string $url, string $locale): string
+    {
+        $host = parse_url($url, PHP_URL_HOST);
+
+        if (! is_string($host) || strcasecmp($host, (string) parse_url(url('/'), PHP_URL_HOST)) === 0 || ! $this->crossesDomains()) {
+            return $url;
+        }
+
+        return $url . (str_contains($url, '?') ? '&' : '?') . self::CHOICE . '=' . rawurlencode($locale);
+    }
+
+    private function crossesDomains(): bool
+    {
+        return $this->sites !== null && $this->sites->available();
     }
 
     /**

@@ -131,6 +131,39 @@ final class LanguageRedirector
         ));
     }
 
+    /**
+     * Send the visitor on with their language remembered, for a choice that arrived from another domain.
+     *
+     * The address is the one they asked for, without the parameter that carried the choice, so it
+     * does not stay in the address bar or get shared.
+     */
+    public function adoptChoice(Request $request, string $choice): \Illuminate\Http\RedirectResponse
+    {
+        $valid = $choice === $this->config->source() || in_array($choice, $this->config->enabled(), true);
+
+        $query = $request->query->all();
+        unset($query[Router::CHOICE]);
+
+        $target   = $request->url() . ($query === [] ? '' : '?' . http_build_query($query));
+        $response = redirect()->to($target, 302);
+
+        if ($valid) {
+            $response->headers->setCookie(new Cookie(
+                self::COOKIE,
+                $choice,
+                time() + 31536000,
+                '/',
+                null,
+                $request->isSecure(),
+                false,
+                false,
+                Cookie::SAMESITE_LAX
+            ));
+        }
+
+        return $response;
+    }
+
     public function cookieLocale(Request $request): string
     {
         $value = $request->cookies->get(self::COOKIE);

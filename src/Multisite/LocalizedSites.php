@@ -101,6 +101,47 @@ final class LocalizedSites
     }
 
     /**
+     * The language and entry of a request that Statamic is serving from a site of its own.
+     *
+     * A page on `es.example.com` has no language segment for the router to find, but it is a page in
+     * Spanish all the same. Null for the default site, for a site no language belongs to, and for a
+     * request that is not an entry.
+     *
+     * @param string[] $locales Enabled languages.
+     * @return array{locale:string, entry:Entry}|null
+     */
+    public function forRequest(string $url, array $locales): ?array
+    {
+        if (! $this->available() || $locales === []) {
+            return null;
+        }
+
+        try {
+            $site = Site::findByUrl($url);
+        } catch (\Throwable) {
+            return null;
+        }
+
+        if ($site === null || $site->handle() === Site::default()->handle()) {
+            return null;
+        }
+
+        $locale = $this->languageFor($site->handle(), $locales);
+
+        if ($locale === '') {
+            return null;
+        }
+
+        $entry = \Statamic\Facades\Data::findByRequestUrl($url);
+
+        if (! $entry instanceof Entry || $entry->locale() !== $site->handle()) {
+            return null;
+        }
+
+        return ['locale' => $locale, 'entry' => $entry];
+    }
+
+    /**
      * The language a Statamic site holds the pages of, or an empty string for a site that is none of them.
      *
      * @param string[] $locales
