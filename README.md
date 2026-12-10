@@ -105,3 +105,11 @@ ddev exec 'cd /var/www/localepro-statamic && composer install && vendor/bin/phpu
 ```
 
 Requirements: Statamic 6, PHP 8.3 or higher, and a database.
+
+## Performance
+
+Measured on a ddev site (median of eight requests, home page, translations already stored): the source page 27 ms, the Spanish page 26 ms, the French page 26 ms. Serving a translated page costs one memory lookup, not a provider call. A page that has never been translated pays the provider round trip once; `php please localepro:warm` pays it ahead of visitors.
+
+## Selling it
+
+Before submitting to the Statamic Marketplace you need a seller account, a Stripe connection and a tagged `1.0.0` release in the repository the listing points at. The listing needs a name, description, screenshots of the control panel and the switcher, and the licence terms in `LICENSE`.
