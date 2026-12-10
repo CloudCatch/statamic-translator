@@ -63,6 +63,21 @@ final class LocalizedSites
     }
 
     /**
+     * The site that holds a language's pages for one entry: the language's site, when the entry's
+     * collection is kept in it. A collection that does not include the site cannot have a version there.
+     */
+    public function forEntry(Entry $entry, string $locale): ?StatamicSite
+    {
+        $site = $this->forLocale($locale);
+
+        if ($site === null || ! $entry->collection()->sites()->contains($site->handle())) {
+            return null;
+        }
+
+        return $site;
+    }
+
+    /**
      * The entry a visitor reading this language is meant to see, when it was written by hand.
      *
      * Null when the language has no site, the entry has no localization there, or that localization
@@ -83,6 +98,22 @@ final class LocalizedSites
         }
 
         return $localized;
+    }
+
+    /**
+     * The language a Statamic site holds the pages of, or an empty string for a site that is none of them.
+     *
+     * @param string[] $locales
+     */
+    public function languageFor(string $siteHandle, array $locales): string
+    {
+        foreach ($locales as $locale) {
+            if ($this->forLocale($locale)?->handle() === $siteHandle) {
+                return $locale;
+            }
+        }
+
+        return '';
     }
 
     /**

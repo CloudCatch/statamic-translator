@@ -55,6 +55,17 @@ php please translator:slugs suggest --locale=es --dry-run  # machine-translate s
 php please translator:slugs prune
 ```
 
+**Pages written by hand**
+
+Every entry's edit screen has a Translation panel in the sidebar. On the original, each language can be:
+
+- **Automatic translation** (the default).
+- **Not translated**: reachable in that language, showing the original text.
+- **Hidden in this language**: answers 404 and leaves hreflang, the switcher and the redirect.
+- **Written by hand**: visitors get the entry's own Statamic localization, as written, at its own address and slug. This needs Statamic Pro with multisite: add a site for the language with the language's address prefix (such as `/es`), and keep the entry's collection in that site.
+
+"Copy to Español" makes a draft localization with the original's content. On that localization, "Translate with <provider>" fills every text field (text, textarea, markdown, lists, Bard, Replicator, Grid and Group fields) from the original with the connected provider, and then it is an ordinary entry to edit by hand. "Use this version and publish it" sets the language to written by hand and publishes it. Links to the page, hreflang and the switcher all point at its own address. Until it is published, visitors keep getting the automatic translation. Fields that are shared between sites are left alone.
+
 **Beyond the rendered page**
 
 - **Cached pages:** with static caching on and `auto_redirect` enabled, each page carries a small script that does what the server redirect cannot do on a cache hit: remember the visitor's language and send a first-time visitor to their browser's language. The cached HTML is the same for everyone.
