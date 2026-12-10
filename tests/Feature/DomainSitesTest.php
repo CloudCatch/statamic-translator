@@ -116,4 +116,29 @@ final class DomainSitesTest extends TestCase
             ->get('http://localhost/about')
             ->assertOk();
     }
+
+    public function test_a_page_left_on_automatic_translation_shows_the_translated_original(): void
+    {
+        app(PageModeRepository::class)->setMode('entry', (string) $this->about->id(), 'es', PageModeRepository::AUTO);
+
+        $html = $this->get('http://es.example.test/sobre')->assertOk()->getContent();
+
+        $this->assertStringContainsString('[es] About us', $html);
+        $this->assertStringNotContainsString('Sobre nosotros', $html);
+        $this->assertMatchesRegularExpression('/<html[^>]*lang="es/', $html);
+    }
+
+    public function test_a_page_set_to_the_original_text_stays_in_it(): void
+    {
+        app(PageModeRepository::class)->setMode('entry', (string) $this->about->id(), 'es', PageModeRepository::SOURCE);
+
+        $this->get('http://es.example.test/sobre')->assertOk()->assertSee('About us', false)->assertDontSee('[es]', false);
+    }
+
+    public function test_a_page_hidden_in_the_language_is_not_found_on_its_domain(): void
+    {
+        app(PageModeRepository::class)->setMode('entry', (string) $this->about->id(), 'es', PageModeRepository::DISABLED);
+
+        $this->get('http://es.example.test/sobre')->assertNotFound();
+    }
 }

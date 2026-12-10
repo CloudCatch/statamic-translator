@@ -91,12 +91,7 @@ final class TranslateResponse
             $own = $this->sites->forRequest($request->fullUrl(), $this->config->enabled());
 
             if ($own !== null) {
-                $this->context->setCurrentLocale($own['locale']);
-                $this->context->setSourceUrl((string) $own['entry']->root()->absoluteUrl());
-                $this->context->setOwnUrl($request->url());
-                $this->context->setTranslateOutput(false);
-
-                return $this->finish($request, $next($request));
+                return $this->handleOwnSite($request, $next, $own['locale'], $own['entry']);
             }
 
             $this->context->setSourceUrl($request->fullUrl());
@@ -230,6 +225,76 @@ final class TranslateResponse
     private function isFrontendRequest(Request $request): bool
     {
         return ! app()->runningInConsole() || app()->runningUnitTests() || $request->attributes->get(\CloudCatch\StatamicTranslator\Queue\PageWarmer::ATTRIBUTE, false) === true;
+    }
+
+    /**
+     * A page Statamic serves from a site of its own, such as a Spanish domain.
+     *
+     * Written by hand, it is served exactly as written. Left on automatic translation, the domain shows
+     * the original page translated, the same as the language prefix would: the entry on that site is a
+     * copy that nobody chose to use, and the request is answered from the original's own address.
+     *
+     * @param \Statamic\Contracts\Entries\Entry $entry The entry on the language's own site.
+     */
+    private function handleOwnSite(Request $request, Closure $next, string $locale, $entry): Response
+    {
+        $root = $entry->root();
+
+        $this->context->setCurrentLocale($locale);
+        $this->context->setSourceUrl((string) $root->absoluteUrl());
+
+        if ($this->modes->modeFor('entry', (string) $root->id(), $locale) === \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+            $this->context->setOwnUrl($request->url());
+            $this->context->setTranslateOutput(false);
+
+            return $this->finish($request, $next($request));
+        }
+
+        $sourceUrl = (string) $root->absoluteUrl();
+        $rule      = $this->excluded->matching($sourceUrl, $locale);
+
+        if ($rule !== null && $rule['behavior'] === ExcludedPaths::NOT_FOUND) {
+            abort(404);
+        }
+
+        $this->context->setTranslateOutput(true);
+        $this->context->setOriginalPath((string) parse_url($request->getRequestUri(), PHP_URL_PATH));
+
+        if ($rule !== null) {
+            $this->context->setHideSwitcher($rule['hide_switcher']);
+
+            if ($rule['behavior'] === ExcludedPaths::NOT_TRANSLATED) {
+                $this->context->setTranslateOutput(false);
+                $this->context->setServesSourceText(true);
+            }
+        }
+
+        return $this->finish($request, $next($this->asOriginal($request, $sourceUrl)));
+    }
+
+    /**
+     * The same request, answered from the original page's address instead of this site's copy of it.
+     */
+    private function asOriginal(Request $request, string $sourceUrl): Request
+    {
+        $parts = parse_url($sourceUrl);
+        $path  = (string) ($parts['path'] ?? '/');
+        $query = $request->getQueryString();
+
+        $server                = $request->server->all();
+        $server['HTTP_HOST']   = ($parts['host'] ?? $request->getHost()) . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        $server['SERVER_NAME'] = $parts['host'] ?? $request->getHost();
+        $server['HTTPS']       = ($parts['scheme'] ?? 'http') === 'https' ? 'on' : 'off';
+        $server['REQUEST_URI'] = $path . ($query !== null && $query !== '' ? '?' . $query : '');
+        $server['PATH_INFO']   = $path;
+
+        $rewritten = $request->duplicate(null, null, null, null, null, $server);
+
+        $rewritten->attributes->set(\CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
+
+        app()->instance('request', $rewritten);
+
+        return $rewritten;
     }
 
     /**
