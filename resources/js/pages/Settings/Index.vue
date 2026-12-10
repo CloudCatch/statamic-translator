@@ -269,6 +269,22 @@ onMounted(refreshPreview);
             </div>
 </Panel>
 
+            <Panel heading="Beyond the page" subheading="Content that is not part of a rendered page">
+<div class="lp-body">
+                <div class="lp-stack">
+                    <Field inline label="Translate pages in the background when an entry is saved" instructions="Queues a job that visits the entry in every language, so the first visitor never waits. Needs a queue worker.">
+                        <Switch v-model="form.warmup" />
+                    </Field>
+                    <Field inline label="Translate API and GraphQL responses" instructions="A caller names its language with an X-LocalePro-Locale header or by the page it calls from. Answered from stored translations only, so a caller can never spend your provider quota.">
+                        <Switch v-model="form.dynamic" />
+                    </Field>
+                    <Field inline label="Translate outgoing email" instructions="Visitors get mail in the language they were reading. Your own team's addresses are never translated unless a user's profile language says so.">
+                        <Switch v-model="form.translate_email" />
+                    </Field>
+                </div>
+            </div>
+</Panel>
+
             <Panel heading="Cost control">
 <div class="lp-body">
                 <div class="lp-stack">
