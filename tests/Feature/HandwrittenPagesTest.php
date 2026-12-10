@@ -51,6 +51,22 @@ final class HandwrittenPagesTest extends TestCase
         app(PageModeRepository::class)->setMode('entry', (string) $this->about->id(), 'es', $mode);
     }
 
+    public function test_switching_a_page_back_on_leaves_a_hand_written_mode_alone(): void
+    {
+        $modes = app(PageModeRepository::class);
+        $id    = (string) $this->about->id();
+
+        $this->mode(PageModeRepository::CUSTOM);
+        $modes->set('entry', $id, 'es', false);
+        $this->assertSame(PageModeRepository::CUSTOM, $modes->modeFor('entry', $id, 'es'));
+
+        $modes->set('entry', $id, 'es', true);
+        $this->assertSame(PageModeRepository::DISABLED, $modes->modeFor('entry', $id, 'es'));
+
+        $modes->set('entry', $id, 'es', false);
+        $this->assertSame(PageModeRepository::AUTO, $modes->modeFor('entry', $id, 'es'));
+    }
+
     public function test_an_automatic_page_is_translated(): void
     {
         $this->localize();
