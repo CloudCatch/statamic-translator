@@ -148,6 +148,9 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(MemoryImporter::class);
         $this->app->scoped(MemoryDoctor::class);
         $this->app->scoped(LanguageRedirector::class);
+        $this->app->scoped(\Localepro\Statamic\Json\JsonRules::class);
+        $this->app->scoped(\Localepro\Statamic\Json\JsonTranslator::class);
+        $this->app->scoped(\Localepro\Statamic\Translation\DynamicResponses::class);
 
         $this->app->scoped(\Localepro\Statamic\Frontend\ClientRedirect::class, fn ($app) => new \Localepro\Statamic\Frontend\ClientRedirect(
             $app->make(LanguageConfigRepository::class),
