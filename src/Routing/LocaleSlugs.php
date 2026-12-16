@@ -13,37 +13,33 @@ namespace CloudCatch\StatamicTranslator\Routing;
  * doubles as an identity: the segment changes, while the database key, the post
  * meta key, the cookie value and the hreflang attribute all stay the locale.
  *
- * Pure by design so the mapping can be unit tested without WordPress.
+ * Pure by design so the mapping can be unit tested without the framework.
  */
 final class LocaleSlugs
 {
     /**
-     * Segments WordPress or the plugin needs for itself.
+     * Segments the framework or the addon needs for itself.
      *
      * Handing one of these to a language would take a working URL away from the
-     * site: `/feed/` stops being a feed, `/wp-json/` stops being the REST API.
+     * site: `/feed/` stops being a feed, `/api/` stops being the API.
      *
      * @var string[]
      */
     private const RESERVED = [
+        'api',
         'atom',
         'author',
         'comments',
+        'cp',
         'embed',
         'feed',
+        'graphql',
         'page',
         'rdf',
         'rss',
         'rss2',
         'search',
         'trackback',
-        'wp',
-        'wp-admin',
-        'wp-content',
-        'wp-cron',
-        'wp-includes',
-        'wp-json',
-        'wp-login',
         'xmlrpc',
     ];
 
@@ -182,12 +178,7 @@ final class LocaleSlugs
     }
 
     /**
-     * Whether a slug is spoken for by WordPress itself.
-     *
-     * Checked against the static list plus whatever the REST API prefix actually
-     * is right now: a site that renamed it away from "wp-json" via the
-     * `rest_url_prefix` filter still needs its real endpoint protected from a
-     * language claiming the same address.
+     * Whether a slug is spoken for by the framework or the addon.
      *
      * @param  string  $slug  Proposed slug.
      */
@@ -204,16 +195,6 @@ final class LocaleSlugs
      */
     public static function reserved(): array
     {
-        // Guarded rather than assumed: this class is pure by design so the mapping
-        // can be unit tested without WordPress loaded at all.
-        if (! function_exists('rest_get_url_prefix')) {
-            return self::RESERVED;
-        }
-
-        $rest = trim((string) rest_get_url_prefix(), '/');
-
-        return $rest !== '' && ! in_array($rest, self::RESERVED, true)
-            ? array_merge(self::RESERVED, [$rest])
-            : self::RESERVED;
+        return self::RESERVED;
     }
 }

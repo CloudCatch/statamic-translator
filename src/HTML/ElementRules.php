@@ -93,8 +93,8 @@ final class ElementRules
     /**
      * Elements whose subtree is furniture rather than page content.
      *
-     * WordPress and developer tools render their own interfaces into the front end
-     * for logged-in users. Those strings are already localized by core, no visitor
+     * The control panel bar and developer tools render their own interfaces into the front end
+     * for logged-in users. Those strings are already localized, no visitor
      * ever sees them, and sending them to a provider bills for the privilege of
      * storing an admin menu in the translation memory.
      */

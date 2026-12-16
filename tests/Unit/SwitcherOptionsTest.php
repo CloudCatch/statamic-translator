@@ -156,12 +156,12 @@ final class SwitcherOptionsTest extends TestCase
 
     /* The shortcode's spelling --------------------------------------------- */
 
-    public function test_a_shortcode_writes_its_attributes_the_way_wordpress_does(): void
+    public function test_a_shortcode_writes_its_attributes_in_snake_case(): void
     {
         $this->assertSame(
             ['layout', 'labels', 'hide_current', 'landmark', 'landmark_label', 'flags', 'flag_shape'],
             array_keys(SwitcherOptions::shortcodeDefaults()),
-            'labelStyle= would look out of place next to WordPress\'s own attributes.'
+            'labelStyle= would look out of place in a shortcode.'
         );
     }
 
@@ -182,7 +182,7 @@ final class SwitcherOptionsTest extends TestCase
 
     /* The one description everything else reads ---------------------------- */
 
-    public function test_the_block_schema_is_something_wordpress_can_generate_controls_from(): void
+    public function test_the_block_schema_is_flat_block_attributes(): void
     {
         foreach (SwitcherOptions::schema() as $name => $attribute) {
             $this->assertArrayHasKey('type', $attribute, "$name has no type.");

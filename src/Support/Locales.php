@@ -10,8 +10,8 @@ use CloudCatch\StatamicTranslator\Dto\Language;
 /**
  * Static catalog and validation helpers for locales.
  *
- * The MVP uses short locale codes (also used as URL prefixes). This helper keeps
- * locale parsing/validation pure so it can be unit tested without WordPress.
+ * Short locale codes (also used as URL prefixes). This helper keeps
+ * locale parsing/validation pure so it can be unit tested without a framework.
  */
 final class Locales
 {
@@ -380,7 +380,7 @@ final class Locales
     /**
      * Gettext Plural-Forms header when it is not `nplurals=2; plural=n != 1`.
      *
-     * WordPress / GlotPress locale data. A variant inherits its language unless
+     * GlotPress locale data. A variant inherits its language unless
      * it has its own row (`pt-br` is `n > 1`; European `pt` is not).
      *
      * @var array<string, string>
@@ -468,7 +468,7 @@ final class Locales
      * and the segment it is served from, so a variant nobody can produce would only
      * split a site's translation memory in two and bill it twice.
      *
-     * @param  string  $locale  Locale code, in either WordPress or BCP-47 spelling.
+     * @param  string  $locale  Locale code, in either underscore or BCP-47 spelling.
      */
     public static function normalize(string $locale): string
     {

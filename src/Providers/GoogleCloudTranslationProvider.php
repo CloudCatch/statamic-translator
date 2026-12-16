@@ -14,8 +14,7 @@ use CloudCatch\StatamicTranslator\Support\Hooks;
 /**
  * Google Cloud Translation Basic (v2) machine translation.
  *
- * Basic v2 is used because its API-key authentication maps cleanly onto the
- * WordPress Connectors API. The credential travels in the X-Goog-Api-Key header
+ * Basic v2 is used because its API-key authentication needs no token exchange. The credential travels in the X-Goog-Api-Key header
  * rather than the query string. Advanced (v3) can be added later as a separate
  * provider behind the same contract.
  */
@@ -40,7 +39,7 @@ final class GoogleCloudTranslationProvider extends HttpTranslationProvider
      * @param  TranslationBatcher  $batcher  Packs segments into requests.
      * @param  HttpTransport  $transport  Sends the requests a page needs.
      * @param  Logger  $logger  Logger.
-     * @param  GoogleLocaleMapper  $locales  Maps WordPress locales onto Google language codes.
+     * @param  GoogleLocaleMapper  $locales  Maps locales onto Google language codes.
      * @param  ProviderCircuit|null  $circuit  Per-provider pause after quota or outage.
      */
     public function __construct(

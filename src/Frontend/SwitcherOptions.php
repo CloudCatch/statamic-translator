@@ -15,7 +15,7 @@ use CloudCatch\StatamicTranslator\Support\Text;
  * A switcher reaches a page four ways -- a block, a shortcode, a nav menu item and
  * a template tag -- and each used to decide for itself what it accepted. That is
  * how the nav menu ended up with a dropdown the block had never heard of. So the
- * options live here once, in the shape WordPress wants for block attributes, and
+ * options live here once, in one shape, and
  * every placement is handed the same vocabulary: the block gets inspector controls
  * generated from it, the shortcode gets its attribute defaults from it, the menu
  * item renders its fields from it, and the Settings screen edits the defaults the
@@ -66,7 +66,7 @@ final class SwitcherOptions
      * `setting_default` is what that setting holds on a site nobody has configured;
      * both are null when the option only makes sense per placement. `shortcode` is
      * the snake_case spelling a shortcode attribute uses, because `labelStyle=` in a
-     * shortcode would be out of place next to WordPress's own.
+     * shortcode would be out of place.
      *
      * The two enums are spread from the vocabularies that have to render them --
      * this class's own layouts, and the naming styles {@see Locales} can produce --
@@ -160,10 +160,8 @@ final class SwitcherOptions
     /**
      * The options as block attributes, which is where the inspector controls come from.
      *
-     * WordPress generates a control per attribute for a PHP-registered block, so
-     * the editor UI is this array and there is no editor script to keep in step.
-     * Only keys WordPress understands are passed through; the rest of a field's
-     * definition is for the other placements.
+     * Only the keys a block attribute understands are passed through; the rest of a
+     * field's definition is for the other placements.
      *
      * @return array<string, array<string, mixed>>
      */

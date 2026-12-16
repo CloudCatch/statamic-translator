@@ -16,7 +16,7 @@ final class InterpolationPeelerTest extends TestCase
 
     protected function setUp(): void
     {
-        // `###` is WooCommerce's quantity token, contributed by its integration
+        // `###` is a quantity token some themes use
         // through `translator_interpolation_tokens`; the peeler itself knows no
         // tokens until it is handed some.
         $this->peeler = new InterpolationPeeler(['###']);

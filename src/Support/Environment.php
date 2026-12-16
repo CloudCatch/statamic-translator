@@ -21,7 +21,7 @@ final class Environment
     }
 
     /**
-     * Kept for parity with the WordPress edition, where a setting can also be a PHP constant.
+     * A setting that is defined as a PHP constant.
      */
     public static function constant(string $name): string
     {

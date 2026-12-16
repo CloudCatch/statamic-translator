@@ -122,9 +122,9 @@ final class LocaleSlugsTest extends TestCase
         $this->assertFalse(LocaleSlugs::isValid('-es'));
     }
 
-    public function test_segments_wordpress_needs_are_refused(): void
+    public function test_segments_the_site_needs_are_refused(): void
     {
-        foreach (['wp-admin', 'wp-json', 'feed', 'page', 'author'] as $slug) {
+        foreach (['cp', 'api', 'feed', 'page', 'author'] as $slug) {
             $this->assertTrue(LocaleSlugs::isReserved($slug), "$slug should be reserved.");
             $this->assertFalse(LocaleSlugs::isValid($slug));
         }

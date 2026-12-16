@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CloudCatch\StatamicTranslator\Providers\Locale;
 
 /**
- * Maps WordPress locales to Microsoft Translator language codes.
+ * Maps locales to Microsoft Translator language codes.
  *
  * Microsoft uses lowercase BCP-47 language tags. A few languages are only
  * offered per script ("zh-Hans", "sr-Cyrl") or per region ("pt-pt", "fr-ca"),
@@ -194,7 +194,7 @@ final class MicrosoftLocaleMapper
     /**
      * The Microsoft code for a locale, or null when unsupported.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     public function code(string $locale): ?string
     {
@@ -230,7 +230,7 @@ final class MicrosoftLocaleMapper
     /**
      * Lowercase "language_region" form of a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     private function normalize(string $locale): string
     {
@@ -242,7 +242,7 @@ final class MicrosoftLocaleMapper
     /**
      * The bare language portion of a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     private function language(string $locale): string
     {

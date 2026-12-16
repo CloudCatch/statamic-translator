@@ -168,7 +168,6 @@ final class CsvFormat implements StreamingMemoryFormat
         $messages = [];
         $invalid = 0;
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://temp is a stream, not a disk path.
         $handle = fopen('php://temp', 'r+');
 
         if ($handle === false) {
@@ -181,7 +180,6 @@ final class CsvFormat implements StreamingMemoryFormat
         }
 
         try {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite -- php://temp is a stream, not a disk path.
             fwrite($handle, $contents);
             rewind($handle);
 
@@ -196,7 +194,6 @@ final class CsvFormat implements StreamingMemoryFormat
                 $records[] = $result;
             }
         } finally {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pair of the php://temp handle above.
             fclose($handle);
         }
 
@@ -219,7 +216,6 @@ final class CsvFormat implements StreamingMemoryFormat
      */
     public function stream(string $path, int $skip = 0): Generator
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Local temporary file the importer owns.
         $handle = fopen($path, 'rb');
 
         if ($handle === false) {
@@ -229,7 +225,6 @@ final class CsvFormat implements StreamingMemoryFormat
         try {
             yield from $this->rows($handle, $skip);
         } finally {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pair of the fopen above.
             fclose($handle);
         }
     }
@@ -247,7 +242,6 @@ final class CsvFormat implements StreamingMemoryFormat
      */
     private function rows($handle, int $skip = 0): Generator
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread -- Local stream the importer owns.
         if (fread($handle, strlen(self::BOM)) !== self::BOM) {
             rewind($handle);
         }
@@ -454,18 +448,15 @@ final class CsvFormat implements StreamingMemoryFormat
      */
     private function line(array $fields): string
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://temp is a stream, not a disk path.
         $handle = fopen('php://temp', 'r+');
 
         if ($handle === false) {
             return '';
         }
 
-        // phpcs:ignore WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fputcsv -- php://temp is a stream, not a disk path.
         fputcsv($handle, array_map([$this, 'defuse'], $fields), ',', '"', '\\');
         rewind($handle);
         $line = stream_get_contents($handle);
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pair of the php://temp handle above.
         fclose($handle);
 
         return is_string($line) ? $line : '';

@@ -14,7 +14,7 @@ use CloudCatch\StatamicTranslator\Support\Xml;
  *
  * The block, the shortcode and the template tag all end up here, so there is one
  * answer to what a switcher looks like rather than three that drifted apart. The
- * nav menu item is the exception and has to be: `wp_nav_menu()` owns that markup,
+ * nav menu item is the exception and has to be: the menu owns that markup,
  * so {@see SwitcherNavMenu} hands core menu items instead and matches this class
  * on the parts it can control -- the same link list, the same names, the same
  * classes, the same `aria-current`.
@@ -230,7 +230,7 @@ final class SwitcherRenderer
         }
 
         // Carried in the markup so the script can name the select it builds without
-        // pulling in wp-i18n and a translation file to say one word.
+        // loading a translation file to say one word.
         $attributes['data-translator-switcher'] = $options->layout;
         $attributes['data-translator-label'] = $label;
 

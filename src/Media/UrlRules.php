@@ -9,7 +9,7 @@ use CloudCatch\StatamicTranslator\Support\Locales;
 /**
  * Files that are not in the Media Library, and what each language shows instead.
  *
- * {@see MediaMap} answers for uploads: it knows every size WordPress cut and
+ * {@see MediaMap} answers for uploads: it knows every size an upload was cut to and
  * pairs them up. Plenty of what a page shows was never uploaded here, though.
  * A video on YouTube, a brochure on a file host, a badge the theme ships, an
  * image on another site. For those there is nothing to pair, only an address
