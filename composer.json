@@ -15,7 +15,9 @@
         "statamic/cms": "^6.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.8"
+        "orchestra/testbench": "^10.8",
+        "laravel/pint": "^1.33",
+        "larastan/larastan": "^3.16"
     },
     "config": {
         "allow-plugins": {
@@ -48,11 +50,14 @@
         }
     ],
     "support": {
+        "email": "support@cloudcatch.io",
         "issues": "https://github.com/CloudCatch/statamic-translator/issues",
         "source": "https://github.com/CloudCatch/statamic-translator"
     },
     "scripts": {
-        "test": "phpunit"
+        "test": "phpunit",
+        "lint": "pint --test",
+        "analyse": "phpstan analyse --memory-limit=1G"
     },
     "keywords": [
         "statamic",

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Support
+    url: mailto:support@cloudcatch.io
+    about: Licence, billing and general help questions
