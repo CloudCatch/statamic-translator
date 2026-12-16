@@ -530,7 +530,7 @@ final class XliffDocument implements StreamingMemoryFormat
         }
 
         if ($status === null) {
-            $status = $manual !== null ? TranslationStatus::Manual : TranslationStatus::Translated;
+            $status = TranslationStatus::Translated;
         }
 
         // Our own export writes the source hash as the unit id. Another tool's

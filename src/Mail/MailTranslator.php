@@ -47,10 +47,6 @@ final class MailTranslator
     {
         $message = $event->message;
 
-        if (! $message instanceof Email) {
-            return;
-        }
-
         // The header is for us alone, whatever happens next.
         $named = $message->getHeaders()->has(RecipientLocale::HEADER);
 

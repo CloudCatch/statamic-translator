@@ -86,29 +86,15 @@ final class MemoryDoctor
         $report['source_locales'] = $this->segments->countBySourceLocale();
 
         if ($report['failed'] > 0) {
-            $report['messages'][] = sprintf(
-                /* translators: %d: number of failed rows. */
-                _n(
-                    '%d failed row will be sent to a provider again on the next render.',
-                    '%d failed rows will be sent to a provider again on the next render.',
-                    $report['failed'],
-                    'translator'
-                ),
-                $report['failed']
-            );
+            $report['messages'][] = Text::t($report['failed'] === 1
+                    ? ':count failed row will be sent to a provider again on the next render.'
+                    : ':count failed rows will be sent to a provider again on the next render.', ['count' => $report['failed']]);
         }
 
         if ($report['pending'] > 0) {
-            $report['messages'][] = sprintf(
-                /* translators: %d: number of pending rows. */
-                _n(
-                    '%d pending row has no translation yet.',
-                    '%d pending rows have no translation yet.',
-                    $report['pending'],
-                    'translator'
-                ),
-                $report['pending']
-            );
+            $report['messages'][] = Text::t($report['pending'] === 1
+                    ? ':count pending row has no translation yet.'
+                    : ':count pending rows have no translation yet.', ['count' => $report['pending']]);
         }
 
         foreach ($report['source_locales'] as $locale => $count) {

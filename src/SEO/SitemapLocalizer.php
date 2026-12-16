@@ -97,6 +97,10 @@ final class SitemapLocalizer
 
                 $copy = $url->cloneNode(true);
 
+                if (! $copy instanceof DOMElement) {
+                    continue;
+                }
+
                 $this->child($copy, 'loc')->nodeValue = '';
                 $this->child($copy, 'loc')->appendChild($doc->createTextNode($translated));
                 $root->appendChild($copy);

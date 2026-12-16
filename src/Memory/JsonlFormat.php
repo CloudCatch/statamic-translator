@@ -196,7 +196,7 @@ final class JsonlFormat implements StreamingMemoryFormat
      *
      * @param  string  $line  Raw line.
      * @param  int  $number  1-based line number, for messages.
-     * @param  array<string, mixed>  $header  Header seen so far; set when this line is it.
+     * @param  array<mixed>  $header  Header seen so far; set when this line is it.
      * @return MemoryRecord|string|null A record, a message for a bad line, or null for a line that is nothing.
      */
     private function readLine(string $line, int $number, array &$header)

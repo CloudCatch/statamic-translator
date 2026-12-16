@@ -70,8 +70,6 @@ final class DeepLTranslationProvider extends HttpTranslationProvider
      * @param  LanguageConfigRepository|null  $config  Site settings: the register each language
      *                                                 leans to, and whether a visitor may wait on
      *                                                 the better model. Null means defaults.
-     * @param  DeepLGlossarySync|null  $glossary  The site's glossary as DeepL holds it. Null
-     *                                            means no glossary is ever named.
      */
     public function __construct(
         ConnectorCredentials $credentials,
@@ -80,8 +78,7 @@ final class DeepLTranslationProvider extends HttpTranslationProvider
         Logger $logger,
         private readonly DeepLLocaleMapper $locales = new DeepLLocaleMapper,
         ?ProviderCircuit $circuit = null,
-        private readonly ?LanguageConfigRepository $config = null,
-        private readonly ?DeepLGlossarySync $glossary = null
+        private readonly ?LanguageConfigRepository $config = null
     ) {
         parent::__construct($credentials, $batcher, $transport, $logger, $circuit ?? new ProviderCircuit);
     }
@@ -158,13 +155,6 @@ final class DeepLTranslationProvider extends HttpTranslationProvider
         $source = $this->locales->source($source_locale);
         if ($source !== null) {
             $payload['source_lang'] = $source;
-
-            // The site's own vocabulary, as a dictionary DeepL applies itself.
-            // Needs a stated source language, which is why it sits in here.
-            $glossary_id = $this->glossary === null ? '' : $this->glossary->idFor($source_locale, $target_locale);
-            if ($glossary_id !== '') {
-                $payload['glossary_id'] = $glossary_id;
-            }
         }
 
         $formality = $this->formality($target_locale);

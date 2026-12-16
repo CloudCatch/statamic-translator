@@ -17,6 +17,4 @@ vendor/bin/phpstan analyse
    CI fails when compiled assets drift from source.
 5. Add tests for behaviour changes and a line to `CHANGELOG.md` for anything users will notice.
 
-PHPStan has a baseline (`phpstan-baseline.neon`) for existing findings. New code must not add to it.
-
 Security problems: see `SECURITY.md`.

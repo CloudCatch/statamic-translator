@@ -52,7 +52,7 @@ final class ProviderCircuit
     {
         $state = $this->state($id);
 
-        return is_array($state) ? (string) ($state['reason'] ?? '') : '';
+        return is_array($state) ? $state['reason'] : '';
     }
 
     /**

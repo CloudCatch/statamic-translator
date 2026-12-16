@@ -36,7 +36,7 @@ final class LaravelTransport implements HttpTransport
 
                 foreach ($keys as $key) {
                     $request = $requests[$key];
-                    $args = $request['args'] ?? [];
+                    $args = $request['args'];
 
                     $calls[] = $pool->as((string) $key)
                         ->withHeaders($args['headers'] ?? [])

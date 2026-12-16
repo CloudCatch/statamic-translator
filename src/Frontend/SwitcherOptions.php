@@ -251,12 +251,14 @@ final class SwitcherOptions
         $choices = [];
 
         foreach (self::FIELDS as $field) {
-            if (! is_string($field['setting']) || ! isset($field['enum'])) {
+            $enum = $field['enum'] ?? null;
+
+            if (! is_string($field['setting']) || $enum === null) {
                 continue;
             }
 
             $choices[$field['setting']] = array_values(
-                array_diff((array) $field['enum'], [self::INHERIT])
+                array_diff((array) $enum, [self::INHERIT])
             );
         }
 

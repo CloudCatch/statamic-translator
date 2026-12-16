@@ -261,7 +261,7 @@ final class CsvFormat implements StreamingMemoryFormat
             $number++;
 
             // A blank line comes back as a single null cell.
-            if ([null] === $fields || $fields === []) {
+            if ([null] === $fields) {
                 continue;
             }
 

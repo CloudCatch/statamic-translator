@@ -105,7 +105,7 @@ final class WeglotMarkup
     {
         $names = $processor->attributeNamesWithPrefix(self::PREFIX);
 
-        if (! is_array($names) || $names === []) {
+        if ($names === []) {
             return null;
         }
 

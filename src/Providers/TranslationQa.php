@@ -139,10 +139,6 @@ final class TranslationQa
         $source_length = mb_strlen($plain_source);
         $text_length = mb_strlen($plain_text);
 
-        if ($source_length === 0) {
-            return null;
-        }
-
         $ratio = $text_length / $source_length;
 
         $compact_from = in_array($from, self::COMPACT, true);

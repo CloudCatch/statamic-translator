@@ -104,7 +104,7 @@ final class SpendGuard
         $environment = $this->environment();
         $allowed = in_array($environment, ['production', 'prod'], true)
             || $this->constantAllows()
-            || (bool) ($this->config->all()['allow_provider_outside_production'] ?? false);
+            || $this->config->all()['allow_provider_outside_production'];
 
         /**
          * Filter whether a provider may be called in this environment.
@@ -134,7 +134,7 @@ final class SpendGuard
      */
     public function limit(): int
     {
-        $limit = max(0, (int) ($this->config->all()['monthly_character_limit'] ?? 0));
+        $limit = max(0, (int) ($this->config->all()['monthly_character_limit']));
 
         /**
          * Filter the monthly character limit.

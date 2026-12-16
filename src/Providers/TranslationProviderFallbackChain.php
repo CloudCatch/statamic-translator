@@ -7,6 +7,7 @@ namespace CloudCatch\StatamicTranslator\Providers;
 use CloudCatch\StatamicTranslator\Contracts\Logger;
 use CloudCatch\StatamicTranslator\Contracts\MachineTranslationProvider;
 use CloudCatch\StatamicTranslator\Dto\TranslationBatchResult;
+use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
 
 /**
  * Tries providers in order, asking each one only for what is still missing.
@@ -93,7 +94,7 @@ final class TranslationProviderFallbackChain implements MachineTranslationProvid
     /**
      * Translate through each provider in turn, passing on only what still failed.
      *
-     * @param  TranslationRequest[]  $segments  Requests keyed by segment id (hash).
+     * @param  array<string, TranslationRequest>  $segments  Requests keyed by segment id (hash).
      * @param  string  $source_locale  Source locale.
      * @param  string  $target_locale  Target locale.
      */

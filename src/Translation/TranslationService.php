@@ -198,7 +198,7 @@ final class TranslationService
         $segments = [];
 
         foreach ($strings as $string) {
-            if (is_string($string) && trim($string) !== '') {
+            if (trim($string) !== '') {
                 $segments[] = new Segment($string, '', Segment::TYPE_TEXT, $isHtml);
             }
         }
@@ -600,7 +600,7 @@ final class TranslationService
                 $hash,
                 $money[$hash]->protect($protector->protect($info['source'])),
                 $info['context'],
-                (bool) ($info['is_html'] ?? false),
+                $info['is_html'],
                 $this->hint
             );
         }

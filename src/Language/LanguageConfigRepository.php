@@ -142,14 +142,11 @@ final class LanguageConfigRepository
      * made by any route -- this class, a direct update_option(), an importer --
      * is picked up without anything having to remember to announce it.
      *
-     * @return array{source:string, enabled:string[], slugs:array<string,string>, fallback:string, immediate:bool, debug:bool, mt_provider:string, microsoft_region:string, microsoft_cloud:string, formality:array<string,string>, mt_quality_first_view:bool, quality_upgrade:bool, warmup:bool, auto_redirect:bool, delete_data:bool, dynamic:bool, translate_email:bool, translate_pdf:bool, switcher_layout:string, switcher_labels:string, excluded_paths:array<int, array{kind:string, operator:string, value:string, languages:string[], behavior:string, hide_switcher:bool, include_archive?:bool}>, protected_terms:string[], glossary:array<int, array{term:string, locale:string, translation:string}>, media_urls:array<int, array{url:string, locale:string, replacement:string}>, brand_voice:string, language_instructions:array<string,string>, monthly_character_limit:int, allow_provider_outside_production:bool}
+     * @return array{source:string, enabled:string[], slugs:array<string,string>, archive_slugs:array<string, array<string,string>>, fallback:string, immediate:bool, debug:bool, mt_provider:string, microsoft_region:string, microsoft_cloud:string, formality:array<string,string>, mt_quality_first_view:bool, quality_upgrade:bool, warmup:bool, auto_redirect:bool, delete_data:bool, dynamic:bool, translate_email:bool, translate_pdf:bool, switcher_layout:string, switcher_labels:string, switcher_flags:string, switcher_flag_shape:string, language_flags:array<string,string>, switcher_floating:bool, switcher_floating_position:string, switcher_floating_offset:int, switcher_floating_layout:string, switcher_floating_on_mobile:bool, switcher_floating_only_when_alone:bool, excluded_paths:array<int, array{kind:string, operator:string, value:string, languages:string[], behavior:string, hide_switcher:bool, include_archive?:bool}>, protected_terms:string[], glossary:array<int, array{term:string, locale:string, translation:string}>, media_urls:array<int, array{url:string, locale:string, replacement:string}>, brand_voice:string, language_instructions:array<string,string>, monthly_character_limit:int, allow_provider_outside_production:bool}
      */
     public function all(): array
     {
         $stored = $this->stored();
-        if (! is_array($stored)) {
-            $stored = [];
-        }
 
         // An unconfigured site's source language is guessed from the site locale
         // and a filter rather than read from the option, so there is no stored
@@ -348,7 +345,7 @@ final class LanguageConfigRepository
         $merged['brand_voice'] = self::sanitizeProse($merged['brand_voice'] ?? '', self::MAX_VOICE_LENGTH);
         $merged['language_instructions'] = $this->sanitizeInstructions((array) ($merged['language_instructions'] ?? []), $merged['enabled']);
 
-        $source_changed = ($current['source'] ?? '') !== $merged['source'];
+        $source_changed = $current['source'] !== $merged['source'];
 
         // Only what changed is stored. Writing the whole merged array would freeze today's config
         // file into the database, and a later change to the file would silently stop applying.

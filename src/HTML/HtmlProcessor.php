@@ -137,7 +137,7 @@ final class HtmlProcessor
     public function nextTag(?string $name = null): bool
     {
         while ($this->nextToken()) {
-            if ($this->type !== self::TAG || $this->closer) {
+            if ($this->tokenType() !== self::TAG || $this->isTagCloser()) {
                 continue;
             }
 

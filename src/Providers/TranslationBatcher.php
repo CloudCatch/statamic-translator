@@ -56,9 +56,7 @@ final class TranslationBatcher
             $bytes += $size;
         }
 
-        if ($current !== []) {
-            $chunks[] = $current;
-        }
+        $chunks[] = $current;
 
         return $chunks;
     }

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Media;
 
-use CloudCatch\StatamicTranslator\Cache\Invalidator;
-use CloudCatch\StatamicTranslator\HTML\MediaRewriter;
-use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Support\Locales;
 
 /**
@@ -39,43 +36,6 @@ final class UrlRules
      * Longest an address may be.
      */
     public const MAX_LENGTH = 2000;
-
-    /**
-     * Collects where the rules are kept and who is told when they change.
-     *
-     * @param  LanguageConfigRepository  $config  Plugin configuration store.
-     * @param  Invalidator  $invalidator  Announces stale output to page caches.
-     */
-    public function __construct(
-        private readonly LanguageConfigRepository $config,
-        private readonly Invalidator $invalidator
-    ) {}
-
-    /**
-     * Listen for the settings being saved.
-     */
-    public function register(): void
-    {
-        add_action('update_option_'.LanguageConfigRepository::OPTION, [$this, 'on_settings_changed'], 10, 2);
-        add_action('add_option_'.LanguageConfigRepository::OPTION, [$this, 'on_settings_added'], 10, 2);
-    }
-
-    /**
-     * What one language shows in place of the addresses that have a rule.
-     *
-     * Keys are in the two shapes {@see MediaRewriter} looks
-     * an address up by: `//host/path`, which is the address without the part
-     * that says how it was fetched, and the name of a hosted video.
-     *
-     * @param  string  $locale  Locale being served.
-     * @return array<string, string> Replacement address keyed by what it replaces.
-     */
-    public function forLocale(string $locale): array
-    {
-        $rules = $this->config->all()['media_urls'];
-
-        return $rules === [] ? [] : self::resolve($rules, $locale, self::site());
-    }
 
     /**
      * Keep only rules that name two usable addresses for a language the site serves.
@@ -225,58 +185,6 @@ final class UrlRules
         }
 
         return '//'.strtolower($host).($slash === false ? '/' : substr($rest, $slash));
-    }
-
-    /**
-     * This site's host as it appears in an address, port included.
-     */
-    public static function site(): string
-    {
-        $parts = wp_parse_url(home_url());
-
-        if (! is_array($parts) || empty($parts['host'])) {
-            return '';
-        }
-
-        return strtolower((string) $parts['host']).(isset($parts['port']) ? ':'.$parts['port'] : '');
-    }
-
-    /**
-     * Settings were saved; say which languages now show something different.
-     *
-     * @param  mixed  $before  Option value before.
-     * @param  mixed  $after  Option value after.
-     */
-    public function onSettingsChanged($before, $after): void
-    {
-        $enabled = $this->config->enabled();
-        $site = self::site();
-
-        $was = self::sanitize((array) (is_array($before) ? ($before['media_urls'] ?? []) : []), $enabled);
-        $is = self::sanitize((array) (is_array($after) ? ($after['media_urls'] ?? []) : []), $enabled);
-
-        if ($was === $is) {
-            return;
-        }
-
-        foreach ($enabled as $locale) {
-            if (self::resolve($was, $locale, $site) !== self::resolve($is, $locale, $site)) {
-                $this->invalidator->invalidate_object(0, $locale);
-            }
-        }
-    }
-
-    /**
-     * Settings were saved for the first time.
-     *
-     * @param  mixed  $option  Option name.
-     * @param  mixed  $value  Option value.
-     */
-    public function onSettingsAdded($option, $value): void
-    {
-        unset($option);
-
-        $this->onSettingsChanged([], $value);
     }
 
     /**
