@@ -77,7 +77,7 @@ final class MemoryImporter
     /**
      * Import a file from disk in one pass, a batch at a time.
      *
-     * For a caller with no request deadline -- WP-CLI -- that still must not
+     * For a caller with no request deadline -- an Artisan command -- that still must not
      * hold a large file in memory. The REST import spreads the same work over
      * several requests through {@see ImportRunner}.
      *

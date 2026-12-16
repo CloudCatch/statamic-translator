@@ -72,7 +72,7 @@ final class SafePattern
 
         // Does not compile: it would warn on every request it was tested
         // against, so it never reaches the option.
-        if (@preg_match($pattern, '') === false) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        if (@preg_match($pattern, '') === false) {
             return false;
         }
 
@@ -121,15 +121,15 @@ final class SafePattern
     private static function run(string $pattern, string $subject)
     {
         $previous = ini_get('pcre.backtrack_limit');
-        ini_set('pcre.backtrack_limit', (string) self::BACKTRACK_BUDGET); // phpcs:ignore WordPress.PHP.IniSet.Risky
+        ini_set('pcre.backtrack_limit', (string) self::BACKTRACK_BUDGET);
 
         try {
             // Silenced because the pattern comes from a human: a compile warning
             // is an answer here, not something to print on a front-end page.
-            return @preg_match($pattern, $subject); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+            return @preg_match($pattern, $subject);
         } finally {
             if (is_string($previous)) {
-                ini_set('pcre.backtrack_limit', $previous); // phpcs:ignore WordPress.PHP.IniSet.Risky
+                ini_set('pcre.backtrack_limit', $previous);
             }
         }
     }

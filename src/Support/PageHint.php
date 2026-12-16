@@ -79,7 +79,7 @@ final class PageHint
     {
         $quoted = preg_quote($key, '#');
 
-        // Attribute order is not fixed: WordPress and SEO plugins disagree on
+        // Attribute order is not fixed: SEO packages disagree on
         // whether name or content comes first.
         $patterns = [
             '#<meta\b[^>]*\b(?:name|property)\s*=\s*["\']'.$quoted.'["\'][^>]*\bcontent\s*=\s*["\']([^"\']*)["\']#i',

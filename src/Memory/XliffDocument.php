@@ -265,7 +265,6 @@ final class XliffDocument implements StreamingMemoryFormat
      */
     public function stream(string $path, int $skip = 0): Generator
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Local temporary file the importer owns; prolog only.
         $prolog = file_get_contents($path, false, null, 0, 4096);
 
         if ($prolog === false) {
@@ -301,13 +300,13 @@ final class XliffDocument implements StreamingMemoryFormat
             $ok = $reader->read();
 
             while ($ok) {
-                if ($reader->nodeType !== XMLReader::ELEMENT) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- XMLReader API.
+                if ($reader->nodeType !== XMLReader::ELEMENT) {
                     $ok = $reader->read();
 
                     continue;
                 }
 
-                $name = $reader->localName; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- XMLReader API.
+                $name = $reader->localName;
 
                 if ($name === 'file') {
                     $source_locale = Locales::normalize((string) $reader->getAttribute('source-language'));
@@ -335,7 +334,6 @@ final class XliffDocument implements StreamingMemoryFormat
                 // A fresh document per unit, so nothing accumulates between them.
                 // Silenced because a file cut off inside a unit makes expand()
                 // warn as well as return false, and the false is what matters.
-                // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
                 $unit = @$reader->expand(new DOMDocument);
 
                 if (! $unit instanceof DOMElement) {
@@ -497,7 +495,7 @@ final class XliffDocument implements StreamingMemoryFormat
         $source_text = $source_node === null ? '' : WeglotMarkup::toMarkers($this->inlineFromXliff($source_node));
         $target = $target_node === null ? null : WeglotMarkup::toMarkers($this->inlineFromXliff($target_node));
         $target = $target === '' ? null : $target;
-        $meta = $this->parseNote($note_node === null ? '' : $note_node->textContent); // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+        $meta = $this->parseNote($note_node === null ? '' : $note_node->textContent);
 
         if ('' !== ($meta['source_locale'] ?? '')) {
             $source_locale = Locales::normalize((string) $meta['source_locale']);
@@ -565,8 +563,8 @@ final class XliffDocument implements StreamingMemoryFormat
      */
     private function child(DOMElement $element, string $name): ?DOMElement
     {
-        foreach ($element->childNodes as $child) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
-            if ($child instanceof DOMElement && $child->localName === $name) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+        foreach ($element->childNodes as $child) {
+            if ($child instanceof DOMElement && $child->localName === $name) {
                 return $child;
             }
         }
@@ -653,9 +651,9 @@ final class XliffDocument implements StreamingMemoryFormat
     {
         $out = '';
 
-        foreach ($node->childNodes as $child) { // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+        foreach ($node->childNodes as $child) {
             if ($child instanceof DOMText) {
-                $out .= $child->textContent; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+                $out .= $child->textContent;
 
                 continue;
             }
@@ -664,7 +662,7 @@ final class XliffDocument implements StreamingMemoryFormat
                 continue;
             }
 
-            $name = $child->localName; // phpcs:ignore WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase -- DOM API.
+            $name = $child->localName;
 
             if ($name === 'g') {
                 $tag = $this->tagFromCtype($child->getAttribute('ctype'));

@@ -43,7 +43,6 @@ final class MemoryExporter
      */
     public function export(array $filters, MemoryFormat $format): string
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- php://temp is a stream, not a disk path.
         $handle = fopen('php://temp', 'r+');
 
         if ($handle === false) {
@@ -53,7 +52,6 @@ final class MemoryExporter
         $this->writeTo($filters, $format, $handle);
         rewind($handle);
         $contents = stream_get_contents($handle);
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pair of the php://temp handle above.
         fclose($handle);
 
         return is_string($contents) ? $contents : '';
@@ -69,7 +67,6 @@ final class MemoryExporter
      */
     public function writeTo(array $filters, MemoryFormat $format, $handle): int
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite -- Caller owns the stream; WP_Filesystem cannot write to php://output.
         fwrite($handle, $format->open($this->header($filters)));
 
         $count = 0;
@@ -87,13 +84,11 @@ final class MemoryExporter
                 $rows
             );
 
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite -- Caller owns the stream; WP_Filesystem cannot write to php://output.
             fwrite($handle, $format->write($records));
             $count += count($records);
             $after_id = (int) $rows[count($rows) - 1]->id;
         }
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite, WordPressVIPMinimum.Functions.RestrictedFunctions.file_ops_fwrite -- Caller owns the stream; WP_Filesystem cannot write to php://output.
         fwrite($handle, $format->close());
 
         return $count;

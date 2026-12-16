@@ -143,7 +143,6 @@ final class JsonlFormat implements StreamingMemoryFormat
      */
     public function stream(string $path, int $skip = 0): Generator
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen -- Local temporary file the importer owns.
         $handle = fopen($path, 'rb');
 
         if ($handle === false) {
@@ -173,7 +172,6 @@ final class JsonlFormat implements StreamingMemoryFormat
                 yield $result;
             }
         } finally {
-            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose -- Pair of the fopen above.
             fclose($handle);
         }
     }

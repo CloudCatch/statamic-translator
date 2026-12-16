@@ -15,7 +15,7 @@ use CloudCatch\StatamicTranslator\Support\Hooks;
 /**
  * DeepL machine translation over the v2 REST API.
  *
- * Uses the WordPress HTTP API directly rather than the official SDK to keep the
+ * Uses Laravel's HTTP client directly rather than the official SDK to keep the
  * dependency surface at zero. Free keys (suffixed ":fx") are routed to the free
  * endpoint automatically.
  */
@@ -65,7 +65,7 @@ final class DeepLTranslationProvider extends HttpTranslationProvider
      * @param  TranslationBatcher  $batcher  Packs segments into requests.
      * @param  HttpTransport  $transport  Sends the requests a page needs.
      * @param  Logger  $logger  Logger.
-     * @param  DeepLLocaleMapper  $locales  Maps WordPress locales onto DeepL language codes.
+     * @param  DeepLLocaleMapper  $locales  Maps locales onto DeepL language codes.
      * @param  ProviderCircuit|null  $circuit  Per-provider pause after quota or outage.
      * @param  LanguageConfigRepository|null  $config  Site settings: the register each language
      *                                                 leans to, and whether a visitor may wait on

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CloudCatch\StatamicTranslator\Providers\Locale;
 
 /**
- * Maps WordPress locales to DeepL language codes.
+ * Maps locales to DeepL language codes.
  *
  * DeepL distinguishes source languages (always the bare language, e.g. "EN")
  * from target languages, several of which are regional ("EN-US", "PT-BR"). All
@@ -184,7 +184,7 @@ final class DeepLLocaleMapper
     /**
      * Whether DeepL distinguishes a formal and an informal register for a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     public function supportsFormality(string $locale): bool
     {
@@ -194,7 +194,7 @@ final class DeepLLocaleMapper
     /**
      * The DeepL source code for a locale, or null when unsupported.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     public function source(string $locale): ?string
     {
@@ -210,7 +210,7 @@ final class DeepLLocaleMapper
     /**
      * The DeepL target code for a locale, or null when unsupported.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     public function target(string $locale): ?string
     {
@@ -242,7 +242,7 @@ final class DeepLLocaleMapper
     /**
      * Lowercase "language_region" form of a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     private function normalize(string $locale): string
     {
@@ -254,7 +254,7 @@ final class DeepLLocaleMapper
     /**
      * The bare language portion of a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     private function language(string $locale): string
     {
