@@ -24,11 +24,7 @@ final class EntryTranslator
     /** Fieldtypes that are a list of plain strings. */
     private const LIST = ['list'];
 
-    /** Fieldtypes that hold other fields. */
-    private const NESTED = ['group', 'grid', 'replicator', 'bard'];
-
     public function __construct(
-        private readonly LocalizedSites $sites,
         private readonly TranslationService $translator
     ) {}
 
@@ -231,7 +227,7 @@ final class EntryTranslator
         return array_map(function ($set) use ($config, $apply) {
             $handle = $set['type'] ?? null;
 
-            if (! is_array($set) || $handle === null || ! isset($config[$handle]['fields'])) {
+            if ($handle === null || ! isset($config[$handle]['fields'])) {
                 return $set;
             }
 

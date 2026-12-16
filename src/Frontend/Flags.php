@@ -228,8 +228,8 @@ final class Flags
     public function region(string $locale): string
     {
         $locale = Locales::normalize($locale);
-        $overrides = $this->config->all()['language_flags'] ?? [];
-        $region = is_array($overrides) && array_key_exists($locale, $overrides)
+        $overrides = $this->config->all()['language_flags'];
+        $region = array_key_exists($locale, $overrides)
             ? (string) $overrides[$locale]
             : $this->stock($locale);
 

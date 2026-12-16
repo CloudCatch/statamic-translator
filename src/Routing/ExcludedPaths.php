@@ -341,16 +341,4 @@ final class ExcludedPaths
             default => false,
         };
     }
-
-    /**
-     * A path with no trailing slash, so `/widgets` and `/widgets/` compare equal.
-     *
-     * @param  string  $path  Path being compared.
-     */
-    private function normalizePath(string $path): string
-    {
-        $trimmed = trim($path, '/');
-
-        return $trimmed === '' ? '/' : '/'.$trimmed;
-    }
 }

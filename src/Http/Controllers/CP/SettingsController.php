@@ -83,7 +83,7 @@ class SettingsController extends CpController
             'warnings' => $this->warnings($submitted, $after),
             'changed' => array_keys(array_filter(
                 array_intersect_key($after, $submitted),
-                static fn ($value, $key): bool => $value !== ($before[$key] ?? null),
+                static fn ($value, $key): bool => ! array_key_exists($key, $before) || $value !== $before[$key],
                 ARRAY_FILTER_USE_BOTH
             )),
         ]);

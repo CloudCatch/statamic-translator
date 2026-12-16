@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
 use CloudCatch\StatamicTranslator\Cache\Invalidator;
-use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
 use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
 use CloudCatch\StatamicTranslator\Database\SegmentRepository;
 use CloudCatch\StatamicTranslator\Database\TranslationRepository;
@@ -41,7 +40,6 @@ class ToolsController extends CpController
         private readonly SpendGuard $guard,
         private readonly MachineTranslationProviderResolver $resolver,
         private readonly ProviderCircuit $circuit,
-        private readonly ConnectorCredentials $credentials,
         private readonly TranslationRepository $translations,
         private readonly SegmentRepository $segments,
         private readonly MemoryFormats $formats,
