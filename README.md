@@ -4,7 +4,7 @@ Automatic multilingual translation for Statamic. Statamic Translator translates 
 
 Statamic Translator translates your site automatically.
 
-![The Translations screen](docs/screenshots/translations.png)
+![The Translations screen](https://raw.githubusercontent.com/CloudCatch/statamic-translator/main/docs/screenshots/translations.png)
 
 ## How it works
 
@@ -57,7 +57,7 @@ php please translator:slugs prune
 
 **Pages written by hand**
 
-![The Translation panel on an entry](docs/screenshots/entry-panel.png)
+![The Translation panel on an entry](https://raw.githubusercontent.com/CloudCatch/statamic-translator/main/docs/screenshots/entry-panel.png)
 
 Every entry's edit screen has a Translation panel in the sidebar. On the original, each language can be:
 
@@ -96,7 +96,6 @@ The marked region is machine-translated with the same memory, glossary and prote
 Roadmap:
 
 - **Slugs on copy:** offer a translated slug when a hand-written version is made.
-- Marketplace listing and a tagged release (copy is in `docs/MARKETPLACE.md`).
 - Not yet ported from the WordPress plugin: interpolation recipes, DeepL glossary sync, quality-upgrade pass, page inventories, AI refinement, PDF output.
 
 ## Configuration
