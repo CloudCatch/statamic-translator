@@ -54,22 +54,6 @@ final class LinkRewriter
     private const URL_META = ['og:url', 'twitter:url'];
 
     /**
-     * Paths that belong to WordPress itself rather than to the translated site.
-     *
-     * The REST prefix is not in this list because it is not fixed: a site can
-     * rename it via `rest_url_prefix`, so it is read live in {@see self::reservedPaths()}
-     * instead of assumed to be "wp-json".
-     */
-    private const RESERVED = [
-        '/wp-admin',
-        '/wp-login.php',
-        '/wp-cron.php',
-        '/wp-content',
-        '/wp-includes',
-        '/xmlrpc.php',
-    ];
-
-    /**
      * Extensions that mark a URL as a file to download rather than a page to visit.
      */
     private const FILE_EXTENSIONS = [

@@ -188,7 +188,7 @@ final class InterpolationPeeler
         $replaced = preg_replace_callback(
             self::QUOTES,
             function (array $found) use (&$values): string {
-                $inner = $found[1] ?? '';
+                $inner = $found[1];
                 if ($inner === '') {
                     $inner = $found[2] ?? '';
                 }

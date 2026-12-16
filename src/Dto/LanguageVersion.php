@@ -22,7 +22,7 @@ final class LanguageVersion
      *
      * @param  string  $locale  Target locale.
      * @param  string  $mode  One of the MODE_* constants.
-     * @param  int|null  $object_id  Alternate object id for custom or linked mode.
+     * @param  string|null  $object_id  Alternate object id for custom or linked mode.
      */
     public function __construct(
         public readonly string $locale,

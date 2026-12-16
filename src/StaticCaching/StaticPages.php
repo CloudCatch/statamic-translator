@@ -37,7 +37,7 @@ final class StaticPages
             return;
         }
 
-        $cacher = app(Cacher::class);
+        $cacher = $this->cacher();
 
         if ($cacher instanceof NullCacher) {
             return;
@@ -69,7 +69,7 @@ final class StaticPages
             return;
         }
 
-        $cacher = app(Cacher::class);
+        $cacher = $this->cacher();
 
         if ($cacher instanceof NullCacher) {
             return;
@@ -93,5 +93,10 @@ final class StaticPages
         if ($doomed !== []) {
             $cacher->invalidateUrls($doomed);
         }
+    }
+
+    private function cacher(): Cacher
+    {
+        return app(Cacher::class);
     }
 }

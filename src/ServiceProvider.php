@@ -325,14 +325,14 @@ class ServiceProvider extends AddonServiceProvider
     /**
      * Statamic's static cachers, taught to key pages by the address a visitor asked for.
      */
-    private function registerStaticCaching($manager): void
+    private function registerStaticCaching(StaticCacheManager $manager): void
     {
-        $manager->extend('application', function ($app, array $config) {
-            return new LanguageAwareApplicationCacher($this->cacheStore(), $config);
+        $manager->extend('application', function ($app, array $config) use ($manager) {
+            return new LanguageAwareApplicationCacher($manager->cacheStore(), $config);
         });
 
-        $manager->extend('file', function ($app, array $config) {
-            return new LanguageAwareFileCacher(new Writer($config['permissions'] ?? []), $this->cacheStore(), $config);
+        $manager->extend('file', function ($app, array $config) use ($manager) {
+            return new LanguageAwareFileCacher(new Writer($config['permissions'] ?? []), $manager->cacheStore(), $config);
         });
     }
 }

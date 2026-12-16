@@ -275,7 +275,7 @@ final class MemoryRecord
      */
     private static function text(array $data, string $key): ?string
     {
-        if (! isset($data[$key]) || $data[$key] === null) {
+        if (! isset($data[$key])) {
             return null;
         }
 

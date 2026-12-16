@@ -140,7 +140,7 @@ final class SwitcherRenderer
             );
         }
 
-        return '<span>'.esc_html__('Language').'</span>';
+        return '<span>'.htmlspecialchars(Text::t('Language'), ENT_QUOTES).'</span>';
     }
 
     /**
@@ -249,29 +249,13 @@ final class SwitcherRenderer
     }
 
     /**
-     * The wrapper's opening attributes, including anything the editor added.
-     *
-     * A class typed into the editor's "Additional CSS class(es)" -- along with the
-     * `wp-block-` classname every dynamic block carries, and anything a block
-     * support contributes later -- arrives through `get_block_wrapper_attributes()`.
-     * Writing the opening tag by hand and never calling it is how a block silently
-     * drops the class somebody gave it.
-     *
-     * Asked for only by the block, because that function describes the block being
-     * rendered and a shortcode or a template tag is not one. On a block with no
-     * supports of its own it returns what it was passed, which is why the four
-     * placements still come out with the same wrapper on a page nobody has styled.
+     * The wrapper's opening attributes.
      *
      * @param  array<string, string>  $attributes  Attribute names and unescaped values.
      * @param  SwitcherOptions  $options  Resolved options.
      */
     private function attributes(array $attributes, SwitcherOptions $options): string
     {
-        if ($options->placement === SwitcherOptions::PLACEMENT_BLOCK && false) {
-            // Escapes each value itself, and merges its own class list into ours.
-            return get_block_wrapper_attributes($attributes);
-        }
-
         $pairs = [];
 
         foreach ($attributes as $name => $value) {

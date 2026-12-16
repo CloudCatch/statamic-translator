@@ -231,7 +231,7 @@ final class Router
         }
 
         $segments = explode('/', ltrim($path, '/'));
-        $locale = $this->slugs()->renamed(strtolower($segments[0] ?? ''));
+        $locale = $this->slugs()->renamed(strtolower($segments[0]));
 
         if ($locale === '') {
             return '';

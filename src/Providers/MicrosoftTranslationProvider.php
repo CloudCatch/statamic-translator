@@ -146,7 +146,7 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider
         }
 
         if ($region === '' && $this->config !== null) {
-            $region = (string) ($this->config->all()['microsoft_region'] ?? '');
+            $region = (string) ($this->config->all()['microsoft_region']);
         }
 
         return strtolower(trim($region));
@@ -169,7 +169,7 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider
         }
 
         if ($this->config !== null) {
-            $saved = strtolower(trim((string) ($this->config->all()['microsoft_cloud'] ?? '')));
+            $saved = strtolower(trim((string) ($this->config->all()['microsoft_cloud'])));
 
             if (in_array($saved, [self::CLOUD_PUBLIC, self::CLOUD_GOVERNMENT], true)) {
                 return $saved;

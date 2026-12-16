@@ -1,6 +1,5 @@
 includes:
     - vendor/larastan/larastan/extension.neon
-    - phpstan-baseline.neon
 
 parameters:
     level: 5
@@ -9,3 +8,14 @@ parameters:
         - routes
         - config
         - database
+    ignoreErrors:
+        # Statamic's Entry and Term contracts leave out methods every concrete
+        # entry and term has (id, slug, root, locale and so on).
+        -
+            identifier: method.notFound
+            message: '#^Call to an undefined method Statamic\\Contracts\\(Entries\\Entry|Taxonomies\\Term|Entries\\QueryBuilder|Auth\\User)(\|Statamic\\Contracts\\(Entries\\Entry|Taxonomies\\Term))?::#'
+        # The config file is the one place env() belongs. Larastan only
+        # recognises an application's own config directory.
+        -
+            identifier: larastan.noEnvCallsOutsideOfConfig
+            path: config/*
