@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Multisite;
@@ -29,8 +30,7 @@ final class EntryTranslator
     public function __construct(
         private readonly LocalizedSites $sites,
         private readonly TranslationService $translator
-    ) {
-    }
+    ) {}
 
     /**
      * The localization of an entry in a site, made from its content when it does not exist yet.
@@ -40,7 +40,7 @@ final class EntryTranslator
      */
     public function copy(Entry $entry, string $siteHandle, ?string $userId = null): Entry
     {
-        $root     = $entry->root();
+        $root = $entry->root();
 
         // A structured collection keeps a tree per site, and a site added after the collection was made has none yet.
         $structure = $root->collection()->hasStructure() ? $root->collection()->structure() : null;
@@ -94,7 +94,7 @@ final class EntryTranslator
         );
 
         $changed = [];
-        $result  = $this->transform($source, $fields, static fn (string $text): string => $map[$text] ?? $text, $changed);
+        $result = $this->transform($source, $fields, static fn (string $text): string => $map[$text] ?? $text, $changed);
 
         foreach ($result as $handle => $value) {
             if (! in_array($handle, $changed, true)) {
@@ -112,9 +112,9 @@ final class EntryTranslator
     /**
      * Run a function over every string of prose in a set of values.
      *
-     * @param array<string, mixed> $values
-     * @param callable(string): string $apply
-     * @param string[] $changed Handles whose value the function altered, at the top level.
+     * @param  array<string, mixed>  $values
+     * @param  callable(string): string  $apply
+     * @param  string[]  $changed  Handles whose value the function altered, at the top level.
      * @return array<string, mixed>
      */
     private function transform(array $values, Fields $fields, callable $apply, array &$changed = []): array
@@ -163,11 +163,11 @@ final class EntryTranslator
         }
 
         return match ($type) {
-            'group'      => is_array($value) ? $this->transform($value, $field->fieldtype()->fields(), $apply) : $value,
-            'grid'       => is_array($value) ? array_map(fn ($row) => is_array($row) ? $this->transform($row, $field->fieldtype()->fields(), $apply) : $row, $value) : $value,
+            'group' => is_array($value) ? $this->transform($value, $field->fieldtype()->fields(), $apply) : $value,
+            'grid' => is_array($value) ? array_map(fn ($row) => is_array($row) ? $this->transform($row, $field->fieldtype()->fields(), $apply) : $row, $value) : $value,
             'replicator' => is_array($value) ? $this->sets($value, $field, $apply) : $value,
-            'bard'       => is_array($value) ? $this->bard($value, $field, $apply) : $value,
-            default      => $value,
+            'bard' => is_array($value) ? $this->bard($value, $field, $apply) : $value,
+            default => $value,
         };
     }
 
@@ -197,6 +197,7 @@ final class EntryTranslator
 
             if (substr_count($part, '```') % 2 === 1) {
                 $inFence = ! $inFence;
+
                 continue;
             }
 
@@ -216,11 +217,11 @@ final class EntryTranslator
             return $text;
         }
 
-        return $m[1] . $apply($m[2]) . $m[3];
+        return $m[1].$apply($m[2]).$m[3];
     }
 
     /**
-     * @param array<int, array<string, mixed>> $sets
+     * @param  array<int, array<string, mixed>>  $sets
      * @return array<int, array<string, mixed>>
      */
     private function sets(array $sets, Field $field, callable $apply): array
@@ -242,7 +243,7 @@ final class EntryTranslator
      * A Bard document is a tree of nodes. The words are the text nodes; the nodes that are sets hold
      * values of their own, handled like any other nested fields.
      *
-     * @param array<int, array<string, mixed>> $nodes
+     * @param  array<int, array<string, mixed>>  $nodes
      * @return array<int, array<string, mixed>>
      */
     private function bard(array $nodes, Field $field, callable $apply): array

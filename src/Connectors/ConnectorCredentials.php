@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Connectors;
@@ -23,7 +24,7 @@ final class ConnectorCredentials
         }
 
         $definition = ConnectorRegistrar::definitions()[$connectorId] ?? null;
-        $key        = '';
+        $key = '';
 
         if ($definition !== null) {
             $key = Environment::get($definition['env']);
@@ -34,7 +35,7 @@ final class ConnectorCredentials
 
             if ($key === '' && function_exists('config')) {
                 $configured = config($definition['config']);
-                $key        = is_string($configured) ? $configured : '';
+                $key = is_string($configured) ? $configured : '';
             }
         }
 

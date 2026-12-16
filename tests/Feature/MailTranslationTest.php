@@ -1,13 +1,17 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Mail\Events\MessageSending;
-use Illuminate\Support\Facades\Mail;
 use CloudCatch\StatamicTranslator\Mail\RecipientLocale;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Http\Request;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Mail;
+use Statamic\Facades\User;
 use Symfony\Component\Mime\Email;
 
 /**
@@ -30,7 +34,7 @@ final class MailTranslationTest extends TestCase
 
     private function send(string $to, ?string $locale = null, string $html = '<p>Thanks for writing</p>', string $text = "Thanks for writing\n\nSee https://localhost/about."): Email
     {
-        $email = (new Email())->from('site@example.test')->to($to)->subject('Your message')->html($html)->text($text);
+        $email = (new Email)->from('site@example.test')->to($to)->subject('Your message')->html($html)->text($text);
 
         if ($locale !== null) {
             $email->getHeaders()->addTextHeader(RecipientLocale::HEADER, $locale);
@@ -79,21 +83,21 @@ final class MailTranslationTest extends TestCase
     public function test_a_visitor_gets_the_language_they_were_reading(): void
     {
         $this->withHeaders(['Referer' => 'http://localhost/fr/contact']);
-        $this->app->instance('request', \Illuminate\Http\Request::create('/!/forms/contact', 'POST', [], [], [], ['HTTP_REFERER' => 'http://localhost/fr/contact', 'HTTP_HOST' => 'localhost']));
+        $this->app->instance('request', Request::create('/!/forms/contact', 'POST', [], [], [], ['HTTP_REFERER' => 'http://localhost/fr/contact', 'HTTP_HOST' => 'localhost']));
 
         $this->assertSame('[fr] Your message', $this->send('visitor@example.test')->getSubject());
     }
 
     public function test_a_foreign_referer_says_nothing_about_a_visitor(): void
     {
-        $this->app->instance('request', \Illuminate\Http\Request::create('/!/forms/contact', 'POST', [], [], [], ['HTTP_REFERER' => 'http://elsewhere.test/fr/contact', 'HTTP_HOST' => 'localhost']));
+        $this->app->instance('request', Request::create('/!/forms/contact', 'POST', [], [], [], ['HTTP_REFERER' => 'http://elsewhere.test/fr/contact', 'HTTP_HOST' => 'localhost']));
 
         $this->assertSame('Your message', $this->send('visitor@example.test')->getSubject());
     }
 
     public function test_the_teams_own_address_does_not_inherit_the_visitors_language(): void
     {
-        $this->app->instance('request', \Illuminate\Http\Request::create('/!/forms/contact', 'POST', [], [], [], ['HTTP_REFERER' => 'http://localhost/fr/contact', 'HTTP_HOST' => 'localhost']));
+        $this->app->instance('request', Request::create('/!/forms/contact', 'POST', [], [], [], ['HTTP_REFERER' => 'http://localhost/fr/contact', 'HTTP_HOST' => 'localhost']));
         config()->set('mail.from.address', 'team@example.test');
 
         $this->assertSame('Your message', $this->send('team@example.test')->getSubject());
@@ -101,7 +105,7 @@ final class MailTranslationTest extends TestCase
 
     public function test_a_users_profile_language_wins(): void
     {
-        $user = \Statamic\Facades\User::make()->email('editor@example.test')->set('name', 'Ed');
+        $user = User::make()->email('editor@example.test')->set('name', 'Ed');
         $user->setPreference('locale', 'es');
         $user->save();
 
@@ -110,12 +114,12 @@ final class MailTranslationTest extends TestCase
 
     public function test_recipients_who_read_different_languages_get_the_source(): void
     {
-        $this->app->instance('request', \Illuminate\Http\Request::create('/', 'POST', [], [], [], ['HTTP_REFERER' => 'http://localhost/fr/contact', 'HTTP_HOST' => 'localhost']));
-        $user = \Statamic\Facades\User::make()->email('editor@example.test');
+        $this->app->instance('request', Request::create('/', 'POST', [], [], [], ['HTTP_REFERER' => 'http://localhost/fr/contact', 'HTTP_HOST' => 'localhost']));
+        $user = User::make()->email('editor@example.test');
         $user->setPreference('locale', 'es');
         $user->save();
 
-        $email = (new Email())->from('site@example.test')->to('editor@example.test', 'visitor@example.test')->subject('Your message')->text('Hi');
+        $email = (new Email)->from('site@example.test')->to('editor@example.test', 'visitor@example.test')->subject('Your message')->text('Hi');
         event(new MessageSending($email, []));
 
         $this->assertSame('Your message', $email->getSubject());
@@ -125,7 +129,7 @@ final class MailTranslationTest extends TestCase
     {
         $this->expectsLoggedErrors = true;
 
-        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_translate_email', function () {
+        Hooks::addFilter('translator_translate_email', function () {
             throw new \RuntimeException('boom');
         });
 

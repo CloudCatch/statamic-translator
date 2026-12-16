@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Json;
@@ -23,8 +24,7 @@ final class JsonTranslator
         private readonly TranslationService $service,
         private readonly LinkRewriter $links,
         private readonly JsonRules $rules
-    ) {
-    }
+    ) {}
 
     /**
      * @return string Translated JSON, or the input unchanged if it did not parse or nothing changed.
@@ -56,17 +56,17 @@ final class JsonTranslator
     }
 
     /**
-     * @param mixed $data Decoded payload.
+     * @param  mixed  $data  Decoded payload.
      * @return mixed
      */
     public function translateData($data, string $locale)
     {
         $strings = [];
-        $html    = [];
+        $html = [];
 
-        $this->collect($data, new JsonNode(), 0, $strings, $html);
+        $this->collect($data, new JsonNode, 0, $strings, $html);
 
-        $map     = $strings !== [] ? $this->service->translateStrings(array_values($strings), $locale) : [];
+        $map = $strings !== [] ? $this->service->translateStrings(array_values($strings), $locale) : [];
         $htmlMap = [];
 
         foreach ($html as $fragment) {
@@ -77,12 +77,12 @@ final class JsonTranslator
             }
         }
 
-        return $this->apply($data, new JsonNode(), 0, $map, $htmlMap, $locale);
+        return $this->apply($data, new JsonNode, 0, $map, $htmlMap, $locale);
     }
 
     /**
-     * @param array<string, string> $strings
-     * @param array<string, string> $html
+     * @param  array<string, string>  $strings
+     * @param  array<string, string>  $html
      */
     private function collect(mixed $data, JsonNode $at, int $depth, array &$strings, array &$html): void
     {
@@ -115,9 +115,8 @@ final class JsonTranslator
     }
 
     /**
-     * @param array<string, string> $map
-     * @param array<string, string> $htmlMap
-     * @return mixed
+     * @param  array<string, string>  $map
+     * @param  array<string, string>  $htmlMap
      */
     private function apply(mixed $data, JsonNode $at, int $depth, array $map, array $htmlMap, string $locale): mixed
     {
@@ -127,15 +126,15 @@ final class JsonTranslator
 
         if (is_string($data)) {
             return match ($at->classify($this->rules)) {
-                JsonRules::URL  => $this->links->translateUrl($data, $locale),
+                JsonRules::URL => $this->links->translateUrl($data, $locale),
                 JsonRules::HTML => $htmlMap[$data] ?? $data,
                 JsonRules::TEXT => $map[$data] ?? $data,
-                default         => $data,
+                default => $data,
             };
         }
 
         if (is_object($data)) {
-            $out   = new stdClass();
+            $out = new stdClass;
             $types = $this->typesOf($data);
 
             foreach (get_object_vars($data) as $key => $child) {
@@ -146,7 +145,7 @@ final class JsonTranslator
         }
 
         if (is_array($data)) {
-            $out   = [];
+            $out = [];
             $types = $this->typesOf($data);
 
             foreach ($data as $key => $child) {

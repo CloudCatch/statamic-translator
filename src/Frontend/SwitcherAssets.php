@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Frontend;
@@ -17,11 +18,10 @@ namespace CloudCatch\StatamicTranslator\Frontend;
 final class SwitcherAssets
 {
     private bool $style = false;
+
     private bool $script = false;
 
-    public function __construct(private readonly string $directory)
-    {
-    }
+    public function __construct(private readonly string $directory) {}
 
     /**
      * Note that a switcher with these options is on the page.
@@ -51,7 +51,7 @@ final class SwitcherAssets
 
         $css = $this->read('switcher.css');
 
-        return $css === '' ? '' : '<style id="translator-switcher-css">' . $css . '</style>' . "\n";
+        return $css === '' ? '' : '<style id="translator-switcher-css">'.$css.'</style>'."\n";
     }
 
     /**
@@ -65,18 +65,18 @@ final class SwitcherAssets
 
         $js = $this->read('switcher.js');
 
-        return $js === '' ? '' : '<script id="translator-switcher-js">' . $js . '</script>' . "\n";
+        return $js === '' ? '' : '<script id="translator-switcher-js">'.$js.'</script>'."\n";
     }
 
     public function reset(): void
     {
-        $this->style  = false;
+        $this->style = false;
         $this->script = false;
     }
 
     private function read(string $file): string
     {
-        $path = rtrim($this->directory, '/') . '/' . $file;
+        $path = rtrim($this->directory, '/').'/'.$file;
 
         return is_readable($path) ? (string) file_get_contents($path) : '';
     }

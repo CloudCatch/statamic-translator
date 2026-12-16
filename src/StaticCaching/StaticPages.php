@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\StaticCaching;
 
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Routing\Router;
-use Statamic\Facades\StaticCache;
+use Statamic\StaticCaching\Cacher;
 use Statamic\StaticCaching\Cachers\NullCacher;
 
 /**
@@ -16,9 +18,7 @@ use Statamic\StaticCaching\Cachers\NullCacher;
  */
 final class StaticPages
 {
-    public function __construct(private readonly Router $router)
-    {
-    }
+    public function __construct(private readonly Router $router) {}
 
     public static function enabled(): bool
     {
@@ -28,8 +28,8 @@ final class StaticPages
     /**
      * Forget the translated copies of one source address.
      *
-     * @param string   $url     The address, absolute as Statamic reports it or a plain path.
-     * @param string[] $locales Languages whose copies to forget.
+     * @param  string  $url  The address, absolute as Statamic reports it or a plain path.
+     * @param  string[]  $locales  Languages whose copies to forget.
      */
     public function invalidateVariants(string $url, array $locales): void
     {
@@ -37,7 +37,7 @@ final class StaticPages
             return;
         }
 
-        $cacher = app(\Statamic\StaticCaching\Cacher::class);
+        $cacher = app(Cacher::class);
 
         if ($cacher instanceof NullCacher) {
             return;
@@ -61,7 +61,7 @@ final class StaticPages
      * Used when something that can change any page in the language changes: a translation, the
      * glossary, the language's settings.
      *
-     * @param string[]|null $locales
+     * @param  string[]|null  $locales
      */
     public function flushLanguages(?array $locales = null): void
     {
@@ -69,21 +69,21 @@ final class StaticPages
             return;
         }
 
-        $cacher = app(\Statamic\StaticCaching\Cacher::class);
+        $cacher = app(Cacher::class);
 
         if ($cacher instanceof NullCacher) {
             return;
         }
 
-        $locales  ??= app(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::class)->enabled();
-        $segments   = array_map(fn (string $locale): string => '/' . $this->router->slugs()->slug($locale), $locales);
-        $doomed     = [];
+        $locales ??= app(LanguageConfigRepository::class)->enabled();
+        $segments = array_map(fn (string $locale): string => '/'.$this->router->slugs()->slug($locale), $locales);
+        $doomed = [];
 
         foreach ($cacher->getUrls() as $url) {
             $path = (string) parse_url((string) $url, PHP_URL_PATH);
 
             foreach ($segments as $segment) {
-                if ($path === $segment || str_starts_with($path, $segment . '/')) {
+                if ($path === $segment || str_starts_with($path, $segment.'/')) {
                     $doomed[] = (string) $url;
                     break;
                 }

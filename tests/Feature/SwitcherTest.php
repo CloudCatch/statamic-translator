@@ -1,14 +1,17 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Support\Facades\Blade;
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\Frontend\Switcher;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Support\Facades\Blade;
+use Statamic\Facades\Entry;
 
 final class SwitcherTest extends TestCase
 {
@@ -67,7 +70,7 @@ final class SwitcherTest extends TestCase
 
     public function test_links_use_translated_slugs(): void
     {
-        $entry = \Statamic\Facades\Entry::query()->where('slug', 'about')->first();
+        $entry = Entry::query()->where('slug', 'about')->first();
         $this->app->make(SlugIndexRepository::class)->put('entry', (string) $entry->id(), 'es', 'sobre-nosotros', 'about');
 
         $this->get('/about')->assertSee('http://localhost/es/sobre-nosotros', false);
@@ -195,7 +198,7 @@ final class SwitcherTest extends TestCase
 
     public function test_the_links_can_be_filtered(): void
     {
-        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_switcher_links', fn (array $links): array => array_slice($links, 0, 1));
+        Hooks::addFilter('translator_switcher_links', fn (array $links): array => array_slice($links, 0, 1));
 
         $this->app->make(RequestContext::class)->configure('en', ['es']);
 
@@ -204,7 +207,7 @@ final class SwitcherTest extends TestCase
 
     public function test_the_markup_can_be_replaced_outright(): void
     {
-        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_switcher_render', fn ($markup) => '<b>mine</b>');
+        Hooks::addFilter('translator_switcher_render', fn ($markup) => '<b>mine</b>');
 
         $this->get('/about')->assertSee('<b>mine</b>', false)->assertDontSee('translator-switcher--list', false);
     }

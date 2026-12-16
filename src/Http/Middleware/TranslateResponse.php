@@ -1,24 +1,35 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Middleware;
 
 use Closure;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use CloudCatch\StatamicTranslator\Database\PageModeRepository;
+use CloudCatch\StatamicTranslator\Frontend\ClientRedirect;
 use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
 use CloudCatch\StatamicTranslator\Frontend\Switcher;
 use CloudCatch\StatamicTranslator\Frontend\SwitcherAssets;
+use CloudCatch\StatamicTranslator\HTML\AutoRegions;
 use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Multisite\LocalizedSites;
+use CloudCatch\StatamicTranslator\Queue\PageWarmer;
 use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
 use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
 use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
 use CloudCatch\StatamicTranslator\SEO\SeoManager;
+use CloudCatch\StatamicTranslator\SEO\SitemapLocalizer;
+use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
+use CloudCatch\StatamicTranslator\Translation\DynamicResponses;
 use CloudCatch\StatamicTranslator\Translation\TranslationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Statamic\Contracts\Entries\Entry;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -45,15 +56,14 @@ final class TranslateResponse
         private readonly SwitcherAssets $assets,
         private readonly TranslationService $translator,
         private readonly LanguageRedirector $redirector,
-        private readonly \CloudCatch\StatamicTranslator\SEO\SitemapLocalizer $sitemaps,
-        private readonly \CloudCatch\StatamicTranslator\Frontend\ClientRedirect $clientRedirect,
-        private readonly \CloudCatch\StatamicTranslator\Translation\DynamicResponses $dynamic,
-        private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes,
-        private readonly \CloudCatch\StatamicTranslator\Multisite\LocalizedSites $sites,
-        private readonly \CloudCatch\StatamicTranslator\Routing\SubjectResolver $resolver,
-        private readonly \CloudCatch\StatamicTranslator\HTML\AutoRegions $regions
-    ) {
-    }
+        private readonly SitemapLocalizer $sitemaps,
+        private readonly ClientRedirect $clientRedirect,
+        private readonly DynamicResponses $dynamic,
+        private readonly PageModeRepository $modes,
+        private readonly LocalizedSites $sites,
+        private readonly SubjectResolver $resolver,
+        private readonly AutoRegions $regions
+    ) {}
 
     public function handle(Request $request, Closure $next): Response
     {
@@ -74,8 +84,8 @@ final class TranslateResponse
             return $this->redirector->adoptChoice($request, $choice);
         }
 
-        $uri      = $request->getRequestUri();
-        $path     = (string) parse_url($uri, PHP_URL_PATH);
+        $uri = $request->getRequestUri();
+        $path = (string) parse_url($uri, PHP_URL_PATH);
         $detected = $this->router->detect($path);
 
         if ($detected === null) {
@@ -123,8 +133,8 @@ final class TranslateResponse
             return $this->finish($request, $next($request));
         }
 
-        $query     = $request->getQueryString();
-        $sourceUrl = url($detected['path']) . ($query !== null && $query !== '' ? '?' . $query : '');
+        $query = $request->getQueryString();
+        $sourceUrl = url($detected['path']).($query !== null && $query !== '' ? '?'.$query : '');
 
         $this->context->setSourceUrl($sourceUrl);
         $this->context->setTranslateOutput(true);
@@ -187,13 +197,13 @@ final class TranslateResponse
 
         $data = $this->resolver->dataFor($request->fullUrl());
 
-        if (! $data instanceof \Statamic\Contracts\Entries\Entry || $data->locale() !== $site->handle() || ! $data->published()) {
+        if (! $data instanceof Entry || $data->locale() !== $site->handle() || ! $data->published()) {
             return null;
         }
 
         $root = $data->root();
 
-        if ($this->modes->modeFor('entry', (string) $root->id(), $locale) !== \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+        if ($this->modes->modeFor('entry', (string) $root->id(), $locale) !== PageModeRepository::CUSTOM) {
             return null;
         }
 
@@ -211,8 +221,8 @@ final class TranslateResponse
 
         $data = $this->resolver->dataFor($sourceUrl);
 
-        if (! $data instanceof \Statamic\Contracts\Entries\Entry
-            || $this->modes->modeFor('entry', (string) $data->root()->id(), $locale) !== \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+        if (! $data instanceof Entry
+            || $this->modes->modeFor('entry', (string) $data->root()->id(), $locale) !== PageModeRepository::CUSTOM) {
             return null;
         }
 
@@ -226,7 +236,7 @@ final class TranslateResponse
      */
     private function isFrontendRequest(Request $request): bool
     {
-        return ! app()->runningInConsole() || app()->runningUnitTests() || $request->attributes->get(\CloudCatch\StatamicTranslator\Queue\PageWarmer::ATTRIBUTE, false) === true;
+        return ! app()->runningInConsole() || app()->runningUnitTests() || $request->attributes->get(PageWarmer::ATTRIBUTE, false) === true;
     }
 
     /**
@@ -236,7 +246,7 @@ final class TranslateResponse
      * the original page translated, the same as the language prefix would: the entry on that site is a
      * copy that nobody chose to use, and the request is answered from the original's own address.
      *
-     * @param \Statamic\Contracts\Entries\Entry $entry The entry on the language's own site.
+     * @param  Entry  $entry  The entry on the language's own site.
      */
     private function handleOwnSite(Request $request, Closure $next, string $locale, $entry): Response
     {
@@ -245,7 +255,7 @@ final class TranslateResponse
         $this->context->setCurrentLocale($locale);
         $this->context->setSourceUrl((string) $root->absoluteUrl());
 
-        if ($this->modes->modeFor('entry', (string) $root->id(), $locale) === \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+        if ($this->modes->modeFor('entry', (string) $root->id(), $locale) === PageModeRepository::CUSTOM) {
             $this->context->setOwnUrl($request->url());
             $this->context->setTranslateOutput(false);
             $this->context->setHandwritten(true);
@@ -254,7 +264,7 @@ final class TranslateResponse
         }
 
         $sourceUrl = (string) $root->absoluteUrl();
-        $rule      = $this->excluded->matching($sourceUrl, $locale);
+        $rule = $this->excluded->matching($sourceUrl, $locale);
 
         if ($rule !== null && $rule['behavior'] === ExcludedPaths::NOT_FOUND) {
             abort(404);
@@ -281,19 +291,19 @@ final class TranslateResponse
     private function asOriginal(Request $request, string $sourceUrl): Request
     {
         $parts = parse_url($sourceUrl);
-        $path  = (string) ($parts['path'] ?? '/');
+        $path = (string) ($parts['path'] ?? '/');
         $query = $request->getQueryString();
 
-        $server                = $request->server->all();
-        $server['HTTP_HOST']   = ($parts['host'] ?? $request->getHost()) . (isset($parts['port']) ? ':' . $parts['port'] : '');
+        $server = $request->server->all();
+        $server['HTTP_HOST'] = ($parts['host'] ?? $request->getHost()).(isset($parts['port']) ? ':'.$parts['port'] : '');
         $server['SERVER_NAME'] = $parts['host'] ?? $request->getHost();
-        $server['HTTPS']       = ($parts['scheme'] ?? 'http') === 'https' ? 'on' : 'off';
-        $server['REQUEST_URI'] = $path . ($query !== null && $query !== '' ? '?' . $query : '');
-        $server['PATH_INFO']   = $path;
+        $server['HTTPS'] = ($parts['scheme'] ?? 'http') === 'https' ? 'on' : 'off';
+        $server['REQUEST_URI'] = $path.($query !== null && $query !== '' ? '?'.$query : '');
+        $server['PATH_INFO'] = $path;
 
         $rewritten = $request->duplicate(null, null, null, null, null, $server);
 
-        $rewritten->attributes->set(\CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
+        $rewritten->attributes->set(LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
 
         app()->instance('request', $rewritten);
 
@@ -306,16 +316,16 @@ final class TranslateResponse
     private function withoutLanguageSegment(Request $request, string $path): Request
     {
         $query = $request->getQueryString();
-        $uri   = $path . ($query !== null && $query !== '' ? '?' . $query : '');
+        $uri = $path.($query !== null && $query !== '' ? '?'.$query : '');
 
-        $server                = $request->server->all();
+        $server = $request->server->all();
         $server['REQUEST_URI'] = $uri;
-        $server['PATH_INFO']   = $path;
+        $server['PATH_INFO'] = $path;
 
         $rewritten = $request->duplicate(null, null, null, null, null, $server);
 
         // The static cache must key the page by what the visitor typed, not by what Statamic routes.
-        $rewritten->attributes->set(\CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
+        $rewritten->attributes->set(LanguageAwareApplicationCacher::ORIGINAL_URI, $request->getUri());
 
         app()->instance('request', $rewritten);
 
@@ -377,8 +387,8 @@ final class TranslateResponse
         // Last, so nothing above can touch what the switcher and the head signals contribute. The
         // corner switcher is asked first: rendering it is what tells the assets a switcher is here.
         $floating = $this->floatingMarkup();
-        $head     = $this->clientRedirect->scriptTag($request, $response->getStatusCode()) . $this->assets->styleTag();
-        $body     = $this->assets->scriptTag() . $floating;
+        $head = $this->clientRedirect->scriptTag($request, $response->getStatusCode()).$this->assets->styleTag();
+        $body = $this->assets->scriptTag().$floating;
 
         $response->setContent($this->seo->apply($html, $head, $body));
 
@@ -408,7 +418,7 @@ final class TranslateResponse
         return $request->getMethod() === 'GET'
             && $response->getStatusCode() === 200
             && ! $this->context->isTranslated()
-            && \CloudCatch\StatamicTranslator\SEO\SitemapLocalizer::isSitemapPath($request->getPathInfo())
+            && SitemapLocalizer::isSitemapPath($request->getPathInfo())
             && str_contains(strtolower((string) $response->headers->get('Content-Type', '')), 'xml');
     }
 
@@ -417,7 +427,7 @@ final class TranslateResponse
         $markup = $this->floating->markup();
 
         // Rendering it is what tells the assets a switcher is on the page.
-        return $markup === '' ? '' : $markup . "\n";
+        return $markup === '' ? '' : $markup."\n";
     }
 
     /**
@@ -465,7 +475,7 @@ final class TranslateResponse
 
             foreach (['Accept-Language', 'Cookie'] as $axis) {
                 if (! str_contains(strtolower($vary), strtolower($axis))) {
-                    $vary = $vary === '' ? $axis : $vary . ', ' . $axis;
+                    $vary = $vary === '' ? $axis : $vary.', '.$axis;
                 }
             }
 

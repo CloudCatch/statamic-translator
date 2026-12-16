@@ -11,7 +11,7 @@ return new class extends Migration
         $prefix = config('translator.table_prefix', 'translator_');
 
         // Canonical identity of a source string.
-        Schema::create($prefix . 'segments', function (Blueprint $table) {
+        Schema::create($prefix.'segments', function (Blueprint $table) {
             $table->id();
             $table->string('source_locale', 20);
             $table->longText('source_text');
@@ -25,7 +25,7 @@ return new class extends Migration
         });
 
         // Per-locale automatic and manual translations.
-        Schema::create($prefix . 'translations', function (Blueprint $table) use ($prefix) {
+        Schema::create($prefix.'translations', function (Blueprint $table) use ($prefix) {
             $table->id();
             $table->unsignedBigInteger('segment_id');
             $table->string('locale', 20);
@@ -44,18 +44,18 @@ return new class extends Migration
             $table->index('updated_at');
             $table->index(['locale', 'updated_at']);
 
-            $table->foreign('segment_id')->references('id')->on($prefix . 'segments')->cascadeOnDelete();
+            $table->foreign('segment_id')->references('id')->on($prefix.'segments')->cascadeOnDelete();
         });
 
         // Settings saved from the control panel.
-        Schema::create($prefix . 'settings', function (Blueprint $table) {
+        Schema::create($prefix.'settings', function (Blueprint $table) {
             $table->string('key', 100)->primary();
             $table->longText('value')->nullable();
             $table->timestamps();
         });
 
         // Provider usage, one row per month and provider.
-        Schema::create($prefix . 'usage', function (Blueprint $table) {
+        Schema::create($prefix.'usage', function (Blueprint $table) {
             $table->string('month', 7);
             $table->string('provider', 60);
             $table->unsignedBigInteger('characters')->default(0);
@@ -70,9 +70,9 @@ return new class extends Migration
     {
         $prefix = config('translator.table_prefix', 'translator_');
 
-        Schema::dropIfExists($prefix . 'usage');
-        Schema::dropIfExists($prefix . 'settings');
-        Schema::dropIfExists($prefix . 'translations');
-        Schema::dropIfExists($prefix . 'segments');
+        Schema::dropIfExists($prefix.'usage');
+        Schema::dropIfExists($prefix.'settings');
+        Schema::dropIfExists($prefix.'translations');
+        Schema::dropIfExists($prefix.'segments');
     }
 };

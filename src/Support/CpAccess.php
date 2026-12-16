@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
@@ -12,11 +13,15 @@ use Statamic\Facades\User;
  */
 final class CpAccess
 {
-    public const VIEW      = 'view translator translations';
-    public const EDIT      = 'edit translator translations';
-    public const SLUGS     = 'manage translator urls';
-    public const SETTINGS  = 'manage translator settings';
-    public const TOOLS     = 'manage translator tools';
+    public const VIEW = 'view translator translations';
+
+    public const EDIT = 'edit translator translations';
+
+    public const SLUGS = 'manage translator urls';
+
+    public const SETTINGS = 'manage translator settings';
+
+    public const TOOLS = 'manage translator tools';
 
     public static function can(string $permission): bool
     {

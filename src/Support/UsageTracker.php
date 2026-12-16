@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
@@ -16,11 +17,11 @@ final class UsageTracker
 
     public static function table(): string
     {
-        return config('translator.table_prefix', 'translator_') . 'usage';
+        return config('translator.table_prefix', 'translator_').'usage';
     }
 
     /**
-     * @param array{provider?:string, characters?:int, segments?:int, requests?:int} $usage
+     * @param  array{provider?:string, characters?:int, segments?:int, requests?:int}  $usage
      */
     public function record(array $usage): void
     {
@@ -31,26 +32,26 @@ final class UsageTracker
         }
 
         $month = gmdate('Y-m');
-        $add   = [
+        $add = [
             'characters' => max(0, (int) ($usage['characters'] ?? 0)),
-            'segments'   => max(0, (int) ($usage['segments'] ?? 0)),
-            'requests'   => max(0, (int) ($usage['requests'] ?? 0)),
+            'segments' => max(0, (int) ($usage['segments'] ?? 0)),
+            'requests' => max(0, (int) ($usage['requests'] ?? 0)),
         ];
 
         $updated = DB::table(self::table())
             ->where('month', $month)
             ->where('provider', $provider)
             ->update([
-                'characters' => DB::raw('characters + ' . $add['characters']),
-                'segments'   => DB::raw('segments + ' . $add['segments']),
-                'requests'   => DB::raw('requests + ' . $add['requests']),
+                'characters' => DB::raw('characters + '.$add['characters']),
+                'segments' => DB::raw('segments + '.$add['segments']),
+                'requests' => DB::raw('requests + '.$add['requests']),
             ]);
 
         if ($updated === 0) {
             DB::table(self::table())->insertOrIgnore(['month' => $month, 'provider' => $provider] + $add);
         }
 
-        $cutoff = gmdate('Y-m', strtotime('-' . self::MONTHS . ' months'));
+        $cutoff = gmdate('Y-m', strtotime('-'.self::MONTHS.' months'));
         DB::table(self::table())->where('month', '<', $cutoff)->delete();
     }
 
@@ -64,8 +65,8 @@ final class UsageTracker
         foreach (DB::table(self::table())->orderByDesc('month')->get() as $row) {
             $all[$row->month][$row->provider] = [
                 'characters' => (int) $row->characters,
-                'segments'   => (int) $row->segments,
-                'requests'   => (int) $row->requests,
+                'segments' => (int) $row->segments,
+                'requests' => (int) $row->requests,
             ];
         }
 

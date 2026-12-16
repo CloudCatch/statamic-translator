@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\StaticCaching;
@@ -24,7 +25,7 @@ trait UsesTheAddressVisitorsSaw
             return parent::getUrl($request);
         }
 
-        $server                = $request->server->all();
+        $server = $request->server->all();
         $server['REQUEST_URI'] = $original;
 
         $query = (string) parse_url($original, PHP_URL_QUERY);

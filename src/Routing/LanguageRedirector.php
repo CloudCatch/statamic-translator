@@ -1,13 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Routing;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -38,8 +40,7 @@ final class LanguageRedirector
         private readonly LanguageConfigRepository $config,
         private readonly ExcludedPaths $excluded,
         private readonly SubjectResolver $resolver
-    ) {
-    }
+    ) {}
 
     /**
      * Where this request should go instead, or null to stay put.
@@ -54,7 +55,7 @@ final class LanguageRedirector
             return null;
         }
 
-        $current     = $request->fullUrl();
+        $current = $request->fullUrl();
         $destination = $this->router->translatedUrl($current, $locale);
 
         return $destination === $current ? null : $destination;
@@ -82,7 +83,7 @@ final class LanguageRedirector
         }
 
         $enabled = $this->config->enabled();
-        $choice  = $this->cookieLocale($request);
+        $choice = $this->cookieLocale($request);
 
         // A visitor who picked a language is never second-guessed.
         if ($choice !== '') {
@@ -94,8 +95,8 @@ final class LanguageRedirector
         /**
          * Filter the language a visitor is about to be redirected to.
          *
-         * @param string   $preferred Target locale, or an empty string to stay put.
-         * @param string[] $enabled   Enabled target locales.
+         * @param  string  $preferred  Target locale, or an empty string to stay put.
+         * @param  string[]  $enabled  Enabled target locales.
          */
         $preferred = (string) Hooks::filter('translator_redirect_locale', $preferred, $enabled);
 
@@ -137,14 +138,14 @@ final class LanguageRedirector
      * The address is the one they asked for, without the parameter that carried the choice, so it
      * does not stay in the address bar or get shared.
      */
-    public function adoptChoice(Request $request, string $choice): \Illuminate\Http\RedirectResponse
+    public function adoptChoice(Request $request, string $choice): RedirectResponse
     {
         $valid = $choice === $this->config->source() || in_array($choice, $this->config->enabled(), true);
 
         $query = $request->query->all();
         unset($query[Router::CHOICE]);
 
-        $target   = $request->url() . ($query === [] ? '' : '?' . http_build_query($query));
+        $target = $request->url().($query === [] ? '' : '?'.http_build_query($query));
         $response = redirect()->to($target, 302);
 
         if ($valid) {
@@ -181,7 +182,7 @@ final class LanguageRedirector
      */
     private function canServe(Request $request, string $locale): bool
     {
-        $url  = $request->fullUrl();
+        $url = $request->fullUrl();
         $path = $request->getPathInfo();
 
         // The home page always exists; anything else has to be an entry or a term Statamic knows.
@@ -202,7 +203,7 @@ final class LanguageRedirector
     /**
      * Best enabled language for the browser's Accept-Language header.
      *
-     * @param string[] $enabled
+     * @param  string[]  $enabled
      */
     private function preferredLocale(Request $request, array $enabled): string
     {
@@ -213,12 +214,12 @@ final class LanguageRedirector
         }
 
         $source = $this->config->source();
-        $best   = '';
-        $score  = 0.0;
+        $best = '';
+        $score = 0.0;
 
         foreach (explode(',', $header) as $part) {
             $chunks = explode(';', trim($part));
-            $tag    = strtolower(trim($chunks[0]));
+            $tag = strtolower(trim($chunks[0]));
             $weight = 1.0;
 
             if (isset($chunks[1]) && str_starts_with(trim($chunks[1]), 'q=')) {
@@ -236,7 +237,7 @@ final class LanguageRedirector
             }
 
             // The source language winning means the visitor is already in the right place.
-            $best  = $match === $source ? '' : $match;
+            $best = $match === $source ? '' : $match;
             $score = $weight;
         }
 
@@ -246,13 +247,13 @@ final class LanguageRedirector
     /**
      * Resolve a browser language tag to a configured locale.
      *
-     * @param string[] $enabled
+     * @param  string[]  $enabled
      */
     private function matchLocale(string $tag, array $enabled, string $source): string
     {
         $candidates = array_merge([$source], $enabled);
         $normalized = str_replace('_', '-', $tag);
-        $primary    = explode('-', $normalized)[0];
+        $primary = explode('-', $normalized)[0];
 
         foreach ($candidates as $locale) {
             if (strtolower(str_replace('_', '-', $locale)) === $normalized) {

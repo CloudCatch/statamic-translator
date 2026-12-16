@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Listeners;
@@ -18,9 +19,7 @@ final class AddTranslatorPanel
 {
     public const HANDLE = 'translator_panel';
 
-    public function __construct(private readonly LanguageConfigRepository $config)
-    {
-    }
+    public function __construct(private readonly LanguageConfigRepository $config) {}
 
     public function handle(EntryBlueprintFound $event): void
     {
@@ -35,11 +34,11 @@ final class AddTranslatorPanel
         }
 
         $blueprint->ensureField(self::HANDLE, [
-            'type'        => 'translator',
-            'display'     => 'Translation',
-            'visibility'  => 'visible',
+            'type' => 'translator',
+            'display' => 'Translation',
+            'visibility' => 'visible',
             'localizable' => true,
-            'listable'    => false,
+            'listable' => false,
         ], $blueprint->hasTab('sidebar') ? 'sidebar' : null);
     }
 }

@@ -1,11 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Middleware;
 
 use Closure;
-use Illuminate\Http\Request;
 use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
+use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -16,9 +17,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class RedirectToPreferredLanguage
 {
-    public function __construct(private readonly LanguageRedirector $redirector)
-    {
-    }
+    public function __construct(private readonly LanguageRedirector $redirector) {}
 
     public function handle(Request $request, Closure $next): Response
     {

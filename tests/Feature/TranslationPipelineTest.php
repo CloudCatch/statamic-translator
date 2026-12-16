@@ -1,20 +1,20 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Route;
 use CloudCatch\StatamicTranslator\Cache\TranslationCache;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
 use CloudCatch\StatamicTranslator\Database\SegmentRepository;
 use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\Database\TranslationRepository;
-use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
-use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
 use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
 use CloudCatch\StatamicTranslator\Translation\TranslationService;
+use Illuminate\Support\Facades\DB;
 
 final class TranslationPipelineTest extends TestCase
 {
@@ -24,7 +24,7 @@ final class TranslationPipelineTest extends TestCase
     {
         parent::setUp();
 
-        $this->provider = new MockProvider(transform: fn (string $text, string $target): string => '[' . $target . '] ' . $text);
+        $this->provider = new MockProvider(transform: fn (string $text, string $target): string => '['.$target.'] '.$text);
 
         $this->app->singleton(MachineTranslationProviderResolver::class, fn ($app) => new MachineTranslationProviderResolver(
             [$this->provider],
@@ -38,7 +38,7 @@ final class TranslationPipelineTest extends TestCase
     {
         $router->get('/hello', fn () => response(
             '<!doctype html><html lang="en"><head><title>Welcome</title></head><body><h1>Hello world</h1>'
-            . '<p>Read our <a href="/pricing">pricing guide</a> today.</p><img src="a.png" alt="A grey cat"></body></html>',
+            .'<p>Read our <a href="/pricing">pricing guide</a> today.</p><img src="a.png" alt="A grey cat"></body></html>',
             200,
             ['Content-Type' => 'text/html; charset=UTF-8']
         ));
@@ -132,8 +132,8 @@ final class TranslationPipelineTest extends TestCase
     {
         $this->get('/es/hello');
 
-        $row = DB::table(Tables::translations() . ' as t')
-            ->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $row = DB::table(Tables::translations().' as t')
+            ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
             ->where('s.source_text', 'Hello world')
             ->first(['t.id']);
 
@@ -179,7 +179,7 @@ final class TranslationPipelineTest extends TestCase
     public function test_repositories_round_trip(): void
     {
         $segments = $this->app->make(SegmentRepository::class);
-        $ids      = $segments->upsertMany('en', ['h1' => ['source' => 'A', 'normalized' => 'A', 'context' => '']]);
+        $ids = $segments->upsertMany('en', ['h1' => ['source' => 'A', 'normalized' => 'A', 'context' => '']]);
 
         $this->assertSame(['h1'], array_keys($ids));
         $this->assertSame($ids, $segments->upsertMany('en', ['h1' => ['source' => 'A', 'normalized' => 'A', 'context' => '']]));

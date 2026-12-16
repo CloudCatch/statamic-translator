@@ -1,9 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Listeners;
 
+use CloudCatch\StatamicTranslator\Database\PageModeRepository;
 use CloudCatch\StatamicTranslator\Language\SlugService;
+use Statamic\Contracts\Taxonomies\Term;
 use Statamic\Events\EntryDeleted;
 use Statamic\Events\EntrySaved;
 use Statamic\Events\TermDeleted;
@@ -16,9 +19,8 @@ final class KeepSlugsInStep
 {
     public function __construct(
         private readonly SlugService $slugs,
-        private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes
-    ) {
-    }
+        private readonly PageModeRepository $modes
+    ) {}
 
     public function handle(EntrySaved|EntryDeleted|TermSaved|TermDeleted $event): void
     {
@@ -26,7 +28,7 @@ final class KeepSlugsInStep
 
         if ($event instanceof EntryDeleted || $event instanceof TermDeleted) {
             $this->slugs->forget($object);
-            $this->modes->forget($object instanceof \Statamic\Contracts\Taxonomies\Term ? 'term' : 'entry', (string) $object->id());
+            $this->modes->forget($object instanceof Term ? 'term' : 'entry', (string) $object->id());
 
             return;
         }

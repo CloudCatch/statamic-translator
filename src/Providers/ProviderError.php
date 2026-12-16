@@ -1,5 +1,6 @@
 <?php
-declare( strict_types=1 );
+
+declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Providers;
 
@@ -12,103 +13,109 @@ namespace CloudCatch\StatamicTranslator\Providers;
  * every uncached view, and how the fallback provider starts burning its
  * budget too.
  */
-final class ProviderError {
+final class ProviderError
+{
+    public const QUOTA = 'quota';
 
-	public const QUOTA       = 'quota';
-	public const THROTTLED   = 'throttled';
-	public const UNAVAILABLE = 'unavailable';
-	public const AUTH        = 'auth';
+    public const THROTTLED = 'throttled';
 
-	/**
-	 * DeepL's dedicated "this billing period is spent" status.
-	 */
-	private const STATUS_QUOTA = 456;
+    public const UNAVAILABLE = 'unavailable';
 
-	/**
-	 * Status meaning "you are going too fast", unless the body says otherwise.
-	 */
-	private const STATUS_THROTTLED = 429;
+    public const AUTH = 'auth';
 
-	/**
-	 * Body markers that turn a 403 or 429 into a quota refusal.
-	 *
-	 * Not the word "limit" on its own: "rate limit" is a 429 we should retry.
-	 *
-	 * @var string[]
-	 */
-	private const AUTH_MARKERS = array(
-		'API key not valid',
-		'API_KEY_INVALID',
-		'invalid api key',
-		'Invalid API key',
-	);
+    /**
+     * DeepL's dedicated "this billing period is spent" status.
+     */
+    private const STATUS_QUOTA = 456;
 
-	private const QUOTA_MARKERS = array(
-		'dailyLimitExceeded',
-		'userRateLimitExceeded',
-		'RESOURCE_EXHAUSTED',
-		'quota exceeded',
-		'Quota exceeded',
-		'Quota Exceeded',
-		'exceeded its free quota', // Microsoft 403001: the free tier's month is spent.
-	);
+    /**
+     * Status meaning "you are going too fast", unless the body says otherwise.
+     */
+    private const STATUS_THROTTLED = 429;
 
-	/**
-	 * Classify a transport or HTTP outcome.
-	 *
-	 * @param int    $code         HTTP status, or 0 when nothing arrived.
-	 * @param string $detail       Safe error text or response body.
-	 * @param bool   $is_transport Whether the failure was reaching the provider at all.
-	 * @return string One of the constants, or an empty string for an ordinary error.
-	 */
-	public static function classify( int $code, string $detail = '', bool $is_transport = false ): string {
-		if ( $is_transport || 0 === $code ) {
-			return self::UNAVAILABLE;
-		}
+    /**
+     * Body markers that turn a 403 or 429 into a quota refusal.
+     *
+     * Not the word "limit" on its own: "rate limit" is a 429 we should retry.
+     *
+     * @var string[]
+     */
+    private const AUTH_MARKERS = [
+        'API key not valid',
+        'API_KEY_INVALID',
+        'invalid api key',
+        'Invalid API key',
+    ];
 
-		if ( self::STATUS_QUOTA === $code ) {
-			return self::QUOTA;
-		}
+    private const QUOTA_MARKERS = [
+        'dailyLimitExceeded',
+        'userRateLimitExceeded',
+        'RESOURCE_EXHAUSTED',
+        'quota exceeded',
+        'Quota exceeded',
+        'Quota Exceeded',
+        'exceeded its free quota', // Microsoft 403001: the free tier's month is spent.
+    ];
 
-		if ( $code >= 500 ) {
-			return self::UNAVAILABLE;
-		}
+    /**
+     * Classify a transport or HTTP outcome.
+     *
+     * @param  int  $code  HTTP status, or 0 when nothing arrived.
+     * @param  string  $detail  Safe error text or response body.
+     * @param  bool  $is_transport  Whether the failure was reaching the provider at all.
+     * @return string One of the constants, or an empty string for an ordinary error.
+     */
+    public static function classify(int $code, string $detail = '', bool $is_transport = false): string
+    {
+        if ($is_transport || $code === 0) {
+            return self::UNAVAILABLE;
+        }
 
-		if ( ( 403 === $code || self::STATUS_THROTTLED === $code ) && self::looksLikeQuota( $detail ) ) {
-			return self::QUOTA;
-		}
+        if ($code === self::STATUS_QUOTA) {
+            return self::QUOTA;
+        }
 
-		if ( self::STATUS_THROTTLED === $code ) {
-			return self::THROTTLED;
-		}
+        if ($code >= 500) {
+            return self::UNAVAILABLE;
+        }
 
-		// A key that is wrong, expired or revoked: DeepL and Google answer 403, Microsoft 401, Google 400 for a malformed key.
-		if ( 401 === $code || 403 === $code || ( 400 === $code && self::matches( $detail, self::AUTH_MARKERS ) ) ) {
-			return self::AUTH;
-		}
+        if (($code === 403 || $code === self::STATUS_THROTTLED) && self::looksLikeQuota($detail)) {
+            return self::QUOTA;
+        }
 
-		return '';
-	}
+        if ($code === self::STATUS_THROTTLED) {
+            return self::THROTTLED;
+        }
 
-	/**
-	 * Whether the body is a spent budget rather than a momentary throttle.
-	 *
-	 * @param string $detail Error text or response body.
-	 */
-	private static function looksLikeQuota( string $detail ): bool {
-		return self::matches( $detail, self::QUOTA_MARKERS );
-	}
+        // A key that is wrong, expired or revoked: DeepL and Google answer 403, Microsoft 401, Google 400 for a malformed key.
+        if ($code === 401 || $code === 403 || ($code === 400 && self::matches($detail, self::AUTH_MARKERS))) {
+            return self::AUTH;
+        }
 
-	/**
-	 * @param string[] $markers
-	 */
-	private static function matches( string $detail, array $markers ): bool {
-		foreach ( $markers as $marker ) {
-			if ( str_contains( $detail, $marker ) ) {
-				return true;
-			}
-		}
+        return '';
+    }
 
-		return false;
-	}
+    /**
+     * Whether the body is a spent budget rather than a momentary throttle.
+     *
+     * @param  string  $detail  Error text or response body.
+     */
+    private static function looksLikeQuota(string $detail): bool
+    {
+        return self::matches($detail, self::QUOTA_MARKERS);
+    }
+
+    /**
+     * @param  string[]  $markers
+     */
+    private static function matches(string $detail, array $markers): bool
+    {
+        foreach ($markers as $marker) {
+            if (str_contains($detail, $marker)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }

@@ -1,18 +1,22 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Http\UploadedFile;
+use CloudCatch\StatamicTranslator\Contracts\Hasher;
 use CloudCatch\StatamicTranslator\Database\SegmentRepository;
 use CloudCatch\StatamicTranslator\Database\Tables;
-use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
 use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\Support\TextNormalizer;
+use CloudCatch\StatamicTranslator\Support\UsageTracker;
 use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The control panel: who may use it, and what it does.
@@ -30,8 +34,8 @@ final class ControlPanelTest extends TestCase
 
     private function row(string $source, string $locale, ?string $automatic, ?string $manual = null, string $status = 'translated', bool $locked = false): int
     {
-        $hash = $this->app->make(\CloudCatch\StatamicTranslator\Contracts\Hasher::class)->hash('en', $this->app->make(\CloudCatch\StatamicTranslator\Support\TextNormalizer::class)->normalize($source), '');
-        $id   = $this->app->make(SegmentRepository::class)->upsertMany('en', [$hash => ['source' => $source, 'normalized' => $source, 'context' => '']])[$hash];
+        $hash = $this->app->make(Hasher::class)->hash('en', $this->app->make(TextNormalizer::class)->normalize($source), '');
+        $id = $this->app->make(SegmentRepository::class)->upsertMany('en', [$hash => ['source' => $source, 'normalized' => $source, 'context' => '']])[$hash];
 
         return (int) DB::table(Tables::translations())->insertGetId([
             'segment_id' => $id, 'locale' => $locale, 'automatic_translation' => $automatic, 'manual_translation' => $manual,
@@ -53,9 +57,9 @@ final class ControlPanelTest extends TestCase
 
         foreach ([
             'translations' => 'translator::Translations/Index',
-            'urls'         => 'translator::Urls/Index',
-            'settings'     => 'translator::Settings/Index',
-            'tools'        => 'translator::Tools/Index',
+            'urls' => 'translator::Urls/Index',
+            'settings' => 'translator::Settings/Index',
+            'tools' => 'translator::Tools/Index',
         ] as $path => $component) {
             $this->assertSame($component, $this->inertia("/cp/translator/{$path}")->assertOk()->json('component'));
         }
@@ -129,9 +133,9 @@ final class ControlPanelTest extends TestCase
         $this->row('Plain text', 'es', 'Texto simple');
         $this->actAsSuper();
 
-        $this->assertSame(1, $this->getJson('/cp/translator/translations/list?search=' . urlencode('100%'))->json('meta.total'));
+        $this->assertSame(1, $this->getJson('/cp/translator/translations/list?search='.urlencode('100%'))->json('meta.total'));
         $this->assertSame(1, $this->getJson('/cp/translator/translations/list?search=algod')->json('meta.total'));
-        $this->assertSame(0, $this->getJson('/cp/translator/translations/list?search=' . urlencode('%'))->json('meta.total') - 1, 'A lone % matches only text that contains one.');
+        $this->assertSame(0, $this->getJson('/cp/translator/translations/list?search='.urlencode('%'))->json('meta.total') - 1, 'A lone % matches only text that contains one.');
         $this->assertSame(0, $this->getJson('/cp/translator/translations/list?search=zzz')->json('meta.total'));
     }
 
@@ -152,7 +156,7 @@ final class ControlPanelTest extends TestCase
         $ordered = $this->getJson('/cp/translator/translations/list?orderby=source_text&order=asc&per_page=100')->json('data');
         $this->assertSame('Sentence 1', $ordered[0]['source']);
 
-        $this->getJson('/cp/translator/translations/list?orderby=' . urlencode('id; drop table users'))->assertOk();
+        $this->getJson('/cp/translator/translations/list?orderby='.urlencode('id; drop table users'))->assertOk();
     }
 
     public function test_a_row_reports_what_a_person_needs_to_know(): void
@@ -185,7 +189,7 @@ final class ControlPanelTest extends TestCase
 
     public function test_markup_in_a_plain_translation_is_stripped_and_markers_survive(): void
     {
-        $plain  = $this->row('Plain', 'es', 'Simple');
+        $plain = $this->row('Plain', 'es', 'Simple');
         $marked = $this->row('Go <a data-lt="0">here</a>', 'es', 'Ve <a data-lt="0">aquí</a>');
         $this->actAsSuper();
 
@@ -268,8 +272,8 @@ final class ControlPanelTest extends TestCase
 
         // The first view translates and caches the page.
         $this->get('/es/about')->assertSee('[es] About us', false);
-        $id = (int) DB::table(Tables::translations() . ' as t')
-            ->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $id = (int) DB::table(Tables::translations().' as t')
+            ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
             ->where('s.source_text', 'About us')->value('t.id');
 
         $this->actAsSuper();
@@ -295,7 +299,7 @@ final class ControlPanelTest extends TestCase
 
     public function test_bulk_regenerate_skips_human_work(): void
     {
-        $auto   = $this->row('One', 'es', 'Uno');
+        $auto = $this->row('One', 'es', 'Uno');
         $manual = $this->row('Two', 'es', 'Dos', 'Dos!', 'manual');
         $this->actAsSuper();
 
@@ -389,9 +393,9 @@ final class ControlPanelTest extends TestCase
             'table_prefix' => 'evil_', 'providers' => ['deepl' => ['api_key' => 'stolen']], 'delete_data' => true, 'immediate' => false,
         ]])->assertOk();
 
-        $this->assertNull(DB::table(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::table())->where('key', 'table_prefix')->first());
-        $this->assertNull(DB::table(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::table())->where('key', 'providers')->first());
-        $this->assertNull(DB::table(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::table())->where('key', 'delete_data')->first());
+        $this->assertNull(DB::table(LanguageConfigRepository::table())->where('key', 'table_prefix')->first());
+        $this->assertNull(DB::table(LanguageConfigRepository::table())->where('key', 'providers')->first());
+        $this->assertNull(DB::table(LanguageConfigRepository::table())->where('key', 'delete_data')->first());
     }
 
     public function test_what_does_not_survive_sanitising_is_reported(): void
@@ -426,7 +430,7 @@ final class ControlPanelTest extends TestCase
     public function test_the_tools_page_reports_spend_providers_and_memory(): void
     {
         $this->row('Hello', 'es', 'Hola');
-        $this->app->make(\CloudCatch\StatamicTranslator\Support\UsageTracker::class)->record(['provider' => 'deepl', 'characters' => 400, 'segments' => 4, 'requests' => 1]);
+        $this->app->make(UsageTracker::class)->record(['provider' => 'deepl', 'characters' => 400, 'segments' => 4, 'requests' => 1]);
         $this->actAsSuper();
 
         $props = $this->inertia('/cp/translator/tools')->json('props');
@@ -481,7 +485,7 @@ final class ControlPanelTest extends TestCase
     {
         $this->actAsSuper();
 
-        $csv = (string) file_get_contents(__DIR__ . '/../Fixtures/weglot-en_es.csv');
+        $csv = (string) file_get_contents(__DIR__.'/../Fixtures/weglot-en_es.csv');
         $report = $this->post('/cp/translator/tools/import', ['file' => UploadedFile::fake()->createWithContent('weglot.csv', $csv), 'dry_run' => '1'])->assertOk()->json();
 
         $this->assertTrue($report['dryRun']);
@@ -494,7 +498,7 @@ final class ControlPanelTest extends TestCase
         $this->row('Donate', 'es', 'Dona', 'Mi versión', 'manual', true);
         $this->actAsSuper();
 
-        $csv  = "id;language_from;language_to;word_from;word_to;type;quality;created_at;assignee;url\n1;en;es;Donate;Donar;Text;Automatic;;;/\n";
+        $csv = "id;language_from;language_to;word_from;word_to;type;quality;created_at;assignee;url\n1;en;es;Donate;Donar;Text;Automatic;;;/\n";
         $file = UploadedFile::fake()->createWithContent('w.csv', $csv);
 
         $fill = $this->post('/cp/translator/tools/import', ['file' => $file, 'strategy' => 'fill'])->assertOk()->json('report');

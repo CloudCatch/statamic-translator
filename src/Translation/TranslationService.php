@@ -1,9 +1,9 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Translation;
 
-use Illuminate\Support\Facades\Cache;
 use CloudCatch\StatamicTranslator\Cache\TranslationCache;
 use CloudCatch\StatamicTranslator\Contracts\Logger;
 use CloudCatch\StatamicTranslator\Contracts\Segmenter;
@@ -25,6 +25,7 @@ use CloudCatch\StatamicTranslator\Support\PageHint;
 use CloudCatch\StatamicTranslator\Support\SegmentDeduplicator;
 use CloudCatch\StatamicTranslator\Support\TermProtector;
 use CloudCatch\StatamicTranslator\Support\UsageTracker;
+use Illuminate\Support\Facades\Cache;
 use Throwable;
 
 /**
@@ -42,6 +43,7 @@ final class TranslationService
 
     /** Only use what memory already holds; never call a provider. */
     private bool $memoryOnly = false;
+
     private bool $forceImmediate = false;
 
     /** Strings left untranslated because of memory-only mode. */
@@ -65,8 +67,7 @@ final class TranslationService
         private readonly MetricsCollector $metrics,
         private readonly ?SpendGuard $guard = null,
         private readonly ?UsageTracker $usage = null
-    ) {
-    }
+    ) {}
 
     /**
      * Only read translation memory for the rest of this request.
@@ -88,22 +89,23 @@ final class TranslationService
      * strings can never be charged to a provider.
      *
      * @template T
-     * @param callable(): T $work
+     *
+     * @param  callable(): T  $work
      * @return T
      */
     public function fromMemory(callable $work)
     {
-        $previousMode     = $this->memoryOnly;
+        $previousMode = $this->memoryOnly;
         $previousDeferred = $this->deferred;
 
         $this->memoryOnly = true;
-        $this->deferred   = 0;
+        $this->deferred = 0;
 
         try {
             return $work();
         } finally {
             $this->memoryOnly = $previousMode;
-            $this->deferred   = $previousDeferred + $this->deferred;
+            $this->deferred = $previousDeferred + $this->deferred;
         }
     }
 
@@ -113,7 +115,8 @@ final class TranslationService
      * An editor who asks for a page to be translated is waiting for the answer on purpose.
      *
      * @template T
-     * @param callable(): T $work
+     *
+     * @param  callable(): T  $work
      * @return T
      */
     public function immediately(callable $work)
@@ -161,7 +164,7 @@ final class TranslationService
         }
 
         $previousHint = $this->hint;
-        $this->hint   = PageHint::fromHtml($html);
+        $this->hint = PageHint::fromHtml($html);
 
         try {
             return $this->doTranslateHtml($html, $source, $targetLocale);
@@ -181,7 +184,7 @@ final class TranslationService
      * Strings with no translation are absent from the result, so a caller can
      * tell "unchanged" from "not translated".
      *
-     * @param string[] $strings
+     * @param  string[]  $strings
      * @return array<string, string> Source string => translation.
      */
     public function translateStrings(array $strings, string $targetLocale, bool $isHtml = false): array
@@ -251,7 +254,7 @@ final class TranslationService
         $metrics->add('segments.unique', count($unique));
 
         $effective = $this->resolve($unique, $source, $target);
-        $replace   = $this->replacements($unique, $effective, $target);
+        $replace = $this->replacements($unique, $effective, $target);
 
         if ($replace === []) {
             $metrics->stop('total');
@@ -275,20 +278,20 @@ final class TranslationService
      * Request dictionary, then one bulk cache read, then one bulk database
      * read, then at most one provider request for whatever is still missing.
      *
-     * @param array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}> $unique
+     * @param  array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}>  $unique
      * @return array<string, string> Hash => effective translation.
      */
     private function resolve(array $unique, string $source, string $target): array
     {
         $metrics = $this->metrics;
-        $hashes  = array_keys($unique);
+        $hashes = array_keys($unique);
 
         $metrics->start('lookup');
 
-        $cached    = $this->cache->getMany($target, $hashes);
+        $cached = $this->cache->getMany($target, $hashes);
         $effective = $cached['hits'];
-        $needsDb   = $cached['unknown'];
-        $missing   = $cached['misses'];
+        $needsDb = $cached['unknown'];
+        $missing = $cached['misses'];
 
         $metrics->add('cache.request_hits', $cached['request_hits']);
         $metrics->add('cache.object_hits', $cached['object_hits']);
@@ -300,12 +303,12 @@ final class TranslationService
             $found = [];
 
             foreach ($needsDb as $hash) {
-                $row   = $dbMap[$hash] ?? null;
+                $row = $dbMap[$hash] ?? null;
                 $value = $row === null ? null : $this->applyable($row, $unique[$hash]);
 
                 if ($value !== null && $value !== '') {
                     $effective[$hash] = $value;
-                    $found[$hash]     = $value;
+                    $found[$hash] = $value;
                 } else {
                     $missing[] = $hash;
                 }
@@ -345,7 +348,7 @@ final class TranslationService
      * A marked-up sentence is only usable when the translation kept its
      * markers in a shape the renderer can align.
      *
-     * @param array{source:string} $info
+     * @param  array{source:string}  $info
      */
     private function applyable(Translation $row, array $info): ?string
     {
@@ -371,8 +374,8 @@ final class TranslationService
     /**
      * Map each source string to the translation that should replace it.
      *
-     * @param array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}> $unique
-     * @param array<string, string> $effective
+     * @param  array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}>  $unique
+     * @param  array<string, string>  $effective
      * @return array<string, string>
      */
     private function replacements(array $unique, array $effective, string $target): array
@@ -398,9 +401,9 @@ final class TranslationService
     /**
      * Translate missing segments with the resolved provider and store the results.
      *
-     * @param string[] $missing
-     * @param array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}> $unique
-     * @param array<string, string> $effective Filled in by reference.
+     * @param  string[]  $missing
+     * @param  array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}>  $unique
+     * @param  array<string, string>  $effective  Filled in by reference.
      */
     private function translateMissing(array $missing, array $unique, string $source, string $target, array &$effective): void
     {
@@ -409,8 +412,8 @@ final class TranslationService
         }
 
         $protector = $this->termProtector($target);
-        $money     = [];
-        $requests  = $this->requestsFor($missing, $unique, $protector, $money);
+        $money = [];
+        $requests = $this->requestsFor($missing, $unique, $protector, $money);
 
         if ($requests === []) {
             return;
@@ -439,7 +442,7 @@ final class TranslationService
         }
 
         try {
-            $metrics  = $this->metrics;
+            $metrics = $this->metrics;
             $provider = $this->providers->resolve($source, $target);
 
             $metrics->set('provider.selected', $this->providers->selected());
@@ -477,9 +480,9 @@ final class TranslationService
 
             foreach (array_keys($requests) as $hash) {
                 $identities[$hash] = [
-                    'source'     => $unique[$hash]['source'],
+                    'source' => $unique[$hash]['source'],
                     'normalized' => $unique[$hash]['normalized'],
-                    'context'    => $unique[$hash]['context'],
+                    'context' => $unique[$hash]['context'],
                 ];
             }
 
@@ -492,7 +495,7 @@ final class TranslationService
             }
 
             $translated = [];
-            $failed     = [];
+            $failed = [];
 
             foreach (array_keys($requests) as $hash) {
                 $segmentId = $segmentIds[$hash] ?? 0;
@@ -507,7 +510,7 @@ final class TranslationService
                 // which is worse than leaving that segment untranslated.
                 if ($result !== null && ! $money[$hash]->survived($result->text)) {
                     $this->logger->info('Translation dropped a protected amount; keeping the source text.', [
-                        'locale'  => $target,
+                        'locale' => $target,
                         'segment' => $hash,
                     ]);
                     $result = null;
@@ -515,9 +518,9 @@ final class TranslationService
 
                 if ($result !== null && $result->text !== '') {
                     $translated[$segmentId] = [
-                        'text'        => $protector->restore($money[$hash]->restore($result->text)),
-                        'provider'    => $result->provider !== '' ? $result->provider : $batch->provider_id,
-                        'model'       => $result->model,
+                        'text' => $protector->restore($money[$hash]->restore($result->text)),
+                        'provider' => $result->provider !== '' ? $result->provider : $batch->provider_id,
+                        'model' => $result->model,
                         'source_hash' => $hash,
                     ];
                 } else {
@@ -530,18 +533,18 @@ final class TranslationService
 
                 // Re-read so a manual or locked value that appeared meanwhile wins over fresh output.
                 $metrics->increment('db.lookups');
-                $stored   = $this->translations->getEffectiveMap($target, array_column($translated, 'source_hash'));
+                $stored = $this->translations->getEffectiveMap($target, array_column($translated, 'source_hash'));
                 $resolved = [];
 
                 foreach ($translated as $row) {
-                    $hash      = $row['source_hash'];
+                    $hash = $row['source_hash'];
                     $storedRow = $stored[$hash] ?? null;
-                    $value     = $storedRow === null
+                    $value = $storedRow === null
                         ? $row['text']
                         : ($this->applyable($storedRow, $unique[$hash]) ?? $row['text']);
 
                     $effective[$hash] = $value;
-                    $resolved[$hash]  = $value;
+                    $resolved[$hash] = $value;
                 }
 
                 $this->cache->putMany($target, $resolved);
@@ -577,9 +580,9 @@ final class TranslationService
     /**
      * Build the provider requests, shielding terms and amounts the provider must not touch.
      *
-     * @param string[] $hashes
-     * @param array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}> $unique
-     * @param array<string, CurrencyProtector> $money Filled in by reference, keyed by hash.
+     * @param  string[]  $hashes
+     * @param  array<string, array{hash:string, source:string, normalized:string, context:string, is_html:bool}>  $unique
+     * @param  array<string, CurrencyProtector>  $money  Filled in by reference, keyed by hash.
      * @return array<string, TranslationRequest>
      */
     private function requestsFor(array $hashes, array $unique, TermProtector $protector, array &$money): array
@@ -591,9 +594,9 @@ final class TranslationService
                 continue;
             }
 
-            $info              = $unique[$hash];
-            $money[$hash]      = new CurrencyProtector();
-            $requests[$hash]   = new TranslationRequest(
+            $info = $unique[$hash];
+            $money[$hash] = new CurrencyProtector;
+            $requests[$hash] = new TranslationRequest(
                 $hash,
                 $money[$hash]->protect($protector->protect($info['source'])),
                 $info['context'],
@@ -608,14 +611,14 @@ final class TranslationService
     /**
      * Take a short lock on this exact set of segments.
      *
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      * @return string|null The lock key, or null when another request holds it.
      */
     private function claimTranslation(string $target, array $hashes): ?string
     {
         sort($hashes);
 
-        $key = 'translator:lock:' . md5($target . '|' . implode(',', $hashes));
+        $key = 'translator:lock:'.md5($target.'|'.implode(',', $hashes));
         $ttl = (int) Hooks::filter('translator_translation_lock_ttl', 30);
 
         // A dead lock has to expire in seconds, or every waiter stalls behind it.
@@ -638,7 +641,7 @@ final class TranslationService
     }
 
     /**
-     * @param array<string, TranslationRequest> $requests
+     * @param  array<string, TranslationRequest>  $requests
      */
     private function reportUsage(array $requests, TranslationBatchResult $batch): void
     {
@@ -661,16 +664,16 @@ final class TranslationService
                 continue;
             }
 
-            $usage[$provider]['segments']   = ($usage[$provider]['segments'] ?? 0) + 1;
+            $usage[$provider]['segments'] = ($usage[$provider]['segments'] ?? 0) + 1;
             $usage[$provider]['characters'] = ($usage[$provider]['characters'] ?? 0) + mb_strlen($request->source);
         }
 
         foreach ($usage as $provider => $totals) {
             $this->usage->record([
-                'provider'   => (string) $provider,
-                'segments'   => $totals['segments'],
+                'provider' => (string) $provider,
+                'segments' => $totals['segments'],
                 'characters' => $totals['characters'],
-                'requests'   => $provider === $batch->provider_id ? $batch->request_count : 1,
+                'requests' => $provider === $batch->provider_id ? $batch->request_count : 1,
             ]);
         }
     }

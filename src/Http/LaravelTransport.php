@@ -1,12 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http;
 
+use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Support\Facades\Http;
-use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
 use Throwable;
 
 /**
@@ -18,7 +19,7 @@ use Throwable;
 final class LaravelTransport implements HttpTransport
 {
     /**
-     * @param array<int, array{url:string, args:array<string, mixed>}> $requests
+     * @param  array<int, array{url:string, args:array<string, mixed>}>  $requests
      * @return array<int, Response|TransportError>
      */
     public function postMany(array $requests): array
@@ -35,7 +36,7 @@ final class LaravelTransport implements HttpTransport
 
                 foreach ($keys as $key) {
                     $request = $requests[$key];
-                    $args    = $request['args'] ?? [];
+                    $args = $request['args'] ?? [];
 
                     $calls[] = $pool->as((string) $key)
                         ->withHeaders($args['headers'] ?? [])
@@ -57,11 +58,13 @@ final class LaravelTransport implements HttpTransport
 
             if ($response instanceof ConnectionException || $response instanceof Throwable) {
                 $out[$key] = new TransportError($response->getMessage());
+
                 continue;
             }
 
             if ($response === null) {
                 $out[$key] = new TransportError('No response.');
+
                 continue;
             }
 
@@ -78,7 +81,7 @@ final class LaravelTransport implements HttpTransport
     }
 
     /**
-     * @param array<string, string> $headers
+     * @param  array<string, string>  $headers
      */
     private function contentType(array $headers): string
     {

@@ -1,5 +1,6 @@
 <?php
-declare( strict_types=1 );
+
+declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
 
@@ -18,90 +19,93 @@ namespace CloudCatch\StatamicTranslator\Support;
  * hint are tuned to read surrounding prose, not commands, and "this is a
  * button label" would do more harm than good.
  */
-final class PageHint {
+final class PageHint
+{
+    /**
+     * Longest hint kept, in characters.
+     *
+     * A title and a meta description fit comfortably; a page that stuffs its
+     * description with keywords does not get to send a paragraph.
+     */
+    private const MAX_LENGTH = 600;
 
-	/**
-	 * Longest hint kept, in characters.
-	 *
-	 * A title and a meta description fit comfortably; a page that stuffs its
-	 * description with keywords does not get to send a paragraph.
-	 */
-	private const MAX_LENGTH = 600;
+    /**
+     * The hint for a rendered document, or '' when it has no title or description.
+     *
+     * @param  string  $html  Full page HTML.
+     */
+    public static function fromHtml(string $html): string
+    {
+        // Only the head carries what is wanted; stopping there keeps the regexes
+        // off a megabyte of body on every page that needs one.
+        $head_end = stripos($html, '</head>');
+        $head = $head_end === false ? substr($html, 0, 65536) : substr($html, 0, $head_end);
 
-	/**
-	 * The hint for a rendered document, or '' when it has no title or description.
-	 *
-	 * @param string $html Full page HTML.
-	 */
-	public static function fromHtml( string $html ): string {
-		// Only the head carries what is wanted; stopping there keeps the regexes
-		// off a megabyte of body on every page that needs one.
-		$head_end = stripos( $html, '</head>' );
-		$head     = false === $head_end ? substr( $html, 0, 65536 ) : substr( $html, 0, $head_end );
+        $parts = [];
 
-		$parts = array();
+        if (preg_match('#<title[^>]*>(.*?)</title>#is', $head, $m) === 1) {
+            $parts[] = self::clean($m[1]);
+        }
 
-		if ( 1 === preg_match( '#<title[^>]*>(.*?)</title>#is', $head, $m ) ) {
-			$parts[] = self::clean( $m[1] );
-		}
+        $description = self::meta($head, 'description');
+        if ($description === '') {
+            $description = self::meta($head, 'og:description');
+        }
 
-		$description = self::meta( $head, 'description' );
-		if ( '' === $description ) {
-			$description = self::meta( $head, 'og:description' );
-		}
+        if ($description !== '') {
+            $parts[] = $description;
+        }
 
-		if ( '' !== $description ) {
-			$parts[] = $description;
-		}
+        $parts = array_values(array_filter($parts, static fn (string $part): bool => $part !== ''));
 
-		$parts = array_values( array_filter( $parts, static fn( string $part ): bool => '' !== $part ) );
+        if ($parts === []) {
+            return '';
+        }
 
-		if ( array() === $parts ) {
-			return '';
-		}
+        $hint = implode(' ', $parts);
 
-		$hint = implode( ' ', $parts );
+        return mb_strlen($hint) > self::MAX_LENGTH
+            ? rtrim(mb_substr($hint, 0, self::MAX_LENGTH))
+            : $hint;
+    }
 
-		return mb_strlen( $hint ) > self::MAX_LENGTH
-			? rtrim( mb_substr( $hint, 0, self::MAX_LENGTH ) )
-			: $hint;
-	}
+    /**
+     * The content of one meta tag, by its name or property.
+     *
+     * @param  string  $head  Document head.
+     * @param  string  $key  Value of the name= or property= attribute.
+     */
+    private static function meta(string $head, string $key): string
+    {
+        $quoted = preg_quote($key, '#');
 
-	/**
-	 * The content of one meta tag, by its name or property.
-	 *
-	 * @param string $head Document head.
-	 * @param string $key  Value of the name= or property= attribute.
-	 */
-	private static function meta( string $head, string $key ): string {
-		$quoted = preg_quote( $key, '#' );
+        // Attribute order is not fixed: WordPress and SEO plugins disagree on
+        // whether name or content comes first.
+        $patterns = [
+            '#<meta\b[^>]*\b(?:name|property)\s*=\s*["\']'.$quoted.'["\'][^>]*\bcontent\s*=\s*["\']([^"\']*)["\']#i',
+            '#<meta\b[^>]*\bcontent\s*=\s*["\']([^"\']*)["\'][^>]*\b(?:name|property)\s*=\s*["\']'.$quoted.'["\']#i',
+        ];
 
-		// Attribute order is not fixed: WordPress and SEO plugins disagree on
-		// whether name or content comes first.
-		$patterns = array(
-			'#<meta\b[^>]*\b(?:name|property)\s*=\s*["\']' . $quoted . '["\'][^>]*\bcontent\s*=\s*["\']([^"\']*)["\']#i',
-			'#<meta\b[^>]*\bcontent\s*=\s*["\']([^"\']*)["\'][^>]*\b(?:name|property)\s*=\s*["\']' . $quoted . '["\']#i',
-		);
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $head, $m) === 1) {
+                return self::clean($m[1]);
+            }
+        }
 
-		foreach ( $patterns as $pattern ) {
-			if ( 1 === preg_match( $pattern, $head, $m ) ) {
-				return self::clean( $m[1] );
-			}
-		}
+        return '';
+    }
 
-		return '';
-	}
+    /**
+     * Plain prose from a fragment of markup: tags gone, entities decoded, whitespace collapsed.
+     *
+     * @param  string  $text  Raw text from the document.
+     */
+    private static function clean(string $text): string
+    {
+        $text = (string) preg_replace('/<[^>]*>/', ' ', $text);
+        $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $text = (string) preg_replace('/\s+/u', ' ', $text);
 
-	/**
-	 * Plain prose from a fragment of markup: tags gone, entities decoded, whitespace collapsed.
-	 *
-	 * @param string $text Raw text from the document.
-	 */
-	private static function clean( string $text ): string {
-		$text = (string) preg_replace( '/<[^>]*>/', ' ', $text );
-		$text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
-		$text = (string) preg_replace( '/\s+/u', ' ', $text );
-
-		return trim( $text );
-	}
+        return trim($text);
+    }
 }

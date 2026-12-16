@@ -1,11 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Console;
 
-use Illuminate\Console\Command;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Queue\PageWarmer;
+use Illuminate\Console\Command;
 use Statamic\Facades\Entry;
 
 /**
@@ -51,11 +52,11 @@ final class WarmCommand extends Command
                 $status = $warmer->warm((string) $entry->absoluteUrl(), $locale);
 
                 if ($status === null) {
-                    ++$skipped;
+                    $skipped++;
                 } elseif ($status >= 200 && $status < 400) {
-                    ++$done;
+                    $done++;
                 } else {
-                    ++$failed;
+                    $failed++;
                     $this->warn("{$locale} {$entry->url()} answered {$status}");
                 }
             }

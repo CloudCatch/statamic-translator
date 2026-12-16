@@ -1,14 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\View\Components;
 
 use Closure;
+use CloudCatch\StatamicTranslator\Frontend\Switcher as SwitcherService;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\HtmlString;
 use Illuminate\View\Component;
-use CloudCatch\StatamicTranslator\Frontend\Switcher as SwitcherService;
 
 /**
  * <x-translator-switcher /> for Blade templates.
@@ -18,8 +19,8 @@ use CloudCatch\StatamicTranslator\Frontend\Switcher as SwitcherService;
 class Switcher extends Component
 {
     /**
-     * @param string|null $layout list, dropdown or select.
-     * @param string|null $labels native, english, both or code.
+     * @param  string|null  $layout  list, dropdown or select.
+     * @param  string|null  $labels  native, english, both or code.
      */
     public function __construct(
         public ?string $layout = null,
@@ -29,18 +30,17 @@ class Switcher extends Component
         public ?bool $hideCurrent = null,
         public ?bool $landmark = null,
         public ?string $landmarkLabel = null
-    ) {
-    }
+    ) {}
 
     public function render(): View|Htmlable|Closure|string
     {
         $overrides = array_filter([
-            'layout'        => $this->layout,
-            'labelStyle'    => $this->labels,
-            'flags'         => $this->flags,
-            'flagShape'     => $this->flagShape,
-            'hideCurrent'   => $this->hideCurrent,
-            'showLandmark'  => $this->landmark,
+            'layout' => $this->layout,
+            'labelStyle' => $this->labels,
+            'flags' => $this->flags,
+            'flagShape' => $this->flagShape,
+            'hideCurrent' => $this->hideCurrent,
+            'showLandmark' => $this->landmark,
             'landmarkLabel' => $this->landmarkLabel,
         ], static fn ($value): bool => $value !== null);
 

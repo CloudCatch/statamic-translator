@@ -1,15 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Console;
 
-use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Language\SlugService;
 use CloudCatch\StatamicTranslator\Translation\TranslationService;
+use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Statamic\Facades\Entry;
 
 /**
@@ -28,10 +28,10 @@ final class SlugsCommand extends Command
     public function handle(SlugService $slugs, LanguageConfigRepository $config, TranslationService $translator): int
     {
         return match ((string) $this->argument('action')) {
-            'list'    => $this->list(),
+            'list' => $this->list(),
             'suggest' => $this->suggest($slugs, $config, $translator),
-            'prune'   => $this->prune($slugs),
-            default   => $this->fail('Unknown action. Use list, suggest or prune.'),
+            'prune' => $this->prune($slugs),
+            default => $this->fail('Unknown action. Use list, suggest or prune.'),
         };
     }
 
@@ -109,7 +109,7 @@ final class SlugsCommand extends Command
 
                 if (! $this->option('dry-run')) {
                     $slugs->set($entry, $locale, $slug);
-                    ++$stored;
+                    $stored++;
                 }
             }
         }
@@ -121,7 +121,7 @@ final class SlugsCommand extends Command
 
     private function prune(SlugService $slugs): int
     {
-        $this->info('Removed ' . $slugs->pruneUnservedLanguages() . ' slug(s) for languages the site no longer serves.');
+        $this->info('Removed '.$slugs->pruneUnservedLanguages().' slug(s) for languages the site no longer serves.');
 
         return self::SUCCESS;
     }

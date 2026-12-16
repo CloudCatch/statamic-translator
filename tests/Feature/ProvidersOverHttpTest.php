@@ -1,15 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Route;
+use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
 use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 /**
  * The real providers, the real transport and the real middleware; only the network is faked.
@@ -40,7 +40,7 @@ final class ProvidersOverHttpTest extends TestCase
                 $texts = $request->data()['text'] ?? [];
 
                 return Http::response(['translations' => array_map(
-                    fn (string $text): array => ['text' => 'ES:' . $text],
+                    fn (string $text): array => ['text' => 'ES:'.$text],
                     $texts
                 )]);
             },
@@ -89,7 +89,7 @@ final class ProvidersOverHttpTest extends TestCase
     public function test_without_a_key_the_page_is_served_in_the_source_language(): void
     {
         $this->app['config']->set('translator.providers.deepl.api_key', null);
-        $this->app->make(\CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials::class)->flush();
+        $this->app->make(ConnectorCredentials::class)->flush();
 
         Http::fake();
 

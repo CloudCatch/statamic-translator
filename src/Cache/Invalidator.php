@@ -1,7 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Cache;
+
+use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
 
 /**
  * Clears cached translations for rows that were written by something other than a page view.
@@ -10,12 +13,11 @@ final class Invalidator
 {
     public function __construct(
         private readonly TranslationCache $cache,
-        private readonly ?\CloudCatch\StatamicTranslator\StaticCaching\StaticPages $pages = null
-    ) {
-    }
+        private readonly ?StaticPages $pages = null
+    ) {}
 
     /**
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      */
     public function forget(string $locale, array $hashes): void
     {

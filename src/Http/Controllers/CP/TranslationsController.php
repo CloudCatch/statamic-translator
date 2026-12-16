@@ -1,21 +1,26 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 use CloudCatch\StatamicTranslator\Cache\Invalidator;
 use CloudCatch\StatamicTranslator\Database\SegmentRepository;
+use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Dto\Translation;
 use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
 use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\ProviderAlerts;
 use CloudCatch\StatamicTranslator\Support\CpAccess;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Translation\TranslationService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
+use Inertia\Response;
 use Statamic\Http\Controllers\CP\CpController;
 
 /**
@@ -41,14 +46,14 @@ class TranslationsController extends CpController
         CpAccess::authorize(CpAccess::VIEW);
 
         return Inertia::render('translator::Translations/Index', [
-            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
-            'locales'  => $this->localeOptions(),
+            'providerAlerts' => app(ProviderAlerts::class)->all(),
+            'locales' => $this->localeOptions(),
             'statuses' => TranslationStatus::values(),
-            'canEdit'  => CpAccess::can(CpAccess::EDIT),
-            'urls'     => [
-                'list'   => cp_route('translator.translations.list'),
-                'bulk'   => cp_route('translator.translations.bulk'),
-                'item'   => cp_route('translator.translations.update', ['id' => '__ID__']),
+            'canEdit' => CpAccess::can(CpAccess::EDIT),
+            'urls' => [
+                'list' => cp_route('translator.translations.list'),
+                'bulk' => cp_route('translator.translations.bulk'),
+                'item' => cp_route('translator.translations.update', ['id' => '__ID__']),
                 'export' => CpAccess::can(CpAccess::TOOLS) ? cp_route('translator.tools.export') : null,
             ],
         ]);
@@ -59,24 +64,24 @@ class TranslationsController extends CpController
         CpAccess::authorize(CpAccess::VIEW);
 
         $filters = array_filter([
-            'locale'  => (string) $request->query('locale', ''),
-            'status'  => (string) $request->query('status', ''),
-            'search'  => trim((string) $request->query('search', '')),
-            'manual'  => (string) $request->query('manual', ''),
+            'locale' => (string) $request->query('locale', ''),
+            'status' => (string) $request->query('status', ''),
+            'search' => trim((string) $request->query('search', '')),
+            'manual' => (string) $request->query('manual', ''),
             'orderby' => (string) $request->query('orderby', ''),
-            'order'   => (string) $request->query('order', ''),
+            'order' => (string) $request->query('order', ''),
         ], static fn (string $value): bool => $value !== '');
 
         $perPage = min(self::PER_PAGE_MAX, max(5, (int) $request->query('per_page', 25)));
-        $total   = $this->translations->count($filters);
-        $last    = max(1, (int) ceil($total / $perPage));
-        $page    = min($last, max(1, (int) $request->query('page', 1)));
+        $total = $this->translations->count($filters);
+        $last = max(1, (int) ceil($total / $perPage));
+        $page = min($last, max(1, (int) $request->query('page', 1)));
 
         $rows = $this->translations->browse($filters, $perPage, ($page - 1) * $perPage);
 
         return response()->json([
-            'data'  => array_map(fn (object $row): array => $this->present($row), $rows),
-            'meta'  => ['total' => $total, 'page' => $page, 'perPage' => $perPage, 'lastPage' => $last],
+            'data' => array_map(fn (object $row): array => $this->present($row), $rows),
+            'meta' => ['total' => $total, 'page' => $page, 'perPage' => $perPage, 'lastPage' => $last],
             'stats' => $this->translations->countByStatus(),
         ]);
     }
@@ -111,7 +116,7 @@ class TranslationsController extends CpController
         // A lock is a promise about a value, so there has to be one to promise.
         abort_unless($row->effective() !== null && $row->effective() !== '', 422, 'There is nothing to lock yet.');
 
-        \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations())
+        DB::table(Tables::translations())
             ->where('id', $id)->update(['is_locked' => true, 'updated_at' => now()]);
 
         $this->forget($row);
@@ -177,11 +182,11 @@ class TranslationsController extends CpController
         CpAccess::authorize(CpAccess::EDIT);
 
         $action = (string) $request->input('action');
-        $ids    = array_slice(array_values(array_unique(array_map('intval', (array) $request->input('ids', [])))), 0, 200);
+        $ids = array_slice(array_values(array_unique(array_map('intval', (array) $request->input('ids', [])))), 0, 200);
 
         abort_unless(in_array($action, ['delete', 'lock', 'unlock', 'revert', 'regenerate'], true), 422, 'Unknown action.');
 
-        $done    = 0;
+        $done = 0;
         $skipped = 0;
 
         foreach ($ids as $id) {
@@ -197,10 +202,11 @@ class TranslationsController extends CpController
                     break;
                 case 'lock':
                     if ($row->effective() === null || $row->effective() === '') {
-                        ++$skipped;
+                        $skipped++;
+
                         continue 2;
                     }
-                    \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations())->where('id', $id)->update(['is_locked' => true, 'updated_at' => now()]);
+                    DB::table(Tables::translations())->where('id', $id)->update(['is_locked' => true, 'updated_at' => now()]);
                     break;
                 case 'unlock':
                     $this->translations->unlock($id);
@@ -210,16 +216,18 @@ class TranslationsController extends CpController
                     break;
                 case 'regenerate':
                     if ($row->is_locked || $row->isManual()) {
-                        ++$skipped;
+                        $skipped++;
+
                         continue 2;
                     }
                     $this->regenerateOne($row);
-                    ++$done;
+                    $done++;
+
                     continue 2;
             }
 
             $this->forget($row);
-            ++$done;
+            $done++;
         }
 
         return response()->json(['done' => $done, 'skipped' => $skipped]);
@@ -227,7 +235,7 @@ class TranslationsController extends CpController
 
     // ------------------------------------------------------------------------------------------
 
-    private function regenerateOne(\CloudCatch\StatamicTranslator\Dto\Translation $row): array
+    private function regenerateOne(Translation $row): array
     {
         $source = (string) $this->sourceOf($row);
 
@@ -239,7 +247,7 @@ class TranslationsController extends CpController
         return $this->presentById($row->id);
     }
 
-    private function find(int $id): \CloudCatch\StatamicTranslator\Dto\Translation
+    private function find(int $id): Translation
     {
         $row = $this->translations->get($id);
 
@@ -248,7 +256,7 @@ class TranslationsController extends CpController
         return $row;
     }
 
-    private function sourceOf(\CloudCatch\StatamicTranslator\Dto\Translation $row): ?string
+    private function sourceOf(Translation $row): ?string
     {
         return $this->segments->find($row->segment_id)?->source_text;
     }
@@ -266,7 +274,7 @@ class TranslationsController extends CpController
         return trim(strip_tags($text));
     }
 
-    private function forget(\CloudCatch\StatamicTranslator\Dto\Translation $row): void
+    private function forget(Translation $row): void
     {
         $this->invalidator->invalidateTranslation($row->locale, $row->source_hash);
     }
@@ -276,8 +284,8 @@ class TranslationsController extends CpController
      */
     private function presentById(int $id): array
     {
-        $row = \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations() . ' as t')
-            ->join(\CloudCatch\StatamicTranslator\Database\Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $row = DB::table(Tables::translations().' as t')
+            ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
             ->where('t.id', $id)
             ->first(['t.*', 's.source_text', 's.source_hash as s_hash', 's.context as s_context', 's.source_locale']);
 
@@ -292,18 +300,18 @@ class TranslationsController extends CpController
         $manual = $row->manual_translation !== null && $row->manual_translation !== '';
 
         return [
-            'id'         => (int) $row->id,
-            'locale'     => (string) $row->locale,
-            'source'     => (string) $row->source_text,
-            'automatic'  => $row->automatic_translation,
-            'manual'     => $row->manual_translation,
-            'effective'  => $manual ? $row->manual_translation : $row->automatic_translation,
-            'status'     => (string) $row->status,
-            'provider'   => (string) $row->provider,
-            'model'      => (string) $row->model,
-            'locked'     => (bool) $row->is_locked,
-            'hasMarkup'  => str_contains((string) $row->source_text, InlineMarkup::ATTRIBUTE),
-            'updatedAt'  => (string) $row->updated_at,
+            'id' => (int) $row->id,
+            'locale' => (string) $row->locale,
+            'source' => (string) $row->source_text,
+            'automatic' => $row->automatic_translation,
+            'manual' => $row->manual_translation,
+            'effective' => $manual ? $row->manual_translation : $row->automatic_translation,
+            'status' => (string) $row->status,
+            'provider' => (string) $row->provider,
+            'model' => (string) $row->model,
+            'locked' => (bool) $row->is_locked,
+            'hasMarkup' => str_contains((string) $row->source_text, InlineMarkup::ATTRIBUTE),
+            'updatedAt' => (string) $row->updated_at,
         ];
     }
 
@@ -313,8 +321,8 @@ class TranslationsController extends CpController
     private function localeOptions(): array
     {
         return array_map(fn (string $code): array => [
-            'code'   => $code,
-            'name'   => Locales::label($code),
+            'code' => $code,
+            'name' => Locales::label($code),
             'native' => Locales::native($code),
         ], $this->config->enabled());
     }

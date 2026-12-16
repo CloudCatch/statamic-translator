@@ -1,23 +1,25 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
 use CloudCatch\StatamicTranslator\Connectors\ConnectorRegistrar;
-use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
 use CloudCatch\StatamicTranslator\Frontend\Flags;
+use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
 use CloudCatch\StatamicTranslator\Frontend\Switcher;
 use CloudCatch\StatamicTranslator\Frontend\SwitcherAssets;
 use CloudCatch\StatamicTranslator\Frontend\SwitcherOptions;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\ProviderAlerts;
 use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
 use CloudCatch\StatamicTranslator\Support\CpAccess;
 use CloudCatch\StatamicTranslator\Support\Locales;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Taxonomy;
 use Statamic\Http\Controllers\CP\CpController;
@@ -55,11 +57,11 @@ class SettingsController extends CpController
         CpAccess::authorize(CpAccess::SETTINGS);
 
         return Inertia::render('translator::Settings/Index', [
-            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
+            'providerAlerts' => app(ProviderAlerts::class)->all(),
             'settings' => $this->settings(),
-            'options'  => $this->options(),
-            'urls'     => [
-                'save'    => cp_route('translator.settings.update'),
+            'options' => $this->options(),
+            'urls' => [
+                'save' => cp_route('translator.settings.update'),
                 'preview' => cp_route('translator.settings.preview'),
             ],
         ]);
@@ -70,7 +72,7 @@ class SettingsController extends CpController
         CpAccess::authorize(CpAccess::SETTINGS);
 
         $submitted = array_intersect_key((array) $request->input('settings', []), array_flip(self::EDITABLE));
-        $before    = $this->config->all();
+        $before = $this->config->all();
 
         $this->config->save($submitted);
 
@@ -79,7 +81,7 @@ class SettingsController extends CpController
         return response()->json([
             'settings' => $this->settings(),
             'warnings' => $this->warnings($submitted, $after),
-            'changed'  => array_keys(array_filter(
+            'changed' => array_keys(array_filter(
                 array_intersect_key($after, $submitted),
                 static fn ($value, $key): bool => $value !== ($before[$key] ?? null),
                 ARRAY_FILTER_USE_BOTH
@@ -95,7 +97,7 @@ class SettingsController extends CpController
         CpAccess::authorize(CpAccess::SETTINGS);
 
         $switcher = app(Switcher::class);
-        $assets   = app(SwitcherAssets::class);
+        $assets = app(SwitcherAssets::class);
 
         $html = $switcher->preview(
             (string) $request->input('layout', 'list'),
@@ -126,11 +128,11 @@ class SettingsController extends CpController
 
         foreach (ConnectorRegistrar::definitions() as $id => $definition) {
             $providers[] = [
-                'id'        => $id,
-                'name'      => $definition['name'],
+                'id' => $id,
+                'name' => $definition['name'],
                 'connected' => $this->credentials->isConnected($id),
-                'env'       => $definition['env'],
-                'url'       => $definition['url'],
+                'env' => $definition['env'],
+                'url' => $definition['url'],
             ];
         }
 
@@ -141,28 +143,28 @@ class SettingsController extends CpController
         }
 
         return [
-            'locales'        => $catalog,
-            'providers'      => $providers,
-            'switcher'       => SwitcherOptions::settingChoices(),
-            'floating'       => ['positions' => FloatingSwitcher::POSITIONS, 'layouts' => FloatingSwitcher::LAYOUTS],
-            'registers'      => LanguageConfigRepository::REGISTERS,
-            'flagRegions'    => $this->flags->shipped(),
-            'rules'          => [
-                'kinds'     => ExcludedPaths::KINDS,
+            'locales' => $catalog,
+            'providers' => $providers,
+            'switcher' => SwitcherOptions::settingChoices(),
+            'floating' => ['positions' => FloatingSwitcher::POSITIONS, 'layouts' => FloatingSwitcher::LAYOUTS],
+            'registers' => LanguageConfigRepository::REGISTERS,
+            'flagRegions' => $this->flags->shipped(),
+            'rules' => [
+                'kinds' => ExcludedPaths::KINDS,
                 'operators' => ExcludedPaths::OPERATORS,
                 'behaviors' => ExcludedPaths::BEHAVIORS,
             ],
-            'collections'    => Collection::all()->map(fn ($c): array => ['handle' => $c->handle(), 'title' => $c->title()])->values(),
-            'taxonomies'     => Taxonomy::all()->map(fn ($t): array => ['handle' => $t->handle(), 'title' => $t->title()])->values(),
-            'environment'    => app()->environment(),
+            'collections' => Collection::all()->map(fn ($c): array => ['handle' => $c->handle(), 'title' => $c->title()])->values(),
+            'taxonomies' => Taxonomy::all()->map(fn ($t): array => ['handle' => $t->handle(), 'title' => $t->title()])->values(),
+            'environment' => app()->environment(),
         ];
     }
 
     /**
      * What the form sent that did not survive, so nobody wonders where their rule went.
      *
-     * @param array<string, mixed> $submitted
-     * @param array<string, mixed> $saved
+     * @param  array<string, mixed>  $submitted
+     * @param  array<string, mixed>  $saved
      * @return string[]
      */
     private function warnings(array $submitted, array $saved): array
@@ -172,7 +174,7 @@ class SettingsController extends CpController
         $dropped = static fn (string $key): int => max(0, count((array) ($submitted[$key] ?? [])) - count((array) ($saved[$key] ?? [])));
 
         if ($dropped('excluded_paths') > 0) {
-            $warnings[] = $dropped('excluded_paths') . ' exclusion rule(s) were not saved: a rule needs a value, and a pattern must be valid and cheap to run.';
+            $warnings[] = $dropped('excluded_paths').' exclusion rule(s) were not saved: a rule needs a value, and a pattern must be valid and cheap to run.';
         }
 
         if ($dropped('slugs') > 0) {
@@ -180,7 +182,7 @@ class SettingsController extends CpController
         }
 
         if ($dropped('glossary') > 0) {
-            $warnings[] = $dropped('glossary') . ' glossary rule(s) were not saved.';
+            $warnings[] = $dropped('glossary').' glossary rule(s) were not saved.';
         }
 
         return $warnings;

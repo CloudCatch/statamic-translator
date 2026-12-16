@@ -1,14 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher;
 use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
 use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
-use Statamic\Facades\StaticCache;
+use Illuminate\Support\Facades\DB;
+use Statamic\StaticCaching\Cacher;
+use Statamic\StaticCaching\DefaultUrlExcluder;
 
 /**
  * Pages cached in one language never leak into another.
@@ -23,7 +27,7 @@ final class StaticCachingTest extends TestCase
 
         $app['config']->set('statamic.static_caching.strategy', 'application');
         $app['config']->set('statamic.static_caching.strategies.application', ['driver' => 'application', 'expiry' => null]);
-        $app['config']->set('statamic.static_caching.exclude', ['class' => \Statamic\StaticCaching\DefaultUrlExcluder::class, 'urls' => []]);
+        $app['config']->set('statamic.static_caching.exclude', ['class' => DefaultUrlExcluder::class, 'urls' => []]);
     }
 
     protected function setUp(): void
@@ -36,12 +40,12 @@ final class StaticCachingTest extends TestCase
 
     private function cachedUrls(): array
     {
-        return app(\Statamic\StaticCaching\Cacher::class)->getUrls()->values()->map(fn ($url) => (string) parse_url($url, PHP_URL_PATH))->sort()->values()->all();
+        return app(Cacher::class)->getUrls()->values()->map(fn ($url) => (string) parse_url($url, PHP_URL_PATH))->sort()->values()->all();
     }
 
     public function test_the_cacher_is_ours(): void
     {
-        $this->assertInstanceOf(LanguageAwareApplicationCacher::class, app(\Statamic\StaticCaching\Cacher::class));
+        $this->assertInstanceOf(LanguageAwareApplicationCacher::class, app(Cacher::class));
     }
 
     public function test_each_language_is_cached_under_its_own_address(): void
@@ -67,8 +71,8 @@ final class StaticCachingTest extends TestCase
         $this->get('/es/about');
         $calls = $this->provider->batch_calls;
         $queries = 0;
-        \Illuminate\Support\Facades\DB::listen(function () use (&$queries): void {
-            ++$queries;
+        DB::listen(function () use (&$queries): void {
+            $queries++;
         });
 
         $this->get('/es/about')->assertSee('[es] About us', false);
@@ -92,7 +96,7 @@ final class StaticCachingTest extends TestCase
         $this->get('/fr/about');
         $this->assertCount(3, $this->cachedUrls());
 
-        app(\Statamic\StaticCaching\Cacher::class)->invalidateUrl('/about');
+        app(Cacher::class)->invalidateUrl('/about');
 
         $this->assertSame([], $this->cachedUrls());
     }
@@ -106,7 +110,7 @@ final class StaticCachingTest extends TestCase
         $this->get('/es/contacto');
         $this->assertSame(['/contact', '/es/contacto'], $this->cachedUrls());
 
-        app(\Statamic\StaticCaching\Cacher::class)->invalidateUrl('/contact');
+        app(Cacher::class)->invalidateUrl('/contact');
 
         $this->assertSame([], $this->cachedUrls());
     }
@@ -125,8 +129,8 @@ final class StaticCachingTest extends TestCase
     public function test_a_correction_in_the_control_panel_shows_on_the_cached_page(): void
     {
         $this->get('/es/about')->assertSee('[es] About us', false);
-        $id = (int) \Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::translations() . ' as t')
-            ->join(\CloudCatch\StatamicTranslator\Database\Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $id = (int) DB::table(Tables::translations().' as t')
+            ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
             ->where('s.source_text', 'About us')->value('t.id');
 
         $this->actAsSuper();

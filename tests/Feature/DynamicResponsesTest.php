@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 
 /**
  * JSON an API or script fetches is read in the language of the page that asked.
@@ -15,10 +17,10 @@ final class DynamicResponsesTest extends TestCase
     {
         $router->get('/feed/things', fn () => response()->json([
             'data' => [[
-                'title'  => 'Hello world',
-                'slug'   => 'hello-world',
+                'title' => 'Hello world',
+                'slug' => 'hello-world',
                 'status' => 'published',
-                'url'    => '/about',
+                'url' => '/about',
                 'author' => ['name' => 'Bill Smith'],
                 'content' => '<p>Some copy</p>',
             ]],
@@ -40,7 +42,7 @@ final class DynamicResponsesTest extends TestCase
     private function warm(): void
     {
         // Memory is filled by rendering, so the JSON can be answered without a provider.
-        $service = app(\CloudCatch\StatamicTranslator\Translation\TranslationService::class);
+        $service = app(TranslationService::class);
         $service->translateStrings(['Hello world'], 'es');
         $service->translateHtml('<p>Some copy</p>', 'es');
     }
@@ -49,7 +51,6 @@ final class DynamicResponsesTest extends TestCase
     {
         Options::set(['dynamic' => false]);
 
-        
         $this->withHeaders(['X-Translator-Locale' => 'es'])->getJson('/feed/things')->assertJsonPath('data.0.title', 'Hello world');
     }
 

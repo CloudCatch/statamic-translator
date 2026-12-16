@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
@@ -19,22 +20,30 @@ final class RequestContext
     private array $enabled = [];
 
     private ?string $currentLocale = null;
+
     private ?LanguageVersion $version = null;
+
     private bool $translateOutput = false;
+
     private bool $hideSwitcher = false;
+
     private bool $sourceText = false;
+
     private string $originalPath = '/';
+
     private string $sourceUrl = '';
+
     private string $ownUrl = '';
+
     private bool $handwritten = false;
 
     /**
-     * @param string[] $enabled
+     * @param  string[]  $enabled
      */
     public function configure(string $source, array $enabled): void
     {
         $this->sourceLocale = $source;
-        $this->enabled      = $enabled;
+        $this->enabled = $enabled;
     }
 
     public function source(): string
@@ -174,14 +183,14 @@ final class RequestContext
 
     public function reset(): void
     {
-        $this->handwritten     = false;
-        $this->ownUrl          = '';
-        $this->sourceUrl       = '';
-        $this->currentLocale   = null;
-        $this->version         = null;
+        $this->handwritten = false;
+        $this->ownUrl = '';
+        $this->sourceUrl = '';
+        $this->currentLocale = null;
+        $this->version = null;
         $this->translateOutput = false;
-        $this->hideSwitcher    = false;
-        $this->sourceText      = false;
-        $this->originalPath    = '/';
+        $this->hideSwitcher = false;
+        $this->sourceText = false;
+        $this->originalPath = '/';
     }
 }

@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\SEO;
 
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\HTML\HtmlProcessor;
+use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
 use CloudCatch\StatamicTranslator\Routing\Router;
@@ -20,7 +22,7 @@ use Statamic\Contracts\Taxonomies\Term;
  * the browser-translation opt-out.
  *
  * Statamic has already rendered the page when this runs, so it works on the finished
- * document. The canonical URL is corrected by {@see \CloudCatch\StatamicTranslator\HTML\LinkRewriter},
+ * document. The canonical URL is corrected by {@see LinkRewriter},
  * which moves every page address in the head along with the ones in the body.
  */
 final class SeoManager
@@ -31,8 +33,7 @@ final class SeoManager
         private readonly LanguageConfigRepository $config,
         private readonly ExcludedPaths $excluded,
         private readonly SubjectResolver $resolver
-    ) {
-    }
+    ) {}
 
     /**
      * Add the language signals to a finished document.
@@ -50,14 +51,14 @@ final class SeoManager
         }
 
         $translated = $this->context->isTranslated();
-        $hreflang   = $this->hreflangMarkup();
-        $optOut     = $translated && $this->skipBrowserTranslation() ? '<meta name="google" content="notranslate" />' . "\n" : '';
+        $hreflang = $this->hreflangMarkup();
+        $optOut = $translated && $this->skipBrowserTranslation() ? '<meta name="google" content="notranslate" />'."\n" : '';
 
-        $processor  = new HtmlProcessor($html);
-        $sawHtml    = false;
+        $processor = new HtmlProcessor($html);
+        $sawHtml = false;
         $hasHreflang = false;
-        $headEnd    = false;
-        $bodyDone   = $bodyExtra === '';
+        $headEnd = false;
+        $bodyDone = $bodyExtra === '';
 
         while ($processor->nextToken()) {
             if ($processor->tokenType() !== HtmlProcessor::TAG) {
@@ -69,7 +70,7 @@ final class SeoManager
             if ($processor->isTagCloser()) {
                 if ($tag === 'HEAD' && ! $headEnd) {
                     $headEnd = true;
-                    $insert  = ($hasHreflang ? '' : $hreflang) . $optOut . $headExtra;
+                    $insert = ($hasHreflang ? '' : $hreflang).$optOut.$headExtra;
 
                     if ($insert !== '') {
                         $processor->insertBefore($insert);
@@ -124,8 +125,8 @@ final class SeoManager
         }
 
         $processor = new HtmlProcessor($html);
-        $headDone  = $headExtra === '';
-        $bodyDone  = $bodyExtra === '';
+        $headDone = $headExtra === '';
+        $bodyDone = $bodyExtra === '';
 
         while ($processor->nextToken() && ! ($headDone && $bodyDone)) {
             if ($processor->tokenType() !== HtmlProcessor::TAG || ! $processor->isTagCloser()) {
@@ -168,18 +169,18 @@ final class SeoManager
      */
     private function hreflangMarkup(): string
     {
-        $source    = $this->config->source();
+        $source = $this->config->source();
         $sourceUrl = $this->pageUrl();
 
         if ($sourceUrl === '') {
             return '';
         }
 
-        $data       = $this->resolver->dataFor($sourceUrl);
-        $objectId   = $data === null ? '' : (string) $data->id();
+        $data = $this->resolver->dataFor($sourceUrl);
+        $objectId = $data === null ? '' : (string) $data->id();
         $objectType = $data instanceof Term ? SlugIndexRepository::TYPE_TERM : SlugIndexRepository::TYPE_ENTRY;
-        $subject    = $this->excluded->subjectFromRequest($sourceUrl);
-        $links      = [$source => $sourceUrl];
+        $subject = $this->excluded->subjectFromRequest($sourceUrl);
+        $links = [$source => $sourceUrl];
 
         // A rule that only leaves the page untranslated, or redirects it, is not skipped: both of
         // those URLs answer, and an alternate may point at a page in another language or at a
@@ -201,14 +202,14 @@ final class SeoManager
 
         foreach ($links as $locale => $url) {
             $out .= sprintf(
-                '<link rel="alternate" hreflang="%s" href="%s" />' . "\n",
+                '<link rel="alternate" hreflang="%s" href="%s" />'."\n",
                 Escape::attr(Locales::bcp47((string) $locale)),
                 Escape::url($url)
             );
         }
 
         // x-default points at the source language.
-        return $out . sprintf('<link rel="alternate" hreflang="x-default" href="%s" />' . "\n", Escape::url($sourceUrl));
+        return $out.sprintf('<link rel="alternate" hreflang="x-default" href="%s" />'."\n", Escape::url($sourceUrl));
     }
 
     /**

@@ -1,9 +1,11 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tags;
 
 use CloudCatch\StatamicTranslator\Frontend\Switcher;
+use CloudCatch\StatamicTranslator\HTML\AutoRegions;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
@@ -47,7 +49,7 @@ class Translator extends Tags
             return $content;
         }
 
-        return \CloudCatch\StatamicTranslator\HTML\AutoRegions::OPEN . $content . \CloudCatch\StatamicTranslator\HTML\AutoRegions::CLOSE;
+        return AutoRegions::OPEN.$content.AutoRegions::CLOSE;
     }
 
     /**
@@ -130,12 +132,12 @@ class Translator extends Tags
     private function overrides(): array
     {
         $map = [
-            'layout'         => 'layout',
-            'labels'         => 'labelStyle',
-            'flags'          => 'flags',
-            'flag_shape'     => 'flagShape',
-            'hide_current'   => 'hideCurrent',
-            'landmark'       => 'showLandmark',
+            'layout' => 'layout',
+            'labels' => 'labelStyle',
+            'flags' => 'flags',
+            'flag_shape' => 'flagShape',
+            'hide_current' => 'hideCurrent',
+            'landmark' => 'showLandmark',
             'landmark_label' => 'landmarkLabel',
         ];
 

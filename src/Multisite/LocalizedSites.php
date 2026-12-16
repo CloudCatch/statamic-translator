@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Multisite;
@@ -6,6 +7,7 @@ namespace CloudCatch\StatamicTranslator\Multisite;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use Statamic\Contracts\Entries\Entry;
+use Statamic\Facades\Data;
 use Statamic\Facades\Site;
 use Statamic\Sites\Site as StatamicSite;
 
@@ -54,8 +56,8 @@ final class LocalizedSites
         /**
          * Filter the Statamic site that holds a language's own pages.
          *
-         * @param StatamicSite|null $site   The site found by matching locales, or null.
-         * @param string            $locale The language.
+         * @param  StatamicSite|null  $site  The site found by matching locales, or null.
+         * @param  string  $locale  The language.
          */
         $found = Hooks::filter('translator_site_for_locale', $found, $locale);
 
@@ -107,7 +109,7 @@ final class LocalizedSites
      * Spanish all the same. Null for the default site, for a site no language belongs to, and for a
      * request that is not an entry.
      *
-     * @param string[] $locales Enabled languages.
+     * @param  string[]  $locales  Enabled languages.
      * @return array{locale:string, entry:Entry}|null
      */
     public function forRequest(string $url, array $locales): ?array
@@ -132,7 +134,7 @@ final class LocalizedSites
             return null;
         }
 
-        $entry = \Statamic\Facades\Data::findByRequestUrl($url);
+        $entry = Data::findByRequestUrl($url);
 
         if (! $entry instanceof Entry || $entry->locale() !== $site->handle()) {
             return null;
@@ -144,7 +146,7 @@ final class LocalizedSites
     /**
      * The language a Statamic site holds the pages of, or an empty string for a site that is none of them.
      *
-     * @param string[] $locales
+     * @param  string[]  $locales
      */
     public function languageFor(string $siteHandle, array $locales): string
     {
@@ -160,7 +162,7 @@ final class LocalizedSites
     /**
      * Languages that have a Statamic site of their own, keyed by language.
      *
-     * @param string[] $locales
+     * @param  string[]  $locales
      * @return array<string, string> Language => site handle.
      */
     public function mapping(array $locales): array

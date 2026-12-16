@@ -1,11 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Database;
 
-use Illuminate\Support\Facades\DB;
 use CloudCatch\StatamicTranslator\Dto\Translation;
 use CloudCatch\StatamicTranslator\Dto\TranslationStatus;
+use Illuminate\Database\Query\Builder;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Stored translations, automatic and manual.
@@ -23,10 +25,10 @@ final class TranslationRepository
 
     /** Columns a listing may be ordered by. A request names a key, never an expression. */
     private const SORTABLE = [
-        'updated_at'  => 't.updated_at',
+        'updated_at' => 't.updated_at',
         'source_text' => 's.source_text',
-        'locale'      => 't.locale',
-        'status'      => 't.status',
+        'locale' => 't.locale',
+        'status' => 't.status',
     ];
 
     private const CHUNK = 200;
@@ -34,7 +36,7 @@ final class TranslationRepository
     /**
      * Load translations for a locale, keyed by the source hash they translate.
      *
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      * @return array<string, Translation>
      */
     public function getEffectiveMap(string $locale, array $hashes): array
@@ -48,8 +50,8 @@ final class TranslationRepository
         $map = [];
 
         foreach (array_chunk($hashes, 500) as $chunk) {
-            $rows = DB::table(Tables::translations() . ' as t')
-                ->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+            $rows = DB::table(Tables::translations().' as t')
+                ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
                 ->where('t.locale', $locale)
                 ->whereIn('s.source_hash', $chunk)
                 ->get(['t.*', 's.source_hash as s_hash']);
@@ -64,8 +66,8 @@ final class TranslationRepository
 
     public function find(int $segmentId, string $locale): ?Translation
     {
-        $row = DB::table(Tables::translations() . ' as t')
-            ->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $row = DB::table(Tables::translations().' as t')
+            ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
             ->where('t.segment_id', $segmentId)
             ->where('t.locale', $locale)
             ->first(['t.*', 's.source_hash as s_hash']);
@@ -75,8 +77,8 @@ final class TranslationRepository
 
     public function get(int $id): ?Translation
     {
-        $row = DB::table(Tables::translations() . ' as t')
-            ->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+        $row = DB::table(Tables::translations().' as t')
+            ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
             ->where('t.id', $id)
             ->first(['t.*', 's.source_hash as s_hash']);
 
@@ -86,7 +88,7 @@ final class TranslationRepository
     /**
      * Store machine translations without touching human work.
      *
-     * @param array<int, array{text:string, provider:string, model:string, source_hash:string}> $rows Keyed by segment id.
+     * @param  array<int, array{text:string, provider:string, model:string, source_hash:string}>  $rows  Keyed by segment id.
      */
     public function saveAutomaticMany(string $locale, array $rows): void
     {
@@ -111,16 +113,16 @@ final class TranslationRepository
 
                     if ($current === null) {
                         $insert[] = [
-                            'segment_id'                 => $segmentId,
-                            'locale'                     => $locale,
-                            'automatic_translation'      => $row['text'],
-                            'status'                     => TranslationStatus::Translated->value,
-                            'provider'                   => $row['provider'],
-                            'model'                      => $row['model'],
+                            'segment_id' => $segmentId,
+                            'locale' => $locale,
+                            'automatic_translation' => $row['text'],
+                            'status' => TranslationStatus::Translated->value,
+                            'provider' => $row['provider'],
+                            'model' => $row['model'],
                             'source_hash_at_translation' => $row['source_hash'],
-                            'is_locked'                  => false,
-                            'created_at'                 => $now,
-                            'updated_at'                 => $now,
+                            'is_locked' => false,
+                            'created_at' => $now,
+                            'updated_at' => $now,
                         ];
 
                         continue;
@@ -132,12 +134,12 @@ final class TranslationRepository
                     }
 
                     DB::table(Tables::translations())->where('id', $current->id)->update([
-                        'automatic_translation'      => $row['text'],
-                        'status'                     => TranslationStatus::Translated->value,
-                        'provider'                   => $row['provider'],
-                        'model'                      => $row['model'],
+                        'automatic_translation' => $row['text'],
+                        'status' => TranslationStatus::Translated->value,
+                        'provider' => $row['provider'],
+                        'model' => $row['model'],
                         'source_hash_at_translation' => $row['source_hash'],
-                        'updated_at'                 => $now,
+                        'updated_at' => $now,
                     ]);
                 }
 
@@ -151,7 +153,7 @@ final class TranslationRepository
     /**
      * Record that a segment could not be translated, without disturbing existing work.
      *
-     * @param array<int, string> $rows Segment id => source hash.
+     * @param  array<int, string>  $rows  Segment id => source hash.
      */
     public function markFailedMany(string $locale, array $rows): void
     {
@@ -176,13 +178,13 @@ final class TranslationRepository
                 }
 
                 $insert[] = [
-                    'segment_id'                 => $segmentId,
-                    'locale'                     => $locale,
-                    'status'                     => TranslationStatus::Failed->value,
+                    'segment_id' => $segmentId,
+                    'locale' => $locale,
+                    'status' => TranslationStatus::Failed->value,
                     'source_hash_at_translation' => $hash,
-                    'is_locked'                  => false,
-                    'created_at'                 => $now,
-                    'updated_at'                 => $now,
+                    'is_locked' => false,
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
             }
 
@@ -199,9 +201,9 @@ final class TranslationRepository
     {
         DB::table(Tables::translations())->where('id', $id)->update([
             'manual_translation' => $text,
-            'status'             => TranslationStatus::Manual->value,
-            'is_locked'          => true,
-            'updated_at'         => now(),
+            'status' => TranslationStatus::Manual->value,
+            'is_locked' => true,
+            'updated_at' => now(),
         ]);
     }
 
@@ -217,9 +219,9 @@ final class TranslationRepository
     {
         DB::table(Tables::translations())->where('id', $id)->update([
             'manual_translation' => null,
-            'is_locked'          => false,
-            'status'             => TranslationStatus::Translated->value,
-            'updated_at'         => now(),
+            'is_locked' => false,
+            'status' => TranslationStatus::Translated->value,
+            'updated_at' => now(),
         ]);
     }
 
@@ -244,12 +246,12 @@ final class TranslationRepository
     /**
      * Translations joined with their source text, for a listing.
      *
-     * @param array{locale?:string, status?:string, search?:string, manual?:string, human?:bool, orderby?:string, order?:string} $filters
+     * @param  array{locale?:string, status?:string, search?:string, manual?:string, human?:bool, orderby?:string, order?:string}  $filters
      * @return array<int, object>
      */
     public function browse(array $filters, int $limit, int $offset): array
     {
-        $column    = self::SORTABLE[$filters['orderby'] ?? ''] ?? self::SORTABLE['updated_at'];
+        $column = self::SORTABLE[$filters['orderby'] ?? ''] ?? self::SORTABLE['updated_at'];
         $direction = strtoupper((string) ($filters['order'] ?? '')) === 'ASC' ? 'asc' : 'desc';
 
         return $this->filtered($filters)
@@ -264,7 +266,7 @@ final class TranslationRepository
     /**
      * How many translations match a set of filters.
      *
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      */
     public function count(array $filters): int
     {
@@ -275,7 +277,7 @@ final class TranslationRepository
      * One page of translations in id order, for an export. Keyset paged so a long walk never
      * makes the database count past every row it has already handed over.
      *
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      * @return array<int, object>
      */
     public function exportBatch(array $filters, int $afterId, int $limit): array
@@ -289,7 +291,7 @@ final class TranslationRepository
     }
 
     /**
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      * @return Translation[]
      */
     public function findMany(string $locale, array $hashes): array
@@ -301,8 +303,8 @@ final class TranslationRepository
         $out = [];
 
         foreach (array_chunk(array_values($hashes), 500) as $chunk) {
-            $rows = DB::table(Tables::translations() . ' as t')
-                ->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id')
+            $rows = DB::table(Tables::translations().' as t')
+                ->join(Tables::segments().' as s', 's.id', '=', 't.segment_id')
                 ->where('t.locale', $locale)
                 ->whereIn('s.source_hash', $chunk)
                 ->get(['t.*', 's.source_hash as s_hash']);
@@ -322,7 +324,7 @@ final class TranslationRepository
      * to say afterwards what it did: a count of rows it left alone because somebody had translated
      * them by hand is the difference between a report and a shrug.
      *
-     * @param array<int, array{automatic:?string, manual:?string, status:string, provider:string, model:string, is_locked:bool, source_hash:string}> $rows Keyed by segment id.
+     * @param  array<int, array{automatic:?string, manual:?string, status:string, provider:string, model:string, is_locked:bool, source_hash:string}>  $rows  Keyed by segment id.
      * @return array{created:int, updated:int, skipped:int}
      */
     public function importMany(string $locale, array $rows, string $strategy = self::FILL): array
@@ -334,7 +336,7 @@ final class TranslationRepository
         }
 
         $protected = $this->protectionMap($locale, array_keys($rows));
-        $now       = now();
+        $now = now();
 
         DB::transaction(function () use ($rows, $protected, $strategy, $locale, $now, &$report): void {
             foreach ($rows as $segmentId => $row) {
@@ -342,40 +344,42 @@ final class TranslationRepository
 
                 if (isset($protected[$segmentId])) {
                     if ($strategy !== self::OVERWRITE && $protected[$segmentId]) {
-                        ++$report['skipped'];
+                        $report['skipped']++;
+
                         continue;
                     }
 
                     DB::table(Tables::translations())->where('segment_id', $segmentId)->where('locale', $locale)->update([
-                        'automatic_translation'      => $row['automatic'],
-                        'manual_translation'         => $row['manual'],
-                        'status'                     => $row['status'],
-                        'provider'                   => $row['provider'],
-                        'model'                      => $row['model'],
+                        'automatic_translation' => $row['automatic'],
+                        'manual_translation' => $row['manual'],
+                        'status' => $row['status'],
+                        'provider' => $row['provider'],
+                        'model' => $row['model'],
                         'source_hash_at_translation' => $row['source_hash'],
-                        'is_locked'                  => $row['is_locked'],
-                        'updated_at'                 => $now,
+                        'is_locked' => $row['is_locked'],
+                        'updated_at' => $now,
                     ]);
 
-                    ++$report['updated'];
+                    $report['updated']++;
+
                     continue;
                 }
 
                 DB::table(Tables::translations())->insert([
-                    'segment_id'                 => $segmentId,
-                    'locale'                     => $locale,
-                    'automatic_translation'      => $row['automatic'],
-                    'manual_translation'         => $row['manual'],
-                    'status'                     => $row['status'],
-                    'provider'                   => $row['provider'],
-                    'model'                      => $row['model'],
+                    'segment_id' => $segmentId,
+                    'locale' => $locale,
+                    'automatic_translation' => $row['automatic'],
+                    'manual_translation' => $row['manual'],
+                    'status' => $row['status'],
+                    'provider' => $row['provider'],
+                    'model' => $row['model'],
                     'source_hash_at_translation' => $row['source_hash'],
-                    'is_locked'                  => $row['is_locked'],
-                    'created_at'                 => $now,
-                    'updated_at'                 => $now,
+                    'is_locked' => $row['is_locked'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ]);
 
-                ++$report['created'];
+                $report['created']++;
             }
         });
 
@@ -392,7 +396,7 @@ final class TranslationRepository
      */
     public function moveTranslations(int $fromSegmentId, int $toSegmentId): array
     {
-        $have  = DB::table(Tables::translations())->where('segment_id', $toSegmentId)->pluck('locale')->all();
+        $have = DB::table(Tables::translations())->where('segment_id', $toSegmentId)->pluck('locale')->all();
         $moved = DB::table(Tables::translations())
             ->where('segment_id', $fromSegmentId)
             ->whereNotIn('locale', $have === [] ? [''] : $have)
@@ -434,13 +438,13 @@ final class TranslationRepository
     /**
      * Which of these segments already hold work an import must not overwrite.
      *
-     * @param int[] $segmentIds
+     * @param  int[]  $segmentIds
      * @return array<int, bool> Segment id => whether the row is locked or manual.
      */
     private function protectionMap(string $locale, array $segmentIds): array
     {
         $segmentIds = array_values(array_unique(array_map('intval', $segmentIds)));
-        $map        = [];
+        $map = [];
 
         foreach (array_chunk($segmentIds, 500) as $chunk) {
             $rows = DB::table(Tables::translations())
@@ -459,11 +463,11 @@ final class TranslationRepository
     /**
      * The shared query for browsing, counting and exporting.
      *
-     * @param array<string, mixed> $filters
+     * @param  array<string, mixed>  $filters
      */
-    private function filtered(array $filters): \Illuminate\Database\Query\Builder
+    private function filtered(array $filters): Builder
     {
-        $query = DB::table(Tables::translations() . ' as t')->join(Tables::segments() . ' as s', 's.id', '=', 't.segment_id');
+        $query = DB::table(Tables::translations().' as t')->join(Tables::segments().' as s', 's.id', '=', 't.segment_id');
 
         if (! empty($filters['locale'])) {
             $query->where('t.locale', $filters['locale']);
@@ -492,7 +496,7 @@ final class TranslationRepository
 
         if (! empty($filters['search'])) {
             // `!` is the escape character: unlike a backslash it means the same thing to every database.
-            $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string) $filters['search']) . '%';
+            $like = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], (string) $filters['search']).'%';
 
             $query->where(fn ($q) => $q
                 ->whereRaw("s.source_text like ? escape '!'", [$like])

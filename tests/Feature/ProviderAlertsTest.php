@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
@@ -13,8 +14,8 @@ final class ProviderAlertsTest extends TestCase
     public function test_a_rejected_key_or_spent_quota_is_reported_but_an_outage_is_not(): void
     {
         $provider = $this->useMockProvider();
-        $id       = $provider->getId();
-        $circuit  = app(ProviderCircuit::class);
+        $id = $provider->getId();
+        $circuit = app(ProviderCircuit::class);
 
         $this->assertSame([], app(ProviderAlerts::class)->all());
 
@@ -35,11 +36,11 @@ final class ProviderAlertsTest extends TestCase
     {
         $id = $this->useMockProvider()->getId();
 
-        config(['translator.providers.' . $id . '.api_key' => 'old']);
+        config(['translator.providers.'.$id.'.api_key' => 'old']);
         app(ProviderCircuit::class)->trip($id, ProviderError::AUTH);
         $this->assertTrue(app(ProviderCircuit::class)->isOpen($id));
 
-        config(['translator.providers.' . $id . '.api_key' => 'new']);
+        config(['translator.providers.'.$id.'.api_key' => 'new']);
         $this->assertFalse(app(ProviderCircuit::class)->isOpen($id));
     }
 }

@@ -1,15 +1,17 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\SEO;
 
-use DOMDocument;
-use DOMElement;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
 use CloudCatch\StatamicTranslator\Routing\Router;
 use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
 use CloudCatch\StatamicTranslator\Support\Locales;
+use DOMDocument;
+use DOMElement;
+use Statamic\Contracts\Taxonomies\Term;
 
 /**
  * Tells search engines about every language of every page in a sitemap.
@@ -21,15 +23,15 @@ use CloudCatch\StatamicTranslator\Support\Locales;
 final class SitemapLocalizer
 {
     private const SITEMAP_NS = 'http://www.sitemaps.org/schemas/sitemap/0.9';
-    private const XHTML_NS   = 'http://www.w3.org/1999/xhtml';
+
+    private const XHTML_NS = 'http://www.w3.org/1999/xhtml';
 
     public function __construct(
         private readonly LanguageConfigRepository $config,
         private readonly Router $router,
         private readonly ExcludedPaths $excluded,
         private readonly SubjectResolver $resolver
-    ) {
-    }
+    ) {}
 
     public static function isSitemapPath(string $path): bool
     {
@@ -46,7 +48,7 @@ final class SitemapLocalizer
 
         $doc = new DOMDocument('1.0', 'UTF-8');
         $doc->preserveWhiteSpace = false;
-        $doc->formatOutput       = true;
+        $doc->formatOutput = true;
 
         if (! @$doc->loadXML($xml)) {
             return $xml;
@@ -61,7 +63,7 @@ final class SitemapLocalizer
         $root->setAttributeNS('http://www.w3.org/2000/xmlns/', 'xmlns:xhtml', self::XHTML_NS);
 
         $source = $this->config->source();
-        $urls   = [];
+        $urls = [];
 
         foreach ($root->getElementsByTagNameNS(self::SITEMAP_NS, 'url') as $url) {
             $urls[] = $url;
@@ -75,15 +77,15 @@ final class SitemapLocalizer
             }
 
             $address = trim($loc->textContent);
-            $data    = $this->resolver->dataFor($address);
-            $links   = [$source => $address];
+            $data = $this->resolver->dataFor($address);
+            $links = [$source => $address];
 
             foreach ($locales as $locale) {
                 if ($this->excluded->serves404($address, $locale)) {
                     continue;
                 }
 
-                $links[$locale] = $this->router->translatedUrl($address, $locale, $data === null ? '' : (string) $data->id(), $data instanceof \Statamic\Contracts\Taxonomies\Term ? 'term' : 'entry');
+                $links[$locale] = $this->router->translatedUrl($address, $locale, $data === null ? '' : (string) $data->id(), $data instanceof Term ? 'term' : 'entry');
             }
 
             $this->addAlternates($doc, $url, $links, $address);
@@ -105,7 +107,7 @@ final class SitemapLocalizer
     }
 
     /**
-     * @param array<string, string> $links Locale => address.
+     * @param  array<string, string>  $links  Locale => address.
      */
     private function addAlternates(DOMDocument $doc, DOMElement $url, array $links, string $default): void
     {

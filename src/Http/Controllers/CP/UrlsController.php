@@ -1,18 +1,22 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
+use CloudCatch\StatamicTranslator\Database\PageModeRepository;
+use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Language\SlugService;
+use CloudCatch\StatamicTranslator\Providers\ProviderAlerts;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\Support\Locales;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
-use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
-use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
-use CloudCatch\StatamicTranslator\Language\SlugService;
-use CloudCatch\StatamicTranslator\Support\CpAccess;
-use CloudCatch\StatamicTranslator\Support\Locales;
-use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Taxonomy;
@@ -32,7 +36,7 @@ class UrlsController extends CpController
         private readonly SlugIndexRepository $index,
         private readonly LanguageConfigRepository $config,
         private readonly TranslationService $translator,
-        private readonly \CloudCatch\StatamicTranslator\Database\PageModeRepository $modes
+        private readonly PageModeRepository $modes
     ) {
         parent::__construct($request);
     }
@@ -42,18 +46,18 @@ class UrlsController extends CpController
         CpAccess::authorize(CpAccess::SLUGS);
 
         return Inertia::render('translator::Urls/Index', [
-            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
-            'locales'     => array_map(fn (string $code): array => [
-                'code'   => $code,
-                'name'   => Locales::label($code),
+            'providerAlerts' => app(ProviderAlerts::class)->all(),
+            'locales' => array_map(fn (string $code): array => [
+                'code' => $code,
+                'name' => Locales::label($code),
                 'native' => Locales::native($code),
                 'prefix' => $this->prefixFor($code),
             ], $this->config->enabled()),
             'collections' => Collection::all()->map(fn ($c): array => ['handle' => $c->handle(), 'title' => $c->title()])->values(),
-            'taxonomies'  => Taxonomy::all()->map(fn ($t): array => ['handle' => $t->handle(), 'title' => $t->title()])->values(),
-            'urls'        => [
-                'list'    => cp_route('translator.urls.list'),
-                'item'    => cp_route('translator.urls.update', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
+            'taxonomies' => Taxonomy::all()->map(fn ($t): array => ['handle' => $t->handle(), 'title' => $t->title()])->values(),
+            'urls' => [
+                'list' => cp_route('translator.urls.list'),
+                'item' => cp_route('translator.urls.update', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
                 'availability' => cp_route('translator.urls.availability', ['type' => '__TYPE__', 'id' => '__ID__', 'locale' => '__LOCALE__']),
                 'suggest' => cp_route('translator.urls.suggest'),
             ],
@@ -67,21 +71,21 @@ class UrlsController extends CpController
     {
         CpAccess::authorize(CpAccess::SLUGS);
 
-        $type   = $request->query('type') === 'term' ? 'term' : 'entry';
+        $type = $request->query('type') === 'term' ? 'term' : 'entry';
         $search = mb_strtolower(trim((string) $request->query('search', '')));
         $source = (string) $request->query('source', '');
-        $page   = max(1, (int) $request->query('page', 1));
+        $page = max(1, (int) $request->query('page', 1));
 
         $items = $type === 'term' ? $this->terms($source) : $this->entries($source);
 
         if ($search !== '') {
-            $items = $items->filter(fn (array $item): bool => str_contains(mb_strtolower($item['title'] . ' ' . $item['slug']), $search));
+            $items = $items->filter(fn (array $item): bool => str_contains(mb_strtolower($item['title'].' '.$item['slug']), $search));
         }
 
         $total = $items->count();
         $slice = $items->forPage($page, self::PER_PAGE)->values();
 
-        $known    = [];
+        $known = [];
         $disabled = $this->modes->disabledForMany($type, $slice->pluck('id')->all());
 
         foreach ($slice as $item) {
@@ -91,7 +95,7 @@ class UrlsController extends CpController
         return response()->json([
             'data' => $slice->map(fn (array $item): array => $item + [
                 'translated' => (object) ($known[$item['id']] ?? []),
-                'disabled'   => $disabled[$item['id']] ?? [],
+                'disabled' => $disabled[$item['id']] ?? [],
             ])->all(),
             'meta' => ['total' => $total, 'page' => $page, 'perPage' => self::PER_PAGE, 'lastPage' => max(1, (int) ceil($total / self::PER_PAGE))],
         ]);
@@ -109,7 +113,7 @@ class UrlsController extends CpController
 
         $stored = $this->slugs->set($object, $locale, (string) $request->input('slug', ''));
 
-        return response()->json(['slug' => $stored, 'url' => $stored === '' ? null : $this->prefixFor($locale) . '/' . $stored]);
+        return response()->json(['slug' => $stored, 'url' => $stored === '' ? null : $this->prefixFor($locale).'/'.$stored]);
     }
 
     /**
@@ -144,7 +148,7 @@ class UrlsController extends CpController
         CpAccess::authorize(CpAccess::SLUGS);
 
         $locale = (string) $request->input('locale');
-        $items  = array_slice((array) $request->input('items', []), 0, 50);
+        $items = array_slice((array) $request->input('items', []), 0, 50);
 
         abort_unless($this->config->isEnabled($locale), 422, 'That language is not one the site is translated into.');
 
@@ -157,7 +161,7 @@ class UrlsController extends CpController
         }
 
         $translated = $this->translator->translateStrings(array_values($phrases), $locale);
-        $out        = [];
+        $out = [];
 
         foreach ($phrases as $id => $phrase) {
             $slug = isset($translated[$phrase]) ? SlugService::fromText($translated[$phrase]) : '';
@@ -172,7 +176,7 @@ class UrlsController extends CpController
 
     private function prefixFor(string $locale): string
     {
-        return '/' . app(\CloudCatch\StatamicTranslator\Routing\Router::class)->slugs()->slug($locale);
+        return '/'.app(Router::class)->slugs()->slug($locale);
     }
 
     /**
@@ -189,11 +193,11 @@ class UrlsController extends CpController
         return $query->get()
             ->filter(fn ($entry): bool => $entry->url() !== null)
             ->map(fn ($entry): array => [
-                'id'         => (string) $entry->id(),
-                'title'      => (string) ($entry->get('title') ?? $entry->slug()),
-                'slug'       => (string) $entry->slug(),
-                'url'        => (string) $entry->url(),
-                'group'      => (string) $entry->collectionHandle(),
+                'id' => (string) $entry->id(),
+                'title' => (string) ($entry->get('title') ?? $entry->slug()),
+                'slug' => (string) $entry->slug(),
+                'url' => (string) $entry->url(),
+                'group' => (string) $entry->collectionHandle(),
             ])
             ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
             ->values();
@@ -212,10 +216,10 @@ class UrlsController extends CpController
 
         return $query->get()
             ->map(fn ($term): array => [
-                'id'    => (string) $term->id(),
+                'id' => (string) $term->id(),
                 'title' => (string) $term->title(),
-                'slug'  => (string) $term->slug(),
-                'url'   => (string) ($term->url() ?? ''),
+                'slug' => (string) $term->slug(),
+                'url' => (string) ($term->url() ?? ''),
                 'group' => (string) $term->taxonomyHandle(),
             ])
             ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)

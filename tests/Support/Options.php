@@ -1,7 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Support;
+
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 
 /**
  * Sets the addon's settings for a test, the way a site's config file would.
@@ -9,7 +12,7 @@ namespace CloudCatch\StatamicTranslator\Tests\Support;
 final class Options
 {
     /**
-     * @param array<string, mixed> $values Setting key => value.
+     * @param  array<string, mixed>  $values  Setting key => value.
      */
     public static function set(array $values): void
     {
@@ -22,6 +25,6 @@ final class Options
         }
 
         config()->set('translator', array_merge($config, $values));
-        app(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::class)->flush();
+        app(LanguageConfigRepository::class)->flush();
     }
 }

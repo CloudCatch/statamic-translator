@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\HTML;
@@ -23,9 +24,13 @@ namespace CloudCatch\StatamicTranslator\HTML;
 final class HtmlProcessor
 {
     public const TAG = '#tag';
+
     public const TEXT = '#text';
+
     public const COMMENT = '#comment';
+
     public const DOCTYPE = 'html';
+
     public const CDATA = '#cdata-section';
 
     /** Elements whose content is character data, not markup. */
@@ -35,20 +40,28 @@ final class HtmlProcessor
     private const ESCAPABLE_RAW = ['TEXTAREA', 'TITLE'];
 
     private int $length;
+
     private int $cursor = 0;
 
     private ?string $type = null;
+
     private string $tagName = '';
+
     private bool $closer = false;
+
     private bool $selfClosing = false;
 
     /** @var array<string, array{name:string, start:int, end:int, valueStart:int, valueEnd:int, quote:string, hasValue:bool}> */
     private array $attributes = [];
 
     private int $tokenStart = 0;
+
     private int $attributeInsertAt = 0;
+
     private int $tokenEnd = 0;
+
     private int $textStart = 0;
+
     private int $textEnd = 0;
 
     /** @var array<int, array{0:int,1:int,2:string}> start, end, replacement */
@@ -68,7 +81,7 @@ final class HtmlProcessor
         }
 
         $html = $this->html;
-        $at   = $this->cursor;
+        $at = $this->cursor;
 
         if ($html[$at] !== '<') {
             $next = strpos($html, '<', $at);
@@ -119,7 +132,7 @@ final class HtmlProcessor
     /**
      * Advance to the next tag token, skipping text, comments and the like.
      *
-     * @param string|null $name Only stop on this tag (case-insensitive), when given.
+     * @param  string|null  $name  Only stop on this tag (case-insensitive), when given.
      */
     public function nextTag(?string $name = null): bool
     {
@@ -270,7 +283,7 @@ final class HtmlProcessor
             return $this->setAttribute($name, $value);
         }
 
-        $escaped       = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $escaped = htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $this->edits[] = [$this->attributeInsertAt, $this->attributeInsertAt, sprintf(' %s="%s"', $name, $escaped)];
 
         return true;
@@ -301,7 +314,7 @@ final class HtmlProcessor
         $edits = $this->edits;
         usort($edits, static fn (array $a, array $b): int => $a[0] <=> $b[0]);
 
-        $out    = '';
+        $out = '';
         $offset = 0;
 
         foreach ($edits as [$start, $end, $replacement]) {
@@ -309,28 +322,28 @@ final class HtmlProcessor
                 continue;
             }
 
-            $out   .= substr($this->html, $offset, $start - $offset) . $replacement;
+            $out .= substr($this->html, $offset, $start - $offset).$replacement;
             $offset = $end;
         }
 
-        return $out . substr($this->html, $offset);
+        return $out.substr($this->html, $offset);
     }
 
     private function resetToken(): void
     {
-        $this->type        = null;
-        $this->tagName     = '';
-        $this->closer      = false;
+        $this->type = null;
+        $this->tagName = '';
+        $this->closer = false;
         $this->selfClosing = false;
-        $this->attributes  = [];
+        $this->attributes = [];
     }
 
     private function text(int $start, int $end): bool
     {
-        $this->type       = self::TEXT;
+        $this->type = self::TEXT;
         $this->tokenStart = $this->textStart = $start;
-        $this->tokenEnd   = $this->textEnd = $end;
-        $this->cursor     = $end;
+        $this->tokenEnd = $this->textEnd = $end;
+        $this->cursor = $end;
 
         return true;
     }
@@ -341,42 +354,42 @@ final class HtmlProcessor
 
         if (substr($html, $at, 4) === '<!--') {
             $close = strpos($html, '-->', $at + 4);
-            $end   = $close === false ? $this->length : $close + 3;
+            $end = $close === false ? $this->length : $close + 3;
 
-            $this->type       = self::COMMENT;
+            $this->type = self::COMMENT;
             $this->tokenStart = $at;
-            $this->textStart  = $at + 4;
-            $this->textEnd    = $close === false ? $this->length : $close;
-            $this->tokenEnd   = $end;
-            $this->cursor     = $end;
+            $this->textStart = $at + 4;
+            $this->textEnd = $close === false ? $this->length : $close;
+            $this->tokenEnd = $end;
+            $this->cursor = $end;
 
             return true;
         }
 
         if (substr($html, $at, 9) === '<![CDATA[') {
             $close = strpos($html, ']]>', $at + 9);
-            $end   = $close === false ? $this->length : $close + 3;
+            $end = $close === false ? $this->length : $close + 3;
 
-            $this->type       = self::CDATA;
+            $this->type = self::CDATA;
             $this->tokenStart = $at;
-            $this->textStart  = $at + 9;
-            $this->textEnd    = $close === false ? $this->length : $close;
-            $this->tokenEnd   = $end;
-            $this->cursor     = $end;
+            $this->textStart = $at + 9;
+            $this->textEnd = $close === false ? $this->length : $close;
+            $this->tokenEnd = $end;
+            $this->cursor = $end;
 
             return true;
         }
 
         if (strncasecmp(substr($html, $at, 9), '<!DOCTYPE', 9) === 0) {
             $close = strpos($html, '>', $at + 9);
-            $end   = $close === false ? $this->length : $close + 1;
+            $end = $close === false ? $this->length : $close + 1;
 
-            $this->type       = self::DOCTYPE;
+            $this->type = self::DOCTYPE;
             $this->tokenStart = $at;
-            $this->textStart  = $at + 2;
-            $this->textEnd    = $close === false ? $this->length : $close;
-            $this->tokenEnd   = $end;
-            $this->cursor     = $end;
+            $this->textStart = $at + 2;
+            $this->textEnd = $close === false ? $this->length : $close;
+            $this->tokenEnd = $end;
+            $this->cursor = $end;
 
             return true;
         }
@@ -387,14 +400,14 @@ final class HtmlProcessor
     private function bogusComment(int $at, int $contentStart): bool
     {
         $close = strpos($this->html, '>', $contentStart);
-        $end   = $close === false ? $this->length : $close + 1;
+        $end = $close === false ? $this->length : $close + 1;
 
-        $this->type       = self::COMMENT;
+        $this->type = self::COMMENT;
         $this->tokenStart = $at;
-        $this->textStart  = $contentStart;
-        $this->textEnd    = $close === false ? $this->length : $close;
-        $this->tokenEnd   = $end;
-        $this->cursor     = $end;
+        $this->textStart = $contentStart;
+        $this->textEnd = $close === false ? $this->length : $close;
+        $this->tokenEnd = $end;
+        $this->cursor = $end;
 
         return true;
     }
@@ -402,17 +415,17 @@ final class HtmlProcessor
     private function readTag(int $at, bool $closer): bool
     {
         $html = $this->html;
-        $i    = $at + ($closer ? 2 : 1);
+        $i = $at + ($closer ? 2 : 1);
         $name = $i;
 
         while ($i < $this->length && ! ctype_space($html[$i]) && $html[$i] !== '/' && $html[$i] !== '>') {
-            ++$i;
+            $i++;
         }
 
         $tagName = strtoupper(substr($html, $name, $i - $name));
 
         // Attributes.
-        $attributes  = [];
+        $attributes = [];
         $selfClosing = false;
 
         while ($i < $this->length) {
@@ -421,7 +434,7 @@ final class HtmlProcessor
                     $selfClosing = true;
                 }
 
-                ++$i;
+                $i++;
             }
 
             if ($i >= $this->length || $html[$i] === '>') {
@@ -431,49 +444,49 @@ final class HtmlProcessor
             $attrStart = $i;
 
             // A leading "=" is part of the name, as in the HTML spec.
-            ++$i;
+            $i++;
 
             while ($i < $this->length && ! ctype_space($html[$i]) && $html[$i] !== '/' && $html[$i] !== '>' && $html[$i] !== '=') {
-                ++$i;
+                $i++;
             }
 
             $attrName = substr($html, $attrStart, $i - $attrStart);
-            $end      = $i;
-            $j        = $i;
+            $end = $i;
+            $j = $i;
 
             while ($j < $this->length && ctype_space($html[$j])) {
-                ++$j;
+                $j++;
             }
 
-            $hasValue   = false;
-            $quote      = '';
+            $hasValue = false;
+            $quote = '';
             $valueStart = $valueEnd = $end;
 
             if (($html[$j] ?? '') === '=') {
-                ++$j;
+                $j++;
 
                 while ($j < $this->length && ctype_space($html[$j])) {
-                    ++$j;
+                    $j++;
                 }
 
                 $hasValue = true;
-                $first    = $html[$j] ?? '';
+                $first = $html[$j] ?? '';
 
                 if ($first === '"' || $first === "'") {
-                    $quote      = $first;
-                    $close      = strpos($html, $first, $j + 1);
+                    $quote = $first;
+                    $close = strpos($html, $first, $j + 1);
                     $valueStart = $j + 1;
-                    $valueEnd   = $close === false ? $this->length : $close;
-                    $end        = $close === false ? $this->length : $close + 1;
+                    $valueEnd = $close === false ? $this->length : $close;
+                    $end = $close === false ? $this->length : $close + 1;
                 } else {
                     $valueStart = $j;
 
                     while ($j < $this->length && ! ctype_space($html[$j]) && $html[$j] !== '>') {
-                        ++$j;
+                        $j++;
                     }
 
                     $valueEnd = $j;
-                    $end      = $j;
+                    $end = $j;
                 }
 
                 $i = $end;
@@ -483,13 +496,13 @@ final class HtmlProcessor
 
             if (! isset($attributes[$key])) {
                 $attributes[$key] = [
-                    'name'       => $attrName,
-                    'start'      => $attrStart,
-                    'end'        => $end,
+                    'name' => $attrName,
+                    'start' => $attrStart,
+                    'end' => $end,
                     'valueStart' => $valueStart,
-                    'valueEnd'   => $valueEnd,
-                    'quote'      => $quote,
-                    'hasValue'   => $hasValue,
+                    'valueEnd' => $valueEnd,
+                    'quote' => $quote,
+                    'hasValue' => $hasValue,
                 ];
             }
         }
@@ -500,19 +513,19 @@ final class HtmlProcessor
         $insertAt = $i < $this->length ? $i : $this->length;
 
         if ($selfClosing && $insertAt > 0 && $html[$insertAt - 1] === '/') {
-            --$insertAt;
+            $insertAt--;
         }
 
         $this->attributeInsertAt = $insertAt;
 
-        $this->type        = self::TAG;
-        $this->tagName     = $tagName;
-        $this->closer      = $closer;
+        $this->type = self::TAG;
+        $this->tagName = $tagName;
+        $this->closer = $closer;
         $this->selfClosing = $selfClosing && ! $closer;
-        $this->attributes  = $closer ? [] : $attributes;
-        $this->tokenStart  = $at;
-        $this->tokenEnd    = $close;
-        $this->cursor      = $close;
+        $this->attributes = $closer ? [] : $attributes;
+        $this->tokenStart = $at;
+        $this->tokenEnd = $close;
+        $this->cursor = $close;
 
         if (! $closer && in_array($tagName, self::RAW, true)) {
             $this->consumeRawText($tagName, $close);
@@ -531,14 +544,14 @@ final class HtmlProcessor
             return;
         }
 
-        if (preg_match('~</' . preg_quote($tagName, '~') . '(?=[\s/>])~i', $this->html, $match, PREG_OFFSET_CAPTURE, $from) !== 1) {
+        if (preg_match('~</'.preg_quote($tagName, '~').'(?=[\s/>])~i', $this->html, $match, PREG_OFFSET_CAPTURE, $from) !== 1) {
             $this->textEnd = $this->tokenEnd = $this->cursor = $this->length;
 
             return;
         }
 
         $this->textEnd = $match[0][1];
-        $close         = strpos($this->html, '>', $this->textEnd);
-        $this->cursor  = $this->tokenEnd = $close === false ? $this->length : $close + 1;
+        $close = strpos($this->html, '>', $this->textEnd);
+        $this->cursor = $this->tokenEnd = $close === false ? $this->length : $close + 1;
     }
 }

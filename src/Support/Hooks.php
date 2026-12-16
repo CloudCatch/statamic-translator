@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
@@ -22,8 +23,8 @@ final class Hooks
     }
 
     /**
-     * @param mixed $value
-     * @param mixed ...$args
+     * @param  mixed  $value
+     * @param  mixed  ...$args
      * @return mixed
      */
     public static function filter(string $name, $value, ...$args)

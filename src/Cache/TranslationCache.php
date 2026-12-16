@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Cache;
@@ -17,7 +18,9 @@ use Illuminate\Support\Facades\Cache;
 final class TranslationCache
 {
     private const MISS = "\0__translator_miss__\0";
-    private const TTL  = 86400;
+
+    private const TTL = 86400;
+
     private const GENERATION_KEY = 'translator:generation';
 
     /** @var array<string, string> */
@@ -28,27 +31,28 @@ final class TranslationCache
     /**
      * Look strings up without touching the database.
      *
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      * @return array{hits: array<string, string>, misses: string[], unknown: string[], request_hits: int, object_hits: int}
      */
     public function getMany(string $locale, array $hashes): array
     {
-        $hits        = [];
-        $misses      = [];
-        $unknown     = [];
+        $hits = [];
+        $misses = [];
+        $unknown = [];
         $requestHits = 0;
-        $objectHits  = 0;
-        $lookup      = [];
+        $objectHits = 0;
+        $lookup = [];
 
         foreach ($hashes as $hash) {
             $key = $this->key($locale, $hash);
 
             if (! array_key_exists($key, $this->resolved)) {
                 $lookup[$key] = $hash;
+
                 continue;
             }
 
-            ++$requestHits;
+            $requestHits++;
 
             if ($this->resolved[$key] === self::MISS) {
                 $misses[] = $hash;
@@ -65,10 +69,11 @@ final class TranslationCache
 
                 if (! is_string($value)) {
                     $unknown[] = $hash;
+
                     continue;
                 }
 
-                ++$objectHits;
+                $objectHits++;
                 $this->resolved[$key] = $value;
 
                 if ($value === self::MISS) {
@@ -80,11 +85,11 @@ final class TranslationCache
         }
 
         return [
-            'hits'         => $hits,
-            'misses'       => $misses,
-            'unknown'      => $unknown,
+            'hits' => $hits,
+            'misses' => $misses,
+            'unknown' => $unknown,
             'request_hits' => $requestHits,
-            'object_hits'  => $objectHits,
+            'object_hits' => $objectHits,
         ];
     }
 
@@ -94,7 +99,7 @@ final class TranslationCache
     }
 
     /**
-     * @param array<string, string> $values Hash => translation.
+     * @param  array<string, string>  $values  Hash => translation.
      */
     public function putMany(string $locale, array $values): void
     {
@@ -105,9 +110,9 @@ final class TranslationCache
         $keyed = [];
 
         foreach ($values as $hash => $value) {
-            $key                    = $this->key($locale, (string) $hash);
-            $this->resolved[$key]   = $value;
-            $keyed[$key]            = $value;
+            $key = $this->key($locale, (string) $hash);
+            $this->resolved[$key] = $value;
+            $keyed[$key] = $value;
         }
 
         $this->store()->putMany($keyed, self::TTL);
@@ -121,7 +126,7 @@ final class TranslationCache
     /**
      * Remember that these have no translation, so the next request does not ask the database again.
      *
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      */
     public function putMisses(string $locale, array $hashes): void
     {
@@ -132,9 +137,9 @@ final class TranslationCache
         $keyed = [];
 
         foreach ($hashes as $hash) {
-            $key                  = $this->key($locale, (string) $hash);
+            $key = $this->key($locale, (string) $hash);
             $this->resolved[$key] = self::MISS;
-            $keyed[$key]          = self::MISS;
+            $keyed[$key] = self::MISS;
         }
 
         $this->store()->putMany($keyed, self::TTL);
@@ -163,12 +168,12 @@ final class TranslationCache
         $this->store()->forever(self::GENERATION_KEY, $next);
 
         $this->generation = $next;
-        $this->resolved   = [];
+        $this->resolved = [];
     }
 
     private function key(string $locale, string $hash): string
     {
-        return 'translator:' . $this->generation() . ':' . $locale . ':' . $hash;
+        return 'translator:'.$this->generation().':'.$locale.':'.$hash;
     }
 
     private function generation(): int
