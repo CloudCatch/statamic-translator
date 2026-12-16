@@ -56,7 +56,6 @@ You pay Statamic once for the licence and yearly for updates and support. Transl
 - Seller account and a connected Stripe account.
 - A tagged `1.0.0` release in the repository the listing points at, with the compiled assets in `resources/dist`.
 - Beta feedback in (`docs/BETA.md`), at least one successful DeepL run, and a support address on the listing.
-- Add a `homepage` or repository URL to `composer.json` once the public repository exists.
 
 ## Support and refund wording (draft)
 
