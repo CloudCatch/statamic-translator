@@ -15,7 +15,7 @@
         "statamic/cms": "^6.0"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.8",
+        "orchestra/testbench": "^11.4",
         "laravel/pint": "^1.33",
         "larastan/larastan": "^3.16"
     },
