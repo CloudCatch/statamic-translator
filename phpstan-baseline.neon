@@ -1,0 +1,637 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 13
+			path: config/translator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:slug\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/Console/SlugCommand.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\QueryBuilder\:\:when\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Console/SlugsCommand.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\QueryBuilder\:\:when\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Console/WarmCommand.php
+
+		-
+			message: '#^Parameter \$surface of method CloudCatch\\StatamicTranslator\\Contracts\\SegmentRecorder\:\:record\(\) has invalid type CloudCatch\\StatamicTranslator\\Inventory\\Surface\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Contracts/SegmentRecorder.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$object_id with type int\|null is not subtype of native type string\|null\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: src/Dto/LanguageVersion.php
+
+		-
+			message: '#^PHPDoc type for property CloudCatch\\StatamicTranslator\\Dto\\LanguageVersion\:\:\$object_id with type int\|null is not subtype of native type string\|null\.$#'
+			identifier: property.phpDocType
+			count: 1
+			path: src/Dto/LanguageVersion.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between mixed and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Dto/MemoryRecord.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Fieldtypes/TranslatorPanel.php
+
+		-
+			message: '#^Call to function array_key_exists\(\) with string and array\{\} will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 1
+			path: src/Frontend/Flags.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Frontend/Flags.php
+
+		-
+			message: '#^Offset ''language_flags'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Frontend/Flags.php
+
+		-
+			message: '#^Method CloudCatch\\StatamicTranslator\\Frontend\\FloatingSwitcher\:\:classes\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Frontend/FloatingSwitcher.php
+
+		-
+			message: '#^Method CloudCatch\\StatamicTranslator\\Frontend\\FloatingSwitcher\:\:offset\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Frontend/FloatingSwitcher.php
+
+		-
+			message: '#^Offset ''switcher_floating'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} in empty\(\) does not exist\.$#'
+			identifier: empty.offset
+			count: 1
+			path: src/Frontend/FloatingSwitcher.php
+
+		-
+			message: '#^Property CloudCatch\\StatamicTranslator\\Frontend\\FloatingSwitcher\:\:\$switcher is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Frontend/FloatingSwitcher.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/Frontend/FloatingSwitcher.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Frontend/Switcher.php
+
+		-
+			message: '#^Offset ''enum'' on array\{type\: ''string'', enum\: array\{''inherit'', ''list'', ''dropdown'', ''select''\}, default\: ''inherit'', setting\: ''switcher_layout'', setting_default\: ''list'', shortcode\: ''layout''\}\|array\{type\: ''string'', enum\: array\{''inherit'', ''native'', ''english'', ''both'', ''code''\}, default\: ''inherit'', setting\: ''switcher_labels'', setting_default\: ''native'', shortcode\: ''labels''\}\|array\{type\: ''string'', enum\: array\{''inherit'', ''on'', ''off''\}, default\: ''inherit'', setting\: ''switcher_flags'', setting_default\: ''off'', shortcode\: ''flags''\}\|array\{type\: ''string'', enum\: array\{''inherit'', ''rectangle'', ''square'', ''circle''\}, default\: ''inherit'', setting\: ''switcher_flag_shape'', setting_default\: ''rectangle'', shortcode\: ''flag_shape''\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: src/Frontend/SwitcherOptions.php
+
+		-
+			message: '#^Function esc_html__ not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Frontend/SwitcherRenderer.php
+
+		-
+			message: '#^Function get_block_wrapper_attributes not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Frontend/SwitcherRenderer.php
+
+		-
+			message: '#^Right side of && is always false\.$#'
+			identifier: booleanAnd.rightAlwaysFalse
+			count: 1
+			path: src/Frontend/SwitcherRenderer.php
+
+		-
+			message: '#^Right side of \|\| is always false\.$#'
+			identifier: booleanOr.rightAlwaysFalse
+			count: 1
+			path: src/HTML/HtmlProcessor.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between ''\#text''\|null and ''\#tag'' will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/HTML/HtmlProcessor.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 1
+			path: src/HTML/HtmlProcessor.php
+
+		-
+			message: '#^Constant CloudCatch\\StatamicTranslator\\HTML\\LinkRewriter\:\:RESERVED is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/HTML/LinkRewriter.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Auth\\User\:\:can\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:editUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:isRoot\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:locale\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:root\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Http/Controllers/CP/EntryPanelController.php
+
+		-
+			message: '#^Offset ''allow_provider…''\|''auto_redirect''\|''brand_voice''\|''dynamic''\|''enabled''\|''excluded_paths''\|''formality''\|''glossary''\|''immediate''\|''language…''\|''microsoft_cloud''\|''microsoft_region''\|''monthly_character…''\|''mt_provider''\|''protected_terms''\|''slugs''\|''source''\|''switcher_labels''\|''switcher_layout''\|''translate_email''\|''warmup'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Http/Controllers/CP/SettingsController.php
+
+		-
+			message: '#^Property CloudCatch\\StatamicTranslator\\Http\\Controllers\\CP\\ToolsController\:\:\$credentials is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Http/Controllers/CP/ToolsController.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\QueryBuilder\:\:where\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Controllers/CP/UrlsController.php
+
+		-
+			message: '#^Offset ''args'' on array\{url\: string, args\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Http/LaravelTransport.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:absoluteUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Middleware/TranslateResponse.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:locale\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Middleware/TranslateResponse.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Http/Middleware/TranslateResponse.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:root\(\)\.$#'
+			identifier: method.notFound
+			count: 3
+			path: src/Http/Middleware/TranslateResponse.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:absoluteUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Jobs/WarmEntry.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Language/LanguageConfigRepository.php
+
+		-
+			message: '#^Offset ''archive_slugs'' does not exist on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: src/Language/LanguageConfigRepository.php
+
+		-
+			message: '#^Offset ''source'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Language/LanguageConfigRepository.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:parent\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Language/SlugService.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 6
+			path: src/Language/SlugService.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:slug\(\)\.$#'
+			identifier: method.notFound
+			count: 4
+			path: src/Language/SlugService.php
+
+		-
+			message: '#^Instanceof between Symfony\\Component\\Mime\\Email and Symfony\\Component\\Mime\\Email will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: src/Mail/MailTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Auth\\User\:\:getPreference\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Mail/RecipientLocale.php
+
+		-
+			message: '#^Call to an undefined method CloudCatch\\StatamicTranslator\\Cache\\Invalidator\:\:invalidate_object\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Media/UrlRules.php
+
+		-
+			message: '#^Function add_action not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: src/Media/UrlRules.php
+
+		-
+			message: '#^Function home_url not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Media/UrlRules.php
+
+		-
+			message: '#^Function wp_parse_url not found\.$#'
+			identifier: function.notFound
+			count: 1
+			path: src/Media/UrlRules.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between non\-empty\-list\<string\|null\> and array\{\} will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Memory/CsvFormat.php
+
+		-
+			message: '#^Parameter &\$header by\-ref type of method CloudCatch\\StatamicTranslator\\Memory\\JsonlFormat\:\:readLine\(\) expects array\<string, mixed\>, array\<mixed, mixed\> given\.$#'
+			identifier: parameterByRef.type
+			count: 1
+			path: src/Memory/JsonlFormat.php
+
+		-
+			message: '#^Function _n not found\.$#'
+			identifier: function.notFound
+			count: 2
+			path: src/Memory/MemoryDoctor.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Memory/WeglotMarkup.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and null will always evaluate to false\.$#'
+			identifier: notIdentical.alwaysFalse
+			count: 1
+			path: src/Memory/XliffDocument.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:blueprint\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:origin\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:root\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:save\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:set\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<string, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Constant CloudCatch\\StatamicTranslator\\Multisite\\EntryTranslator\:\:NESTED is unused\.$#'
+			identifier: classConstant.unused
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Property CloudCatch\\StatamicTranslator\\Multisite\\EntryTranslator\:\:\$sites is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: src/Multisite/EntryTranslator.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:collection\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/LocalizedSites.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:locale\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Multisite/LocalizedSites.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:root\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Multisite/LocalizedSites.php
+
+		-
+			message: '#^Call to method idFor\(\) on an unknown class CloudCatch\\StatamicTranslator\\Providers\\DeepLGlossarySync\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Providers/DeepLTranslationProvider.php
+
+		-
+			message: '#^Parameter \$glossary of method CloudCatch\\StatamicTranslator\\Providers\\DeepLTranslationProvider\:\:__construct\(\) has invalid type CloudCatch\\StatamicTranslator\\Providers\\DeepLGlossarySync\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Providers/DeepLTranslationProvider.php
+
+		-
+			message: '#^Property CloudCatch\\StatamicTranslator\\Providers\\DeepLTranslationProvider\:\:\$glossary has unknown class CloudCatch\\StatamicTranslator\\Providers\\DeepLGlossarySync as its type\.$#'
+			identifier: class.notFound
+			count: 2
+			path: src/Providers/DeepLTranslationProvider.php
+
+		-
+			message: '#^Offset ''microsoft_cloud'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Providers/MicrosoftTranslationProvider.php
+
+		-
+			message: '#^Offset ''microsoft_region'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Providers/MicrosoftTranslationProvider.php
+
+		-
+			message: '#^Offset ''reason'' on array\{reason\: string, until\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Providers/ProviderCircuit.php
+
+		-
+			message: '#^Offset ''allow_provider…'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Providers/SpendGuard.php
+
+		-
+			message: '#^Offset ''monthly_character…'' on array\{source\: string, enabled\: array\<string\>, slugs\: array\<string, string\>, fallback\: string, immediate\: bool, debug\: bool, mt_provider\: string, microsoft_region\: string, \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Providers/SpendGuard.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between non\-empty\-array\<string, CloudCatch\\StatamicTranslator\\Dto\\TranslationRequest\> and array\{\} will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: src/Providers/TranslationBatcher.php
+
+		-
+			message: '#^Parameter \#1 \$segments of method CloudCatch\\StatamicTranslator\\Contracts\\MachineTranslationProvider\:\:translateBatch\(\) expects array\<CloudCatch\\StatamicTranslator\\Dto\\TranslationRequest\>, array\<CloudCatch\\StatamicTranslator\\Providers\\TranslationRequest\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Providers/TranslationProviderFallbackChain.php
+
+		-
+			message: '#^Parameter \$segments of method CloudCatch\\StatamicTranslator\\Providers\\TranslationProviderFallbackChain\:\:translateBatch\(\) has invalid type CloudCatch\\StatamicTranslator\\Providers\\TranslationRequest\.$#'
+			identifier: class.notFound
+			count: 1
+			path: src/Providers/TranslationProviderFallbackChain.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between int\<1, max\> and 0 will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: src/Providers/TranslationQa.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:absoluteUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Queue/PageWarmer.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:isRoot\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Queue/PageWarmer.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:published\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Queue/PageWarmer.php
+
+		-
+			message: '#^Method CloudCatch\\StatamicTranslator\\Routing\\ExcludedPaths\:\:normalizePath\(\) is unused\.$#'
+			identifier: method.unused
+			count: 1
+			path: src/Routing/ExcludedPaths.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:absoluteUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:absoluteUrl\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Routing/Router.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:collectionHandle\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/SubjectResolver.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/Routing/SubjectResolver.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/SubjectResolver.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Taxonomies\\Term\:\:taxonomyHandle\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/Routing/SubjectResolver.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/SEO/SeoManager.php
+
+		-
+			message: '#^Call to an undefined method Statamic\\Contracts\\Entries\\Entry\|Statamic\\Contracts\\Taxonomies\\Term\:\:id\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: src/SEO/SitemapLocalizer.php
+
+		-
+			message: '#^Parameter \#1 \$parent of method CloudCatch\\StatamicTranslator\\SEO\\SitemapLocalizer\:\:child\(\) expects DOMElement, \(DOMNode\|false\) given\.$#'
+			identifier: argument.type
+			count: 2
+			path: src/SEO/SitemapLocalizer.php
+
+		-
+			message: '#^Call to an undefined method CloudCatch\\StatamicTranslator\\ServiceProvider\:\:cacheStore\(\)\.$#'
+			identifier: method.notFound
+			count: 2
+			path: src/ServiceProvider.php
+
+		-
+			message: '#^Instanceof between Statamic\\StaticCaching\\Cachers\\NullCacher and Statamic\\StaticCaching\\Cachers\\NullCacher will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 2
+			path: src/StaticCaching/StaticPages.php
+
+		-
+			message: '#^Unreachable statement \- code above always terminates\.$#'
+			identifier: deadCode.unreachable
+			count: 2
+			path: src/StaticCaching/StaticPages.php
+
+		-
+			message: '#^Offset 1 on array\{non\-falsy\-string, '''', '''', '''', non\-empty\-string\}\|array\{non\-falsy\-string, '''', '''', non\-empty\-string\}\|array\{non\-falsy\-string, '''', non\-empty\-string\}\|array\{non\-falsy\-string, non\-empty\-string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Support/InterpolationPeeler.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: src/Translation/TranslationService.php
+
+		-
+			message: '#^Offset ''is_html'' on array\{hash\: string, source\: string, normalized\: string, context\: string, is_html\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: src/Translation/TranslationService.php

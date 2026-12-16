@@ -55,8 +55,8 @@ You pay Statamic once for the licence and yearly for updates and support. Transl
 
 - Seller account and a connected Stripe account.
 - A tagged `1.0.0` release in the repository the listing points at, with the compiled assets in `resources/dist`.
-- Beta feedback in (`docs/BETA.md`), at least one successful DeepL run, and a support address on the listing.
+- Beta feedback in (`docs/BETA.md`), at least one successful DeepL run, and the support address (support@cloudcatch.io) on the listing.
 
 ## Support and refund wording (draft)
 
-Support by email, answered within two working days. Refunds follow Statamic's marketplace policy.
+Support by email at support@cloudcatch.io, answered within two working days. Refunds follow Statamic's marketplace policy.
