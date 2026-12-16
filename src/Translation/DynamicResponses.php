@@ -1,16 +1,18 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Translation;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
+use CloudCatch\StatamicTranslator\Json\JsonRules;
 use CloudCatch\StatamicTranslator\Json\JsonTranslator;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Routing\Router;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -22,7 +24,7 @@ use Symfony\Component\HttpFoundation\Response;
  * `/api` has no language of its own.
  *
  * Off by default (`dynamic`), because these endpoints carry machine traffic as well as visible
- * text, and the difference between the two is a judgement encoded in {@see \CloudCatch\StatamicTranslator\Json\JsonRules}.
+ * text, and the difference between the two is a judgement encoded in {@see JsonRules}.
  * Always answers from memory: a caller can hit these endpoints without limit, so they never get to
  * spend a provider. A response with a string memory could not answer goes out whole in the source
  * language, because a translated title beside an English excerpt looks finished and nobody reports it.
@@ -39,8 +41,7 @@ final class DynamicResponses
         private readonly Router $router,
         private readonly TranslationService $translator,
         private readonly JsonTranslator $json
-    ) {
-    }
+    ) {}
 
     public function handles(Request $request, Response $response): bool
     {
@@ -100,13 +101,13 @@ final class DynamicResponses
 
     private function eligible(Request $request): bool
     {
-        $path = '/' . ltrim($request->getPathInfo(), '/');
+        $path = '/'.ltrim($request->getPathInfo(), '/');
 
         // Never the control panel, the addon's own screens or the people who sign in to them.
         foreach ([(string) config('statamic.cp.route', 'cp'), '!'] as $reserved) {
-            $reserved = '/' . trim($reserved, '/');
+            $reserved = '/'.trim($reserved, '/');
 
-            if ($path === $reserved || str_starts_with($path, $reserved . '/')) {
+            if ($path === $reserved || str_starts_with($path, $reserved.'/')) {
                 return false;
             }
         }
@@ -149,7 +150,7 @@ final class DynamicResponses
         }
 
         $referer = (string) $request->headers->get('Referer', '');
-        $host    = parse_url($referer, PHP_URL_HOST);
+        $host = parse_url($referer, PHP_URL_HOST);
 
         // Only a page of this site says anything about the language its visitor is reading.
         if (! is_string($host) || strcasecmp($host, $request->getHost()) !== 0) {
@@ -164,7 +165,7 @@ final class DynamicResponses
     private function vary(string $existing): string
     {
         $named = array_values(array_filter(array_map('trim', explode(',', $existing))));
-        $seen  = array_map('strtolower', $named);
+        $seen = array_map('strtolower', $named);
 
         foreach (self::VARIES_ON as $header) {
             if (! in_array(strtolower($header), $seen, true)) {

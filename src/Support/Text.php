@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
@@ -12,7 +13,7 @@ namespace CloudCatch\StatamicTranslator\Support;
 final class Text
 {
     /**
-     * @param array<string, scalar> $replace
+     * @param  array<string, scalar>  $replace
      */
     public static function t(string $text, array $replace = []): string
     {
@@ -23,7 +24,7 @@ final class Text
         }
 
         return $replace === [] ? $text : strtr($text, array_combine(
-            array_map(static fn (string $key): string => ':' . $key, array_keys($replace)),
+            array_map(static fn (string $key): string => ':'.$key, array_keys($replace)),
             array_map('strval', $replace)
         ));
     }

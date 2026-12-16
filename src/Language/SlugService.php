@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Language;
 
-use Illuminate\Support\Str;
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Database\Tables;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Statamic\Contracts\Entries\Entry;
 use Statamic\Contracts\Taxonomies\Term;
 
@@ -21,8 +24,7 @@ final class SlugService
     public function __construct(
         private readonly SlugIndexRepository $index,
         private readonly LanguageConfigRepository $config
-    ) {
-    }
+    ) {}
 
     /**
      * Give an entry or term a slug in a language.
@@ -31,10 +33,10 @@ final class SlugService
      */
     public function set(Entry|Term $object, string $locale, string $slug): string
     {
-        $type   = $this->typeOf($object);
-        $id     = (string) $object->id();
+        $type = $this->typeOf($object);
+        $id = (string) $object->id();
         $parent = $this->parentOf($object);
-        $slug   = self::clean($slug);
+        $slug = self::clean($slug);
 
         // An empty slug is how a person says "use the source one".
         if ($slug === '' || $slug === (string) $object->slug()) {
@@ -85,14 +87,14 @@ final class SlugService
      */
     public function pruneUnservedLanguages(): int
     {
-        $served  = $this->config->enabled();
+        $served = $this->config->enabled();
         $removed = 0;
 
         foreach (['entry', 'term'] as $type) {
-            foreach (\Illuminate\Support\Facades\DB::table(\CloudCatch\StatamicTranslator\Database\Tables::slugs())->where('object_type', $type)->get(['object_id', 'locale']) as $row) {
+            foreach (DB::table(Tables::slugs())->where('object_type', $type)->get(['object_id', 'locale']) as $row) {
                 if (! in_array($row->locale, $served, true)) {
                     $this->index->forget($type, (string) $row->object_id, (string) $row->locale);
-                    ++$removed;
+                    $removed++;
                 }
             }
         }
@@ -126,10 +128,10 @@ final class SlugService
     private function unique(string $type, string $locale, string $parent, string $slug, string $id): string
     {
         $candidate = $slug;
-        $counter   = 2;
+        $counter = 2;
 
         while ($this->index->conflicts($type, $locale, $parent, $candidate, $id)) {
-            $candidate = $slug . '-' . $counter++;
+            $candidate = $slug.'-'.$counter++;
         }
 
         return $candidate;

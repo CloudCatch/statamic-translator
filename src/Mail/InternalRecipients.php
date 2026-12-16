@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Mail;
@@ -34,8 +35,8 @@ final class InternalRecipients
         /**
          * Filter whether an address belongs to the site's own people.
          *
-         * @param bool   $internal Whether it does.
-         * @param string $address  Lower-cased address.
+         * @param  bool  $internal  Whether it does.
+         * @param  string  $address  Lower-cased address.
          */
         return (bool) Hooks::filter('translator_internal_recipient', false, $address);
     }

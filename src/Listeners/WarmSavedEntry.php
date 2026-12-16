@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Listeners;
@@ -12,9 +13,7 @@ use Statamic\Events\EntrySaved;
  */
 final class WarmSavedEntry
 {
-    public function __construct(private readonly LanguageConfigRepository $config)
-    {
-    }
+    public function __construct(private readonly LanguageConfigRepository $config) {}
 
     public function handle(EntrySaved $event): void
     {

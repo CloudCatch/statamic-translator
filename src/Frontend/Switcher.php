@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Frontend;
@@ -12,7 +13,6 @@ use CloudCatch\StatamicTranslator\Support\Escape;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
-use Statamic\Contracts\Entries\Entry;
 use Statamic\Contracts\Taxonomies\Term;
 
 /**
@@ -44,13 +44,12 @@ final class Switcher
         private readonly SwitcherRenderer $renderer,
         private readonly ExcludedPaths $excluded,
         private readonly SubjectResolver $resolver
-    ) {
-    }
+    ) {}
 
     /**
      * The valid language links for the current request.
      *
-     * @param string|null $labelStyle How to name each language, or null for the site default.
+     * @param  string|null  $labelStyle  How to name each language, or null for the site default.
      * @return array<int, array{locale:string, lang:string, label:string, label_html:string, label_lang:?string, url:string, current:bool}>
      */
     public function links(?string $labelStyle = null): array
@@ -65,8 +64,8 @@ final class Switcher
         /**
          * Filter the language links a switcher is about to show.
          *
-         * @param array<int, array<string, mixed>> $links Language links, in display order.
-         * @param string $style Label style the links were named for.
+         * @param  array<int, array<string, mixed>>  $links  Language links, in display order.
+         * @param  string  $style  Label style the links were named for.
          */
         return (array) Hooks::filter('translator_switcher_links', $links, $style);
     }
@@ -74,7 +73,7 @@ final class Switcher
     /**
      * Render for a template, where nobody passed any attributes.
      *
-     * @param array<string, mixed> $overrides Options the template chose to set.
+     * @param  array<string, mixed>  $overrides  Options the template chose to set.
      */
     public function template(array $overrides = []): string
     {
@@ -84,7 +83,7 @@ final class Switcher
     /**
      * Render for the corner of the page.
      *
-     * @param array<string, mixed> $overrides
+     * @param  array<string, mixed>  $overrides
      */
     public function floating(array $overrides = []): string
     {
@@ -109,15 +108,15 @@ final class Switcher
         );
 
         $options = SwitcherOptions::resolve([], SwitcherOptions::PLACEMENT_TEMPLATE, $config);
-        $source  = $this->config->source();
-        $home    = url('/');
-        $links   = [];
+        $source = $this->config->source();
+        $home = url('/');
+        $links = [];
 
         foreach (array_merge([$source], $this->config->enabled()) as $locale) {
             $links[] = array_merge([
-                'locale'  => $locale,
-                'lang'    => Locales::bcp47($locale),
-                'url'     => $locale === $source ? $home : $this->router->translatedUrl($home, $locale),
+                'locale' => $locale,
+                'lang' => Locales::bcp47($locale),
+                'url' => $locale === $source ? $home : $this->router->translatedUrl($home, $locale),
                 'current' => $locale === $source,
             ], $this->naming($locale, $options->label_style));
         }
@@ -135,14 +134,14 @@ final class Switcher
 
     public function reset(): void
     {
-        $this->routes   = [];
+        $this->routes = [];
         $this->rendered = 0;
     }
 
     /**
      * Settle the options for a placement and hand the links to the renderer.
      *
-     * @param array<string, mixed> $overrides
+     * @param  array<string, mixed>  $overrides
      */
     private function show(array $overrides, string $placement): string
     {
@@ -153,12 +152,12 @@ final class Switcher
         }
 
         $options = SwitcherOptions::resolve($overrides, $placement, $this->config->all());
-        $markup  = $this->renderer->render($this->links($options->label_style), $options);
+        $markup = $this->renderer->render($this->links($options->label_style), $options);
 
         // Counted only when something was printed: a placement that rendered nothing has
         // not offered anybody a language.
         if ($markup !== '' && $placement !== SwitcherOptions::PLACEMENT_FLOATING) {
-            ++$this->rendered;
+            $this->rendered++;
         }
 
         return $markup;
@@ -176,13 +175,13 @@ final class Switcher
     private function naming(string $locale, string $style): array
     {
         $display = Locales::display($locale, $style);
-        $text    = (string) $display['text'];
-        $suffix  = isset($display['suffix']) ? (string) $display['suffix'] : '';
-        $lang    = isset($display['lang']) ? (string) $display['lang'] : '';
+        $text = (string) $display['text'];
+        $suffix = isset($display['suffix']) ? (string) $display['suffix'] : '';
+        $lang = isset($display['lang']) ? (string) $display['lang'] : '';
 
         if ($suffix === '') {
             return [
-                'label'      => $text,
+                'label' => $text,
                 'label_html' => Escape::html($text),
                 'label_lang' => $lang === '' ? null : $lang,
             ];
@@ -193,7 +192,7 @@ final class Switcher
             : sprintf('<span lang="%1$s">%2$s</span>', Escape::attr($lang), Escape::html($text));
 
         return [
-            'label'      => sprintf('%1$s (%2$s)', $text, $suffix),
+            'label' => sprintf('%1$s (%2$s)', $text, $suffix),
             'label_html' => sprintf('%1$s (%2$s)', $html, Escape::html($suffix)),
             'label_lang' => null,
         ];
@@ -210,20 +209,20 @@ final class Switcher
      */
     private function routes(): array
     {
-        $source  = $this->config->source();
+        $source = $this->config->source();
         $current = $this->context->current();
-        $base    = $this->context->sourceUrl();
-        $key     = $current . '|' . $base;
+        $base = $this->context->sourceUrl();
+        $key = $current.'|'.$base;
 
         if (isset($this->routes[$key])) {
             return $this->routes[$key];
         }
 
-        $data       = $this->resolver->dataFor($base);
-        $objectId   = $data === null ? '' : (string) $data->id();
+        $data = $this->resolver->dataFor($base);
+        $objectId = $data === null ? '' : (string) $data->id();
         $objectType = $data instanceof Term ? SlugIndexRepository::TYPE_TERM : SlugIndexRepository::TYPE_ENTRY;
-        $subject    = $this->excluded->subjectFromRequest($base);
-        $routes     = [];
+        $subject = $this->excluded->subjectFromRequest($base);
+        $routes = [];
 
         foreach (array_merge([$source], $this->config->enabled()) as $locale) {
             if ($locale !== $source) {
@@ -236,9 +235,9 @@ final class Switcher
             }
 
             $routes[] = [
-                'locale'  => $locale,
-                'lang'    => Locales::bcp47($locale),
-                'url'     => $this->urlFor($locale, $source, $current, $base, $objectId, $objectType),
+                'locale' => $locale,
+                'lang' => Locales::bcp47($locale),
+                'url' => $this->urlFor($locale, $source, $current, $base, $objectId, $objectType),
                 'current' => $locale === $current,
             ];
         }

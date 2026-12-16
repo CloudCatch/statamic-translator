@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Testing\TestResponse;
+use Statamic\StaticCaching\DefaultUrlExcluder;
 
 /**
  * Pages served from the static cache carry the browser's half of the language redirect.
@@ -17,7 +20,7 @@ final class ClientRedirectTest extends TestCase
 
         $app['config']->set('statamic.static_caching.strategy', 'application');
         $app['config']->set('statamic.static_caching.strategies.application', ['driver' => 'application', 'expiry' => null]);
-        $app['config']->set('statamic.static_caching.exclude', ['class' => \Statamic\StaticCaching\DefaultUrlExcluder::class, 'urls' => []]);
+        $app['config']->set('statamic.static_caching.exclude', ['class' => DefaultUrlExcluder::class, 'urls' => []]);
     }
 
     protected function setUp(): void
@@ -29,7 +32,7 @@ final class ClientRedirectTest extends TestCase
         Options::set(['source' => 'en', 'enabled' => ['es', 'fr'], 'auto_redirect' => true]);
     }
 
-    private function bot(string $uri): \Illuminate\Testing\TestResponse
+    private function bot(string $uri): TestResponse
     {
         // A crawler is never redirected on the server, so the page renders and gets the script.
         return $this->withHeaders(['User-Agent' => 'Googlebot/2.1'])->get($uri);

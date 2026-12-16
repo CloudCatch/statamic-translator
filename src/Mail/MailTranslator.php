@@ -1,14 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Mail;
 
-use Illuminate\Mail\Events\MessageSending;
+use CloudCatch\StatamicTranslator\Contracts\Logger;
 use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Translation\TranslationService;
-use CloudCatch\StatamicTranslator\Contracts\Logger;
+use Illuminate\Mail\Events\MessageSending;
 use Symfony\Component\Mime\Email;
 use Throwable;
 
@@ -40,8 +41,7 @@ final class MailTranslator
         private readonly TranslationService $service,
         private readonly LinkRewriter $links,
         private readonly Logger $logger
-    ) {
-    }
+    ) {}
 
     public function handle(MessageSending $event): void
     {
@@ -137,7 +137,7 @@ final class MailTranslator
 
         for ($i = 0, $n = count($parts); $i < $n; $i += 2) {
             if (preg_match('/^(\s*)(.*?)(\s*)$/us', $parts[$i], $m) && $m[2] !== '' && isset($map[$m[2]])) {
-                $parts[$i] = $m[1] . $map[$m[2]] . $m[3];
+                $parts[$i] = $m[1].$map[$m[2]].$m[3];
             }
         }
 
@@ -153,15 +153,15 @@ final class MailTranslator
         $localized = preg_replace_callback(
             '~https?://[^\s<>"\']+~i',
             function (array $m) use ($locale): string {
-                $url  = $m[0];
+                $url = $m[0];
                 $tail = '';
 
                 if (preg_match('/[.,;:!?)\]]+$/', $url, $trailing)) {
                     $tail = $trailing[0];
-                    $url  = substr($url, 0, -strlen($tail));
+                    $url = substr($url, 0, -strlen($tail));
                 }
 
-                return $this->links->translateUrl($url, $locale) . $tail;
+                return $this->links->translateUrl($url, $locale).$tail;
             },
             $text
         );

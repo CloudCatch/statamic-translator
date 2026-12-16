@@ -55,21 +55,21 @@ return [
     'excluded_paths' => [],
 
     // The language switcher, wherever it is placed unless its own tag says otherwise.
-    'switcher_layout'  => 'list',    // list, dropdown or select
-    'switcher_labels'  => 'native',  // native, english, both or code
-    'switcher_flags'   => 'off',     // on or off
+    'switcher_layout' => 'list',    // list, dropdown or select
+    'switcher_labels' => 'native',  // native, english, both or code
+    'switcher_flags' => 'off',     // on or off
     'switcher_flag_shape' => 'rectangle',
 
     // A switcher in the corner of every page, for sites that do not place one in a template.
-    'switcher_floating'          => (bool) env('STATAMIC_TRANSLATOR_FLOATING_SWITCHER', false),
+    'switcher_floating' => (bool) env('STATAMIC_TRANSLATOR_FLOATING_SWITCHER', false),
     'switcher_floating_position' => 'bottom_right',
 
     'providers' => [
-        'deepl'                => ['api_key' => env('STATAMIC_TRANSLATOR_DEEPL_API_KEY')],
-        'google-translate'     => ['api_key' => env('STATAMIC_TRANSLATOR_GOOGLE_TRANSLATION_API_KEY')],
+        'deepl' => ['api_key' => env('STATAMIC_TRANSLATOR_DEEPL_API_KEY')],
+        'google-translate' => ['api_key' => env('STATAMIC_TRANSLATOR_GOOGLE_TRANSLATION_API_KEY')],
         'microsoft-translator' => [
             'api_key' => env('STATAMIC_TRANSLATOR_MICROSOFT_TRANSLATION_API_KEY'),
-            'region'  => env('STATAMIC_TRANSLATOR_MICROSOFT_TRANSLATION_REGION'),
+            'region' => env('STATAMIC_TRANSLATOR_MICROSOFT_TRANSLATION_REGION'),
         ],
     ],
 

@@ -1,9 +1,11 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Database\PageModeRepository;
+use CloudCatch\StatamicTranslator\Multisite\EntryTranslator;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
 use Statamic\Facades\Collection;
@@ -39,7 +41,7 @@ final class EntryPanelTest extends TestCase
 
     private function url(string $path = '', ?string $id = null): string
     {
-        return '/cp/translator/entries/' . ($id ?? $this->about->id()) . $path;
+        return '/cp/translator/entries/'.($id ?? $this->about->id()).$path;
     }
 
     public function test_it_describes_each_language(): void
@@ -89,7 +91,7 @@ final class EntryPanelTest extends TestCase
 
     public function test_a_localization_is_translated_from_the_original(): void
     {
-        $local = app(\CloudCatch\StatamicTranslator\Multisite\EntryTranslator::class)->copy($this->about, 'es');
+        $local = app(EntryTranslator::class)->copy($this->about, 'es');
 
         $state = $this->getJson($this->url('', $local->id()))->assertOk()->json();
         $this->assertFalse($state['isRoot']);

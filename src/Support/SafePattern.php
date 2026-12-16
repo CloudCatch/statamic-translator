@@ -1,5 +1,6 @@
 <?php
-declare( strict_types=1 );
+
+declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Support;
 
@@ -20,112 +21,116 @@ namespace CloudCatch\StatamicTranslator\Support;
  * expensive ones are refused at the point somebody can still fix them rather
  * than silently failing on every request afterwards.
  */
-final class SafePattern {
+final class SafePattern
+{
+    /**
+     * Longest pattern accepted.
+     *
+     * Generous for matching URL paths, and far below the length where the
+     * pattern itself is the expensive part.
+     */
+    public const MAX_LENGTH = 512;
 
-	/**
-	 * Longest pattern accepted.
-	 *
-	 * Generous for matching URL paths, and far below the length where the
-	 * pattern itself is the expensive part.
-	 */
-	public const MAX_LENGTH = 512;
+    /**
+     * Backtracks one match may cost.
+     *
+     * A well-written path pattern needs a few hundred at most. Anything that
+     * wants tens of thousands is either pathological or matching something this
+     * is not for.
+     */
+    private const BACKTRACK_BUDGET = 10000;
 
-	/**
-	 * Backtracks one match may cost.
-	 *
-	 * A well-written path pattern needs a few hundred at most. Anything that
-	 * wants tens of thousands is either pathological or matching something this
-	 * is not for.
-	 */
-	private const BACKTRACK_BUDGET = 10000;
+    /**
+     * Subjects a pattern is tried against before it is allowed to be stored.
+     *
+     * Catastrophic backtracking needs a subject that nearly matches and then
+     * fails at the very end, which is what the trailing character is for. Both
+     * shapes are here because a pattern written for path segments may only blow
+     * up once there are separators to divide.
+     *
+     * @return string[]
+     */
+    private static function probes(): array
+    {
+        return [
+            str_repeat('a', 256).'!',
+            '/'.str_repeat('a/', 128).'!',
+            str_repeat('a b ', 64).'!',
+        ];
+    }
 
-	/**
-	 * Subjects a pattern is tried against before it is allowed to be stored.
-	 *
-	 * Catastrophic backtracking needs a subject that nearly matches and then
-	 * fails at the very end, which is what the trailing character is for. Both
-	 * shapes are here because a pattern written for path segments may only blow
-	 * up once there are separators to divide.
-	 *
-	 * @return string[]
-	 */
-	private static function probes(): array {
-		return array(
-			str_repeat( 'a', 256 ) . '!',
-			'/' . str_repeat( 'a/', 128 ) . '!',
-			str_repeat( 'a b ', 64 ) . '!',
-		);
-	}
+    /**
+     * Whether a pattern is safe to keep and cheap enough to run.
+     *
+     * @param  string  $pattern  Delimited regular expression.
+     */
+    public static function isUsable(string $pattern): bool
+    {
+        if ($pattern === '' || strlen($pattern) > self::MAX_LENGTH) {
+            return false;
+        }
 
-	/**
-	 * Whether a pattern is safe to keep and cheap enough to run.
-	 *
-	 * @param string $pattern Delimited regular expression.
-	 */
-	public static function isUsable( string $pattern ): bool {
-		if ( '' === $pattern || strlen( $pattern ) > self::MAX_LENGTH ) {
-			return false;
-		}
+        // Does not compile: it would warn on every request it was tested
+        // against, so it never reaches the option.
+        if (@preg_match($pattern, '') === false) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+            return false;
+        }
 
-		// Does not compile: it would warn on every request it was tested
-		// against, so it never reaches the option.
-		if ( false === @preg_match( $pattern, '' ) ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-			return false;
-		}
+        foreach (self::probes() as $probe) {
+            self::run($pattern, $probe);
 
-		foreach ( self::probes() as $probe ) {
-			self::run( $pattern, $probe );
+            if (preg_last_error() === PREG_BACKTRACK_LIMIT_ERROR) {
+                return false;
+            }
+        }
 
-			if ( PREG_BACKTRACK_LIMIT_ERROR === preg_last_error() ) {
-				return false;
-			}
-		}
+        return true;
+    }
 
-		return true;
-	}
+    /**
+     * Whether a pattern matches a subject, within the budget.
+     *
+     * A pattern that runs out of budget is reported as not matching. Failing
+     * open would be worse than it sounds: these rules decide which pages are
+     * excluded from translation, so treating an exhausted match as a match
+     * would let one bad rule quietly exclude the whole site.
+     *
+     * @param  string  $pattern  Delimited regular expression.
+     * @param  string  $subject  What to test.
+     */
+    public static function matches(string $pattern, string $subject): bool
+    {
+        if ($pattern === '' || strlen($pattern) > self::MAX_LENGTH) {
+            return false;
+        }
 
-	/**
-	 * Whether a pattern matches a subject, within the budget.
-	 *
-	 * A pattern that runs out of budget is reported as not matching. Failing
-	 * open would be worse than it sounds: these rules decide which pages are
-	 * excluded from translation, so treating an exhausted match as a match
-	 * would let one bad rule quietly exclude the whole site.
-	 *
-	 * @param string $pattern Delimited regular expression.
-	 * @param string $subject What to test.
-	 */
-	public static function matches( string $pattern, string $subject ): bool {
-		if ( '' === $pattern || strlen( $pattern ) > self::MAX_LENGTH ) {
-			return false;
-		}
+        return self::run($pattern, $subject) === 1;
+    }
 
-		return 1 === self::run( $pattern, $subject );
-	}
+    /**
+     * One match, with the backtrack limit lowered around it.
+     *
+     * The limit is a global setting, so it is restored immediately whatever
+     * happens -- leaving it lowered would quietly change the behaviour of every
+     * other regular expression in the request, most of which are not ours.
+     *
+     * @param  string  $pattern  Delimited regular expression.
+     * @param  string  $subject  What to test.
+     * @return int|false What preg_match() returned.
+     */
+    private static function run(string $pattern, string $subject)
+    {
+        $previous = ini_get('pcre.backtrack_limit');
+        ini_set('pcre.backtrack_limit', (string) self::BACKTRACK_BUDGET); // phpcs:ignore WordPress.PHP.IniSet.Risky
 
-	/**
-	 * One match, with the backtrack limit lowered around it.
-	 *
-	 * The limit is a global setting, so it is restored immediately whatever
-	 * happens -- leaving it lowered would quietly change the behaviour of every
-	 * other regular expression in the request, most of which are not ours.
-	 *
-	 * @param string $pattern Delimited regular expression.
-	 * @param string $subject What to test.
-	 * @return int|false What preg_match() returned.
-	 */
-	private static function run( string $pattern, string $subject ) {
-		$previous = ini_get( 'pcre.backtrack_limit' );
-		ini_set( 'pcre.backtrack_limit', (string) self::BACKTRACK_BUDGET ); // phpcs:ignore WordPress.PHP.IniSet.Risky
-
-		try {
-			// Silenced because the pattern comes from a human: a compile warning
-			// is an answer here, not something to print on a front-end page.
-			return @preg_match( $pattern, $subject ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-		} finally {
-			if ( is_string( $previous ) ) {
-				ini_set( 'pcre.backtrack_limit', $previous ); // phpcs:ignore WordPress.PHP.IniSet.Risky
-			}
-		}
-	}
+        try {
+            // Silenced because the pattern comes from a human: a compile warning
+            // is an answer here, not something to print on a front-end page.
+            return @preg_match($pattern, $subject); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+        } finally {
+            if (is_string($previous)) {
+                ini_set('pcre.backtrack_limit', $previous); // phpcs:ignore WordPress.PHP.IniSet.Risky
+            }
+        }
+    }
 }

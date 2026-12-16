@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Database;
@@ -19,9 +20,12 @@ use Illuminate\Support\Facades\DB;
 final class PageModeRepository
 {
     public const DISABLED = 'disabled';
-    public const SOURCE   = 'source';
-    public const CUSTOM   = 'custom';
-    public const AUTO     = 'auto';
+
+    public const SOURCE = 'source';
+
+    public const CUSTOM = 'custom';
+
+    public const AUTO = 'auto';
 
     public const MODES = [self::DISABLED, self::SOURCE, self::CUSTOM];
 
@@ -65,7 +69,7 @@ final class PageModeRepository
             return self::AUTO;
         }
 
-        return $this->loaded()[$objectType . '|' . $objectId][$locale] ?? self::AUTO;
+        return $this->loaded()[$objectType.'|'.$objectId][$locale] ?? self::AUTO;
     }
 
     /**
@@ -73,7 +77,7 @@ final class PageModeRepository
      */
     public function modesFor(string $objectType, string $objectId): array
     {
-        return $this->loaded()[$objectType . '|' . $objectId] ?? [];
+        return $this->loaded()[$objectType.'|'.$objectId] ?? [];
     }
 
     public function isDisabled(string $objectType, string $objectId, string $locale): bool
@@ -94,7 +98,7 @@ final class PageModeRepository
     }
 
     /**
-     * @param string[] $objectIds
+     * @param  string[]  $objectIds
      * @return array<string, string[]> Object id => languages it is switched off for.
      */
     public function disabledForMany(string $objectType, array $objectIds): array
@@ -169,7 +173,7 @@ final class PageModeRepository
 
         try {
             foreach (DB::table(Tables::pageModes())->get(['object_type', 'object_id', 'locale', 'mode']) as $row) {
-                $memo[$row->object_type . '|' . $row->object_id][$row->locale] = (string) $row->mode;
+                $memo[$row->object_type.'|'.$row->object_id][$row->locale] = (string) $row->mode;
             }
         } catch (\Throwable) {
             // No table yet, as before the migration has run: every page is available.

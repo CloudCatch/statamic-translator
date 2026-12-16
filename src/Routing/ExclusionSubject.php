@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Routing;
@@ -21,8 +22,7 @@ final class ExclusionSubject
         public readonly bool $isTaxonomyIndex = false,
         public readonly string $objectId = '',
         public readonly string $objectType = ''
-    ) {
-    }
+    ) {}
 
     public static function forEntry(string $collection, string $url = '', string $objectId = ''): self
     {

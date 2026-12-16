@@ -2,24 +2,27 @@
 
 namespace CloudCatch\StatamicTranslator\Tests;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\File;
 use CloudCatch\StatamicTranslator\Contracts\Logger;
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
 use CloudCatch\StatamicTranslator\ServiceProvider;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Tests\Support\RecordingLogger;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\File;
+use Illuminate\Testing\TestResponse;
 use Statamic\Contracts\Entries\Entry as EntryContract;
 use Statamic\Facades\Collection;
 use Statamic\Facades\Entry;
 use Statamic\Facades\Stache;
 use Statamic\Facades\User;
-use Statamic\Testing\Concerns\FakesRoles;
 use Statamic\Testing\AddonTestCase;
+use Statamic\Testing\Concerns\FakesRoles;
 
 abstract class TestCase extends AddonTestCase
 {
-    use RefreshDatabase;
     use FakesRoles;
+    use RefreshDatabase;
 
     protected string $addonServiceProvider = ServiceProvider::class;
 
@@ -36,7 +39,7 @@ abstract class TestCase extends AddonTestCase
 
         // The pipeline deliberately swallows failures and serves source text, so a test would
         // otherwise pass while a bug hid behind that. Any logged error fails the test.
-        $this->logger = new RecordingLogger();
+        $this->logger = new RecordingLogger;
         $this->app->instance(Logger::class, $this->logger);
     }
 
@@ -45,13 +48,13 @@ abstract class TestCase extends AddonTestCase
         $errors = array_filter($this->logger->entries, fn (array $entry): bool => $entry['level'] === 'error');
 
         // Statamic writes entries as real files under the fixtures directory; leave none behind.
-        $content = __DIR__ . '/__fixtures__/content';
+        $content = __DIR__.'/__fixtures__/content';
 
         foreach (['collections', 'taxonomies', 'trees', 'navigation'] as $directory) {
-            File::deleteDirectory($content . '/' . $directory);
+            File::deleteDirectory($content.'/'.$directory);
         }
 
-        File::deleteDirectory(__DIR__ . '/__fixtures__/users');
+        File::deleteDirectory(__DIR__.'/__fixtures__/users');
 
         try {
             Stache::clear();
@@ -61,7 +64,7 @@ abstract class TestCase extends AddonTestCase
         parent::tearDown();
 
         if ($errors !== [] && ! $this->expectsLoggedErrors) {
-            $this->fail("The addon logged errors while the test ran:\n" . $this->logger->dump());
+            $this->fail("The addon logged errors while the test ran:\n".$this->logger->dump());
         }
     }
 
@@ -81,13 +84,13 @@ abstract class TestCase extends AddonTestCase
     /**
      * Sign in as someone who holds exactly these permissions.
      *
-     * @param string[] $permissions
+     * @param  string[]  $permissions
      */
     protected function actAsWith(array $permissions): \Statamic\Contracts\Auth\User
     {
         $this->setTestRole('translator-tester', $permissions === [] ? ['access cp'] : array_merge(['access cp'], $permissions));
 
-        $user = User::make()->email('user' . uniqid() . '@example.test')->assignRole('translator-tester');
+        $user = User::make()->email('user'.uniqid().'@example.test')->assignRole('translator-tester');
         $user->save();
 
         $this->actingAs($user);
@@ -98,7 +101,7 @@ abstract class TestCase extends AddonTestCase
     /**
      * Ask a control panel page for its Inertia payload.
      */
-    protected function inertia(string $uri): \Illuminate\Testing\TestResponse
+    protected function inertia(string $uri): TestResponse
     {
         return $this->withHeaders(['X-Inertia' => 'true', 'X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'text/html, application/xhtml+xml'])->get($uri);
     }
@@ -108,13 +111,13 @@ abstract class TestCase extends AddonTestCase
      */
     protected function useMockProvider(?Support\MockProvider $provider = null): Support\MockProvider
     {
-        $provider ??= new Support\MockProvider(transform: fn (string $text, string $target): string => '[' . $target . '] ' . $text);
+        $provider ??= new Support\MockProvider(transform: fn (string $text, string $target): string => '['.$target.'] '.$text);
 
         $this->app->scoped(
-            \CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver::class,
-            fn ($app) => new \CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver(
+            MachineTranslationProviderResolver::class,
+            fn ($app) => new MachineTranslationProviderResolver(
                 [$provider],
-                $app->make(\CloudCatch\StatamicTranslator\Language\LanguageConfigRepository::class),
+                $app->make(LanguageConfigRepository::class),
                 $app->make(Logger::class)
             )
         );
@@ -141,7 +144,7 @@ abstract class TestCase extends AddonTestCase
     {
         parent::resolveApplicationConfiguration($app);
 
-        $app['config']->set('view.paths', [__DIR__ . '/__fixtures__/views']);
+        $app['config']->set('view.paths', [__DIR__.'/__fixtures__/views']);
         $app['config']->set('translator.source', 'en');
         $app['config']->set('translator.enabled', ['es', 'fr']);
         $app['config']->set('translator.allow_provider_outside_production', true);

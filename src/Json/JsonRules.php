@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Json;
@@ -18,9 +19,12 @@ use CloudCatch\StatamicTranslator\Support\Hooks;
 final class JsonRules
 {
     public const SKIP = 'skip';
+
     public const TEXT = 'text';
+
     public const HTML = 'html';
-    public const URL  = 'url';
+
+    public const URL = 'url';
 
     /** Keys whose value is prose a visitor reads. */
     private const TEXT_KEYS = [
@@ -39,6 +43,7 @@ final class JsonRules
     private const TEXT_CONTAINER_KEYS = ['i18n', 'l10n', 'messages', 'strings'];
 
     private const TEXT_PREFIXES = ['i18n_'];
+
     private const TEXT_SUFFIXES = ['_message', '_msg', '_label', '_placeholder'];
 
     /** Keys whose subtree describes a person: a person's `name` is not a phrase to translate. */
@@ -53,8 +58,8 @@ final class JsonRules
     private array $lists = [];
 
     /**
-     * @param string[] $path      Key path from the root, ending with the key.
-     * @param string[] $types     Lower-case `@type` values of the enclosing object.
+     * @param  string[]  $path  Key path from the root, ending with the key.
+     * @param  string[]  $types  Lower-case `@type` values of the enclosing object.
      */
     public function classify(string $key, array $path = [], string $enclosing = '', array $types = []): string
     {
@@ -83,9 +88,9 @@ final class JsonRules
         /**
          * Filter what happens to the string under one JSON key: skip, text, html or url.
          *
-         * @param string   $rule One of the rule constants.
-         * @param string   $key  The key being classified.
-         * @param string[] $path Key path from the root, ending with $key.
+         * @param  string  $rule  One of the rule constants.
+         * @param  string  $key  The key being classified.
+         * @param  string[]  $path  Key path from the root, ending with $key.
          */
         $rule = (string) Hooks::filter('translator_json_key_rule', $rule, $key, $path);
 
@@ -93,8 +98,8 @@ final class JsonRules
     }
 
     /**
-     * @param string[] $path
-     * @param string[] $types
+     * @param  string[]  $path
+     * @param  string[]  $types
      */
     private function namesAPerson(string $key, array $path, array $types): bool
     {
@@ -137,7 +142,7 @@ final class JsonRules
     /**
      * The prose field of an error envelope, not every `message`: that name is also a status slug.
      *
-     * @param string[] $path
+     * @param  string[]  $path
      */
     private function isErrorMessage(string $key, array $path): bool
     {
@@ -147,7 +152,7 @@ final class JsonRules
     /**
      * One rule's key list, after the site has had its say through `translator_json_{rule}_keys`.
      *
-     * @param string[] $defaults
+     * @param  string[]  $defaults
      * @return string[]
      */
     private function keys(array $defaults, string $rule): array

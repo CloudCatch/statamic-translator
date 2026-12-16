@@ -1,10 +1,12 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Database\PageModeRepository;
 use CloudCatch\StatamicTranslator\Multisite\EntryTranslator;
+use CloudCatch\StatamicTranslator\Queue\PageWarmer;
 use CloudCatch\StatamicTranslator\Routing\Router;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
@@ -54,7 +56,7 @@ final class HandwrittenPagesTest extends TestCase
     public function test_switching_a_page_back_on_leaves_a_hand_written_mode_alone(): void
     {
         $modes = app(PageModeRepository::class);
-        $id    = (string) $this->about->id();
+        $id = (string) $this->about->id();
 
         $this->mode(PageModeRepository::CUSTOM);
         $modes->set('entry', $id, 'es', false);
@@ -71,8 +73,8 @@ final class HandwrittenPagesTest extends TestCase
     {
         $local = $this->localize();
 
-        $this->assertTrue(\CloudCatch\StatamicTranslator\Queue\PageWarmer::warmable($this->about));
-        $this->assertFalse(\CloudCatch\StatamicTranslator\Queue\PageWarmer::warmable($local));
+        $this->assertTrue(PageWarmer::warmable($this->about));
+        $this->assertFalse(PageWarmer::warmable($local));
     }
 
     public function test_an_automatic_page_is_translated(): void

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\HTML;
@@ -19,7 +20,8 @@ final class AutoRegions
 {
     private const PATTERN = '/<!--translator:auto-->(.*?)<!--\/translator:auto-->/s';
 
-    public const OPEN  = '<!--translator:auto-->';
+    public const OPEN = '<!--translator:auto-->';
+
     public const CLOSE = '<!--/translator:auto-->';
 
     public function has(string $html): bool
@@ -30,7 +32,7 @@ final class AutoRegions
     /**
      * Translate each marked region with the given function, and remove the markers.
      *
-     * @param callable(string): string $translate Takes a fragment of HTML, returns it translated.
+     * @param  callable(string): string  $translate  Takes a fragment of HTML, returns it translated.
      */
     public function translate(string $html, callable $translate): string
     {

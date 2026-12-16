@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\HTML;
@@ -41,9 +42,9 @@ final class HtmlTokenizer
             }
 
             $tokens[] = [
-                'type'       => 'tag',
-                'name'       => strtolower($match[2][0]),
-                'closing'    => $match[1][0] === '/',
+                'type' => 'tag',
+                'name' => strtolower($match[2][0]),
+                'closing' => $match[1][0] === '/',
                 'attributes' => self::attributes($match[3][0]),
             ];
 

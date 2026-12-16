@@ -1,15 +1,16 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Jobs;
 
+use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Queue\PageWarmer;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
-use CloudCatch\StatamicTranslator\Queue\PageWarmer;
 use Statamic\Facades\Entry;
 
 /**
@@ -24,9 +25,7 @@ final class WarmEntry implements ShouldQueue
 
     public int $tries = 2;
 
-    public function __construct(public readonly string $entryId)
-    {
-    }
+    public function __construct(public readonly string $entryId) {}
 
     public function handle(PageWarmer $warmer, LanguageConfigRepository $config): void
     {

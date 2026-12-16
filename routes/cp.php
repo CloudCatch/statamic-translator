@@ -1,11 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\EntryPanelController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\SettingsController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\ToolsController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\TranslationsController;
 use CloudCatch\StatamicTranslator\Http\Controllers\CP\UrlsController;
+use Illuminate\Support\Facades\Route;
 
 Route::prefix('translator')->name('translator.')->group(function () {
     Route::redirect('/', 'translator/translations')->name('index');

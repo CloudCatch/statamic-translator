@@ -1,13 +1,16 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Addresses in a language, and back.
@@ -143,7 +146,7 @@ final class RoutingTest extends TestCase
 
     public function test_the_reserved_list_can_be_extended(): void
     {
-        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_reserved_paths', fn (array $paths): array => [...$paths, 'my-app']);
+        Hooks::addFilter('translator_reserved_paths', fn (array $paths): array => [...$paths, 'my-app']);
 
         $this->assertTrue($this->router()->isReservedPath('/my-app/x'));
     }
@@ -257,8 +260,8 @@ final class RoutingTest extends TestCase
         // Settings and the has-any-slugs flag are read once per request; warm them so only slug lookups count.
         $router->translatedUrl('/warm', 'es', 'id-warm');
 
-        \Illuminate\Support\Facades\DB::listen(function () use (&$queries): void {
-            ++$queries;
+        DB::listen(function () use (&$queries): void {
+            $queries++;
         });
 
         $this->assertSame('/es/uno', $router->translatedUrl('/one', 'es', 'id-a'));

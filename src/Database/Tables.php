@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Database;
@@ -10,22 +11,22 @@ final class Tables
 {
     public static function segments(): string
     {
-        return self::prefix() . 'segments';
+        return self::prefix().'segments';
     }
 
     public static function translations(): string
     {
-        return self::prefix() . 'translations';
+        return self::prefix().'translations';
     }
 
     public static function slugs(): string
     {
-        return self::prefix() . 'slugs';
+        return self::prefix().'slugs';
     }
 
     public static function pageModes(): string
     {
-        return self::prefix() . 'page_modes';
+        return self::prefix().'page_modes';
     }
 
     private static function prefix(): string

@@ -1,8 +1,10 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Database;
 
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -16,7 +18,7 @@ final class SegmentRepository
     /**
      * Make sure every identity has a row and return their ids.
      *
-     * @param array<string, array{source:string, normalized:string, context:string}> $rows Identities keyed by source hash.
+     * @param  array<string, array{source:string, normalized:string, context:string}>  $rows  Identities keyed by source hash.
      * @return array<string, int> Source hash => segment id.
      */
     public function upsertMany(string $sourceLocale, array $rows): array
@@ -26,7 +28,7 @@ final class SegmentRepository
         }
 
         $existing = $this->findIds($sourceLocale, array_keys($rows));
-        $missing  = array_diff_key($rows, $existing);
+        $missing = array_diff_key($rows, $existing);
 
         if ($missing === []) {
             return $existing;
@@ -39,13 +41,13 @@ final class SegmentRepository
 
             foreach ($chunk as $hash => $row) {
                 $insert[] = [
-                    'source_locale'   => $sourceLocale,
-                    'source_text'     => $row['source'],
+                    'source_locale' => $sourceLocale,
+                    'source_text' => $row['source'],
                     'normalized_text' => $row['normalized'],
-                    'source_hash'     => (string) $hash,
-                    'context'         => $row['context'],
-                    'created_at'      => $now,
-                    'updated_at'      => $now,
+                    'source_hash' => (string) $hash,
+                    'context' => $row['context'],
+                    'created_at' => $now,
+                    'updated_at' => $now,
                 ];
             }
 
@@ -57,7 +59,7 @@ final class SegmentRepository
     }
 
     /**
-     * @param string[] $hashes
+     * @param  string[]  $hashes
      * @return array<string, int> Source hash => segment id.
      */
     public function findIds(string $sourceLocale, array $hashes): array
@@ -107,10 +109,10 @@ final class SegmentRepository
         try {
             return DB::table(Tables::segments())->where('id', $id)->update([
                 'normalized_text' => $normalized,
-                'source_hash'     => $sourceHash,
-                'updated_at'      => now(),
+                'source_hash' => $sourceHash,
+                'updated_at' => now(),
             ]) > 0;
-        } catch (\Illuminate\Database\QueryException) {
+        } catch (QueryException) {
             return false;
         }
     }

@@ -1,11 +1,14 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\Language\SlugService;
+use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Statamic\Facades\Entry;
 
 final class SlugServiceTest extends TestCase
 {
@@ -156,13 +159,13 @@ final class SlugServiceTest extends TestCase
 
     public function test_suggest_translates_slug_words_and_stores_them(): void
     {
-        $this->useMockProvider(new \CloudCatch\StatamicTranslator\Tests\Support\MockProvider(transform: fn (string $t, string $l): string => $t === 'about us' ? 'sobre nosotros' : $t . ' ' . $l));
+        $this->useMockProvider(new MockProvider(transform: fn (string $t, string $l): string => $t === 'about us' ? 'sobre nosotros' : $t.' '.$l));
 
         $this->makeEntry('about-us', 'About us');
 
         $this->artisan('translator:slugs', ['action' => 'suggest', '--locale' => 'es'])->assertSuccessful();
 
-        $entry = \Statamic\Facades\Entry::query()->where('slug', 'about-us')->first();
+        $entry = Entry::query()->where('slug', 'about-us')->first();
 
         $this->assertSame('sobre-nosotros', $this->service()->get($entry, 'es'));
     }

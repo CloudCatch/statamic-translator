@@ -1,14 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Queue;
 use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\Jobs\WarmEntry;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 
 final class WarmTest extends TestCase
 {

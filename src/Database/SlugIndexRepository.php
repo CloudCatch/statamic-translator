@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Database;
@@ -16,7 +17,8 @@ use Illuminate\Support\Facades\DB;
 final class SlugIndexRepository
 {
     public const TYPE_ENTRY = 'entry';
-    public const TYPE_TERM  = 'term';
+
+    public const TYPE_TERM = 'term';
 
     /** @var array<string, bool> */
     private array $anyMemo = [];
@@ -31,21 +33,21 @@ final class SlugIndexRepository
             ->where('locale', $locale)
             ->update([
                 'translated_slug' => $translatedSlug,
-                'source_slug'     => $sourceSlug,
-                'parent_id'       => $parentId,
-                'updated_at'      => $now,
+                'source_slug' => $sourceSlug,
+                'parent_id' => $parentId,
+                'updated_at' => $now,
             ]);
 
         if ($updated === 0) {
             DB::table(Tables::slugs())->insert([
-                'object_type'     => $objectType,
-                'object_id'       => $objectId,
-                'locale'          => $locale,
+                'object_type' => $objectType,
+                'object_id' => $objectId,
+                'locale' => $locale,
                 'translated_slug' => $translatedSlug,
-                'source_slug'     => $sourceSlug,
-                'parent_id'       => $parentId,
-                'created_at'      => $now,
-                'updated_at'      => $now,
+                'source_slug' => $sourceSlug,
+                'parent_id' => $parentId,
+                'created_at' => $now,
+                'updated_at' => $now,
             ]);
         }
 
@@ -111,7 +113,7 @@ final class SlugIndexRepository
     /**
      * Translated slugs for many objects in one read.
      *
-     * @param string[] $objectIds
+     * @param  string[]  $objectIds
      * @return array<string, string> Object id => translated slug.
      */
     public function translatedForMany(string $objectType, array $objectIds, string $locale): array
@@ -177,7 +179,7 @@ final class SlugIndexRepository
      */
     public function hasAny(string $locale, string $objectType): bool
     {
-        $key = $locale . '|' . $objectType;
+        $key = $locale.'|'.$objectType;
 
         if (isset($this->anyMemo[$key])) {
             return $this->anyMemo[$key];
@@ -192,7 +194,7 @@ final class SlugIndexRepository
 
     private function flagKey(string $locale, string $objectType): string
     {
-        return 'translator:slugs:any:' . $this->flagVersion() . ':' . $locale . ':' . $objectType;
+        return 'translator:slugs:any:'.$this->flagVersion().':'.$locale.':'.$objectType;
     }
 
     private function flagVersion(): int

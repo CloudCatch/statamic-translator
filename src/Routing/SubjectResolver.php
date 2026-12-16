@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Routing;
@@ -85,13 +86,13 @@ class SubjectResolver
             return $url;
         }
 
-        return url('/' . ltrim($url, '/'));
+        return url('/'.ltrim($url, '/'));
     }
 
     private function normalize(string $path): string
     {
         $trimmed = trim($path, '/');
 
-        return $trimmed === '' ? '/' : '/' . $trimmed;
+        return $trimmed === '' ? '/' : '/'.$trimmed;
     }
 }

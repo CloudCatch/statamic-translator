@@ -1,12 +1,9 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Inertia\Inertia;
-use Inertia\Response;
 use CloudCatch\StatamicTranslator\Cache\Invalidator;
 use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
 use CloudCatch\StatamicTranslator\Contracts\StreamingMemoryFormat;
@@ -19,11 +16,16 @@ use CloudCatch\StatamicTranslator\Memory\MemoryExporter;
 use CloudCatch\StatamicTranslator\Memory\MemoryFormats;
 use CloudCatch\StatamicTranslator\Memory\MemoryImporter;
 use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
+use CloudCatch\StatamicTranslator\Providers\ProviderAlerts;
 use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
 use CloudCatch\StatamicTranslator\Providers\SpendGuard;
 use CloudCatch\StatamicTranslator\Support\CpAccess;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Support\UsageTracker;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
 use Statamic\Http\Controllers\CP\CpController;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -58,23 +60,23 @@ class ToolsController extends CpController
         $statuses = $this->translations->countByStatus();
 
         return Inertia::render('translator::Tools/Index', [
-            'providerAlerts' => app(\CloudCatch\StatamicTranslator\Providers\ProviderAlerts::class)->all(),
-            'spend'     => $this->guard->summary(),
-            'usage'     => $this->usage(),
+            'providerAlerts' => app(ProviderAlerts::class)->all(),
+            'spend' => $this->guard->summary(),
+            'usage' => $this->usage(),
             'providers' => $this->providers(),
-            'memory'    => [
+            'memory' => [
                 'translations' => array_sum($statuses),
-                'byStatus'     => (object) $statuses,
-                'segments'     => array_sum($this->segments->countBySourceLocale()),
+                'byStatus' => (object) $statuses,
+                'segments' => array_sum($this->segments->countBySourceLocale()),
             ],
-            'locales'   => array_map(fn (string $code): array => ['code' => $code, 'name' => Locales::label($code)], $this->config->enabled()),
-            'formats'   => MemoryFormats::IDS,
-            'limits'    => ['importBytes' => $this->maxImportBytes()],
-            'urls'      => [
-                'export'       => cp_route('translator.tools.export'),
-                'import'       => cp_route('translator.tools.import'),
-                'doctor'       => cp_route('translator.tools.doctor'),
-                'flushCache'   => cp_route('translator.tools.flush-cache'),
+            'locales' => array_map(fn (string $code): array => ['code' => $code, 'name' => Locales::label($code)], $this->config->enabled()),
+            'formats' => MemoryFormats::IDS,
+            'limits' => ['importBytes' => $this->maxImportBytes()],
+            'urls' => [
+                'export' => cp_route('translator.tools.export'),
+                'import' => cp_route('translator.tools.import'),
+                'doctor' => cp_route('translator.tools.doctor'),
+                'flushCache' => cp_route('translator.tools.flush-cache'),
                 'testProvider' => cp_route('translator.tools.test-provider'),
                 'closeCircuit' => cp_route('translator.tools.close-circuit'),
             ],
@@ -95,10 +97,10 @@ class ToolsController extends CpController
         $filters = array_filter([
             'locale' => (string) $request->query('locale', ''),
             'status' => (string) $request->query('status', ''),
-            'human'  => $request->boolean('human'),
+            'human' => $request->boolean('human'),
         ], static fn ($value): bool => $value !== '' && $value !== false);
 
-        $name = 'translator-memory-' . gmdate('Y-m-d') . '.' . $format->extension();
+        $name = 'translator-memory-'.gmdate('Y-m-d').'.'.$format->extension();
 
         return response()->streamDownload(function () use ($filters, $format): void {
             $out = fopen('php://output', 'w');
@@ -118,19 +120,19 @@ class ToolsController extends CpController
         CpAccess::authorize(CpAccess::TOOLS);
 
         $request->validate([
-            'file'     => ['required', 'file', 'max:' . (int) ceil($this->maxImportBytes() / 1024)],
+            'file' => ['required', 'file', 'max:'.(int) ceil($this->maxImportBytes() / 1024)],
             'strategy' => ['nullable', 'in:fill,overwrite'],
         ]);
 
-        $file     = $request->file('file');
-        $path     = $file->getRealPath();
+        $file = $request->file('file');
+        $path = $file->getRealPath();
         $contents = (string) file_get_contents($path);
-        $format   = $this->formats->detect($contents, (string) $file->getClientOriginalName());
+        $format = $this->formats->detect($contents, (string) $file->getClientOriginalName());
 
         abort_if($format === null, 422, 'That file is not a format Statamic Translator reads.');
 
         $strategy = $request->input('strategy') === 'overwrite' ? TranslationRepository::OVERWRITE : TranslationRepository::FILL;
-        $dryRun   = $request->boolean('dry_run');
+        $dryRun = $request->boolean('dry_run');
 
         @set_time_limit(300);
 
@@ -153,7 +155,7 @@ class ToolsController extends CpController
     {
         CpAccess::authorize(CpAccess::TOOLS);
 
-        $fix    = $request->boolean('fix');
+        $fix = $request->boolean('fix');
         $report = $this->doctor->inspect($fix);
 
         if ($fix) {
@@ -182,7 +184,7 @@ class ToolsController extends CpController
         CpAccess::authorize(CpAccess::TOOLS);
 
         $provider = $this->resolver->get((string) $request->input('provider'));
-        $target   = (string) $request->input('locale', $this->config->enabled()[0] ?? '');
+        $target = (string) $request->input('locale', $this->config->enabled()[0] ?? '');
 
         abort_if($provider === null, 422, 'Unknown provider.');
         abort_unless($this->config->isEnabled($target), 422, 'That language is not one the site is translated into.');
@@ -198,14 +200,14 @@ class ToolsController extends CpController
         }
 
         $started = microtime(true);
-        $result  = $provider->translateBatch(['test' => new TranslationRequest('test', 'Hello, world.')], $source, $target);
-        $ms      = (int) round((microtime(true) - $started) * 1000);
-        $text    = $result->get('test')?->text;
+        $result = $provider->translateBatch(['test' => new TranslationRequest('test', 'Hello, world.')], $source, $target);
+        $ms = (int) round((microtime(true) - $started) * 1000);
+        $text = $result->get('test')?->text;
 
         return response()->json([
-            'ok'    => $text !== null && $text !== '',
-            'text'  => $text,
-            'ms'    => $ms,
+            'ok' => $text !== null && $text !== '',
+            'text' => $text,
+            'ms' => $ms,
             'error' => $text === null || $text === '' ? ($result->error ?? 'No translation came back.') : null,
         ]);
     }
@@ -232,14 +234,14 @@ class ToolsController extends CpController
         $out = [];
 
         foreach ($this->resolver->providers() as $provider) {
-            $id    = $provider->getId();
+            $id = $provider->getId();
             $state = $this->circuit->isOpen($id) ? $this->circuit->openAll([$id])[$id] ?? null : null;
 
             $out[] = [
-                'id'        => $id,
-                'name'      => $provider->getLabel(),
+                'id' => $id,
+                'name' => $provider->getLabel(),
                 'connected' => $provider->isAvailable(),
-                'paused'    => $state === null ? null : ['reason' => $state['reason'], 'until' => $state['until']],
+                'paused' => $state === null ? null : ['reason' => $state['reason'], 'until' => $state['until']],
             ];
         }
 
@@ -255,11 +257,11 @@ class ToolsController extends CpController
 
         foreach ($this->usage->all() as $month => $providers) {
             $months[] = [
-                'month'      => $month,
+                'month' => $month,
                 'characters' => array_sum(array_column($providers, 'characters')),
-                'segments'   => array_sum(array_column($providers, 'segments')),
-                'requests'   => array_sum(array_column($providers, 'requests')),
-                'providers'  => $providers,
+                'segments' => array_sum(array_column($providers, 'segments')),
+                'requests' => array_sum(array_column($providers, 'requests')),
+                'providers' => $providers,
             ];
         }
 

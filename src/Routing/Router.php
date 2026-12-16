@@ -1,10 +1,13 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Routing;
 
+use CloudCatch\StatamicTranslator\Database\PageModeRepository;
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Multisite\LocalizedSites;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
 use Statamic\Contracts\Entries\Entry;
@@ -26,6 +29,7 @@ final class Router
     private array $slugMemo = [];
 
     private ?LocaleSlugs $slugs = null;
+
     private ?string $slugsFor = null;
 
     /** @var string[]|null */
@@ -36,10 +40,9 @@ final class Router
         private readonly LanguageConfigRepository $config,
         private readonly SlugIndexRepository $slugIndex,
         private readonly SubjectResolver $resolver,
-        private readonly ?\CloudCatch\StatamicTranslator\Database\PageModeRepository $modes = null,
-        private readonly ?\CloudCatch\StatamicTranslator\Multisite\LocalizedSites $sites = null
-    ) {
-    }
+        private readonly ?PageModeRepository $modes = null,
+        private readonly ?LocalizedSites $sites = null
+    ) {}
 
     /**
      * Which language segment each enabled language lives under.
@@ -49,7 +52,7 @@ final class Router
         $key = json_encode([$this->config->enabled(), $this->config->slugs()]);
 
         if ($this->slugs === null || $this->slugsFor !== $key) {
-            $this->slugs    = new LocaleSlugs($this->config->enabled(), $this->config->slugs());
+            $this->slugs = new LocaleSlugs($this->config->enabled(), $this->config->slugs());
             $this->slugsFor = $key;
         }
 
@@ -110,13 +113,13 @@ final class Router
      */
     public function stripLocaleSegment(string $path): string
     {
-        $base  = $this->basePath();
+        $base = $this->basePath();
         $route = $base !== '' && str_starts_with($path, $base) ? substr($path, strlen($base)) : $path;
 
         $segments = explode('/', ltrim($route, '/'));
         array_shift($segments);
 
-        $stripped = '/' . ltrim($base . '/' . implode('/', $segments), '/');
+        $stripped = '/'.ltrim($base.'/'.implode('/', $segments), '/');
 
         // A trailing slash on the way in survives on the way out.
         if (str_ends_with($path, '/') && ! str_ends_with($stripped, '/')) {
@@ -145,19 +148,19 @@ final class Router
             return $path;
         }
 
-        $segments    = explode('/', $core);
-        $hasEntries  = $this->slugIndex->hasAny($locale, SlugIndexRepository::TYPE_ENTRY);
-        $hasTerms    = $this->slugIndex->hasAny($locale, SlugIndexRepository::TYPE_TERM);
+        $segments = explode('/', $core);
+        $hasEntries = $this->slugIndex->hasAny($locale, SlugIndexRepository::TYPE_ENTRY);
+        $hasTerms = $this->slugIndex->hasAny($locale, SlugIndexRepository::TYPE_TERM);
         $entryParent = '';
-        $termParent  = '';
-        $changed     = false;
+        $termParent = '';
+        $changed = false;
 
         // A translated base segment leads the path, ahead of any slugs the loop reverses.
         $baseReverse = array_flip($this->config->archiveSlugs()[$locale] ?? []);
 
         if (isset($baseReverse[$segments[0]])) {
             $segments[0] = (string) $baseReverse[$segments[0]];
-            $changed     = true;
+            $changed = true;
         }
 
         foreach ($segments as $index => $segment) {
@@ -167,9 +170,10 @@ final class Router
 
             if ($row !== null) {
                 $segments[$index] = (string) $row->source_slug;
-                $entryParent      = (string) $row->object_id;
-                $termParent       = '';
-                $changed          = true;
+                $entryParent = (string) $row->object_id;
+                $termParent = '';
+                $changed = true;
+
                 continue;
             }
 
@@ -177,22 +181,23 @@ final class Router
 
             if ($row !== null) {
                 $segments[$index] = (string) $row->source_slug;
-                $termParent       = (string) $row->object_id;
-                $entryParent      = '';
-                $changed          = true;
+                $termParent = (string) $row->object_id;
+                $entryParent = '';
+                $changed = true;
+
                 continue;
             }
 
             $entryParent = '';
-            $termParent  = '';
+            $termParent = '';
         }
 
         if (! $changed) {
             return $path;
         }
 
-        $rebuilt = $base . '/' . implode('/', $segments);
-        $rebuilt = '/' . ltrim(preg_replace('#/+#', '/', $rebuilt) ?? $rebuilt, '/');
+        $rebuilt = $base.'/'.implode('/', $segments);
+        $rebuilt = '/'.ltrim(preg_replace('#/+#', '/', $rebuilt) ?? $rebuilt, '/');
 
         if (str_ends_with($path, '/') && ! str_ends_with($rebuilt, '/')) {
             $rebuilt .= '/';
@@ -226,7 +231,7 @@ final class Router
         }
 
         $segments = explode('/', ltrim($path, '/'));
-        $locale   = $this->slugs()->renamed(strtolower($segments[0] ?? ''));
+        $locale = $this->slugs()->renamed(strtolower($segments[0] ?? ''));
 
         if ($locale === '') {
             return '';
@@ -234,9 +239,9 @@ final class Router
 
         array_shift($segments);
 
-        $query = isset($parts['query']) ? '?' . $parts['query'] : '';
+        $query = isset($parts['query']) ? '?'.$parts['query'] : '';
 
-        return $this->translatedUrl(url('/' . implode('/', $segments)) . $query, $locale);
+        return $this->translatedUrl(url('/'.implode('/', $segments)).$query, $locale);
     }
 
     /**
@@ -265,10 +270,10 @@ final class Router
             return null;
         }
 
-        $type          = $data instanceof Term ? SlugIndexRepository::TYPE_TERM : SlugIndexRepository::TYPE_ENTRY;
-        $canonical     = $this->translatedUrl($permalink, $locale, (string) $data->id(), $type);
+        $type = $data instanceof Term ? SlugIndexRepository::TYPE_TERM : SlugIndexRepository::TYPE_ENTRY;
+        $canonical = $this->translatedUrl($permalink, $locale, (string) $data->id(), $type);
         $canonicalPath = rtrim((string) parse_url($canonical, PHP_URL_PATH), '/');
-        $currentPath   = rtrim((string) parse_url($incomingPath, PHP_URL_PATH), '/');
+        $currentPath = rtrim((string) parse_url($incomingPath, PHP_URL_PATH), '/');
 
         return $canonicalPath === $currentPath ? null : $canonical;
     }
@@ -280,10 +285,10 @@ final class Router
      * for a link that is not, its slug (and its ancestors') is swapped for the translated
      * one before the language segment goes on: `/es/sobre-nosotros`, not `/es/about-us`.
      *
-     * @param string $url        Source-language URL.
-     * @param string $locale     Target language; the source language returns the URL unchanged.
-     * @param string $objectId   Object the URL addresses, or '' to recover one from the URL.
-     * @param string $objectType One of the SlugIndexRepository::TYPE_* constants.
+     * @param  string  $url  Source-language URL.
+     * @param  string  $locale  Target language; the source language returns the URL unchanged.
+     * @param  string  $objectId  Object the URL addresses, or '' to recover one from the URL.
+     * @param  string  $objectType  One of the SlugIndexRepository::TYPE_* constants.
      */
     public function translatedUrl(string $url, string $locale, string $objectId = '', string $objectType = SlugIndexRepository::TYPE_ENTRY): string
     {
@@ -303,8 +308,8 @@ final class Router
             return $url;
         }
 
-        $path      = (string) ($parts['path'] ?? '/');
-        $base      = $this->basePath();
+        $path = (string) ($parts['path'] ?? '/');
+        $base = $this->basePath();
         $remainder = $path;
 
         if ($base !== '' && str_starts_with($path, $base)) {
@@ -315,7 +320,7 @@ final class Router
         $remainder = $this->translateBaseSegment($remainder, $locale, false);
         $remainder = $this->translateSlugSegments($remainder, $locale, $objectId, $url, $objectType);
 
-        $newPath = $base . '/' . $this->slugs()->slug($locale) . '/' . $remainder;
+        $newPath = $base.'/'.$this->slugs()->slug($locale).'/'.$remainder;
         $newPath = preg_replace('#/+#', '/', $newPath) ?? $newPath;
 
         // A home address written without any path stays that way, so `https://example.com` and
@@ -342,7 +347,7 @@ final class Router
             return $url;
         }
 
-        return $url . (str_contains($url, '?') ? '&' : '?') . self::CHOICE . '=' . rawurlencode($locale);
+        return $url.(str_contains($url, '?') ? '&' : '?').self::CHOICE.'='.rawurlencode($locale);
     }
 
     private function crossesDomains(): bool
@@ -364,13 +369,13 @@ final class Router
 
         $id = $objectId !== '' ? $objectId : $this->resolver->fromUrl($url)->objectId;
 
-        if ($id === '' || $this->modes->modeFor(SlugIndexRepository::TYPE_ENTRY, $id, $locale) !== \CloudCatch\StatamicTranslator\Database\PageModeRepository::CUSTOM) {
+        if ($id === '' || $this->modes->modeFor(SlugIndexRepository::TYPE_ENTRY, $id, $locale) !== PageModeRepository::CUSTOM) {
             return null;
         }
 
         $entry = \Statamic\Facades\Entry::find($id);
         $local = $entry === null ? null : $this->sites->localization($entry, $locale);
-        $own   = $local === null ? '' : (string) $local->absoluteUrl();
+        $own = $local === null ? '' : (string) $local->absoluteUrl();
 
         if ($own === '') {
             return null;
@@ -378,7 +383,7 @@ final class Router
 
         $parts = parse_url($url);
 
-        return $own . (isset($parts['query']) ? '?' . $parts['query'] : '') . (isset($parts['fragment']) ? '#' . $parts['fragment'] : '');
+        return $own.(isset($parts['query']) ? '?'.$parts['query'] : '').(isset($parts['fragment']) ? '#'.$parts['fragment'] : '');
     }
 
     /**
@@ -456,7 +461,7 @@ final class Router
         $paths = (array) Hooks::filter('translator_reserved_paths', $paths);
 
         return $this->reserved = array_values(array_unique(array_map(
-            static fn (string $path): string => '/' . trim($path, '/'),
+            static fn (string $path): string => '/'.trim($path, '/'),
             array_filter(array_map('strval', $paths))
         )));
     }
@@ -469,10 +474,10 @@ final class Router
             $path = substr($path, strlen($base));
         }
 
-        $path = '/' . ltrim($path, '/');
+        $path = '/'.ltrim($path, '/');
 
         foreach ($this->reservedPaths() as $reserved) {
-            if ($path === $reserved || str_starts_with($path, $reserved . '/')) {
+            if ($path === $reserved || str_starts_with($path, $reserved.'/')) {
                 return true;
             }
         }
@@ -488,7 +493,7 @@ final class Router
      * whole list says so here and turns that into a single read. Objects already known are
      * left alone, so priming can never contradict an answer given earlier in the request.
      *
-     * @param string[] $objectIds
+     * @param  string[]  $objectIds
      */
     public function primeSlugs(string $objectType, array $objectIds, string $locale): void
     {
@@ -497,7 +502,7 @@ final class Router
         foreach ($objectIds as $objectId) {
             $objectId = (string) $objectId;
 
-            if ($objectId !== '' && ! array_key_exists($objectType . '|' . $objectId . '|' . $locale, $this->slugMemo)) {
+            if ($objectId !== '' && ! array_key_exists($objectType.'|'.$objectId.'|'.$locale, $this->slugMemo)) {
                 $wanted[] = $objectId;
             }
         }
@@ -509,7 +514,7 @@ final class Router
         $found = $this->slugIndex->translatedForMany($objectType, $wanted, $locale);
 
         foreach ($wanted as $objectId) {
-            $this->slugMemo[$objectType . '|' . $objectId . '|' . $locale] = $found[$objectId] ?? null;
+            $this->slugMemo[$objectType.'|'.$objectId.'|'.$locale] = $found[$objectId] ?? null;
         }
     }
 
@@ -549,9 +554,9 @@ final class Router
             return $remainder;
         }
 
-        $chain    = $this->ancestorChain($objectId, $objectType);
+        $chain = $this->ancestorChain($objectId, $objectType);
         $segments = explode('/', $core);
-        $offset   = count($segments) - count($chain);
+        $offset = count($segments) - count($chain);
 
         if ($offset < 0) {
             return $remainder;
@@ -564,7 +569,7 @@ final class Router
 
             if ($translated !== null) {
                 $segments[$offset + $depth] = $translated;
-                $changed                    = true;
+                $changed = true;
             }
         }
 
@@ -574,7 +579,7 @@ final class Router
 
         $rebuilt = implode('/', $segments);
 
-        return str_ends_with($remainder, '/') ? $rebuilt . '/' : $rebuilt;
+        return str_ends_with($remainder, '/') ? $rebuilt.'/' : $rebuilt;
     }
 
     /**
@@ -605,9 +610,9 @@ final class Router
         }
 
         $segments[0] = (string) $map[$segments[0]];
-        $rebuilt     = implode('/', $segments);
+        $rebuilt = implode('/', $segments);
 
-        return str_ends_with($remainder, '/') ? $rebuilt . '/' : $rebuilt;
+        return str_ends_with($remainder, '/') ? $rebuilt.'/' : $rebuilt;
     }
 
     /**
@@ -642,7 +647,7 @@ final class Router
 
     private function objectSlug(string $objectId, string $locale, string $objectType): ?string
     {
-        $key = $objectType . '|' . $objectId . '|' . $locale;
+        $key = $objectType.'|'.$objectId.'|'.$locale;
 
         if (! array_key_exists($key, $this->slugMemo)) {
             $this->slugMemo[$key] = $this->slugIndex->translatedFor($objectType, $objectId, $locale);
@@ -662,16 +667,16 @@ final class Router
     }
 
     /**
-     * @param array<string, mixed> $parts Parts of the original URL.
+     * @param  array<string, mixed>  $parts  Parts of the original URL.
      */
     private function assemble(array $parts, string $path): string
     {
-        $scheme = isset($parts['scheme']) ? $parts['scheme'] . '://' : '';
-        $host   = $parts['host'] ?? '';
-        $port   = isset($parts['port']) ? ':' . $parts['port'] : '';
-        $query  = isset($parts['query']) ? '?' . $parts['query'] : '';
-        $frag   = isset($parts['fragment']) ? '#' . $parts['fragment'] : '';
+        $scheme = isset($parts['scheme']) ? $parts['scheme'].'://' : '';
+        $host = $parts['host'] ?? '';
+        $port = isset($parts['port']) ? ':'.$parts['port'] : '';
+        $query = isset($parts['query']) ? '?'.$parts['query'] : '';
+        $frag = isset($parts['fragment']) ? '#'.$parts['fragment'] : '';
 
-        return $scheme . $host . $port . $path . $query . $frag;
+        return $scheme.$host.$port.$path.$query.$frag;
     }
 }

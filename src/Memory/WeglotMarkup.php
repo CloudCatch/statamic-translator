@@ -1,12 +1,12 @@
 <?php
-declare( strict_types=1 );
+
+declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Memory;
 
 use CloudCatch\StatamicTranslator\HTML\ElementRules;
 use CloudCatch\StatamicTranslator\HTML\HtmlProcessor;
 use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
-
 
 /**
  * Translates Weglot's inline markup into ours, so a site leaving Weglot keeps
@@ -28,87 +28,93 @@ use CloudCatch\StatamicTranslator\HTML\InlineMarkup;
  * string hashes to the same identity our own segmenter produces for the same
  * paragraph, and the translation is found on the next page render.
  */
-final class WeglotMarkup {
+final class WeglotMarkup
+{
+    /**
+     * Attribute name prefix Weglot numbers inline elements with.
+     */
+    private const PREFIX = 'wg-';
 
-	/**
-	 * Attribute name prefix Weglot numbers inline elements with.
-	 */
-	private const PREFIX = 'wg-';
+    /**
+     * Whether a string carries Weglot inline markers.
+     *
+     * @param  string  $text  Source or translation text.
+     */
+    public static function hasMarkers(string $text): bool
+    {
+        return preg_match('/<[a-z][a-z0-9]*\s+wg-\d+\s*=/i', $text) === 1;
+    }
 
-	/**
-	 * Whether a string carries Weglot inline markers.
-	 *
-	 * @param string $text Source or translation text.
-	 */
-	public static function hasMarkers( string $text ): bool {
-		return 1 === preg_match( '/<[a-z][a-z0-9]*\s+wg-\d+\s*=/i', $text );
-	}
+    /**
+     * Rewrite Weglot markers as our own.
+     *
+     * Text without Weglot markers is returned untouched, so this is safe to
+     * call on every string of a file that may or may not have come from Weglot.
+     *
+     * @param  string  $text  Text with `wg-N` markers.
+     */
+    public static function toMarkers(string $text): string
+    {
+        if (! self::hasMarkers($text) || ! class_exists(HtmlProcessor::class)) {
+            return $text;
+        }
 
-	/**
-	 * Rewrite Weglot markers as our own.
-	 *
-	 * Text without Weglot markers is returned untouched, so this is safe to
-	 * call on every string of a file that may or may not have come from Weglot.
-	 *
-	 * @param string $text Text with `wg-N` markers.
-	 */
-	public static function toMarkers( string $text ): string {
-		if ( ! self::hasMarkers( $text ) || ! class_exists( HtmlProcessor::class ) ) {
-			return $text;
-		}
+        $processor = new HtmlProcessor($text);
+        $out = '';
 
-		$processor = new HtmlProcessor( $text );
-		$out       = '';
+        while ($processor->nextToken()) {
+            if ((string) $processor->tokenType() !== '#tag') {
+                $out .= InlineMarkup::encode($processor->modifiableText());
 
-		while ( $processor->nextToken() ) {
-			if ( '#tag' !== (string) $processor->tokenType() ) {
-				$out .= InlineMarkup::encode( $processor->modifiableText() );
-				continue;
-			}
+                continue;
+            }
 
-			$tag = strtoupper( (string) $processor->tag() );
+            $tag = strtoupper((string) $processor->tag());
 
-			if ( $processor->isTagCloser() ) {
-				$out .= InlineMarkup::close( $tag );
-				continue;
-			}
+            if ($processor->isTagCloser()) {
+                $out .= InlineMarkup::close($tag);
 
-			$index = self::index( $processor );
+                continue;
+            }
 
-			if ( null === $index ) {
-				// An element Weglot did not number is one it did not treat as a
-				// marker. Kept as a bare tag so both sides of the unit still agree.
-				$out .= sprintf( '<%s>', strtolower( $tag ) );
-				continue;
-			}
+            $index = self::index($processor);
 
-			$out .= ElementRules::isVoid( $tag )
-				? InlineMarkup::void( $tag, $index )
-				: InlineMarkup::open( $tag, $index );
-		}
+            if ($index === null) {
+                // An element Weglot did not number is one it did not treat as a
+                // marker. Kept as a bare tag so both sides of the unit still agree.
+                $out .= sprintf('<%s>', strtolower($tag));
 
-		return $out;
-	}
+                continue;
+            }
 
-	/**
-	 * Our marker number for the element under the cursor, or null when Weglot
-	 * left it unnumbered.
-	 *
-	 * @param HtmlProcessor $processor Processor positioned on an opening tag.
-	 */
-	private static function index( HtmlProcessor $processor ): ?int {
-		$names = $processor->attributeNamesWithPrefix( self::PREFIX );
+            $out .= ElementRules::isVoid($tag)
+                ? InlineMarkup::void($tag, $index)
+                : InlineMarkup::open($tag, $index);
+        }
 
-		if ( ! is_array( $names ) || array() === $names ) {
-			return null;
-		}
+        return $out;
+    }
 
-		$number = substr( (string) $names[0], strlen( self::PREFIX ) );
+    /**
+     * Our marker number for the element under the cursor, or null when Weglot
+     * left it unnumbered.
+     *
+     * @param  HtmlProcessor  $processor  Processor positioned on an opening tag.
+     */
+    private static function index(HtmlProcessor $processor): ?int
+    {
+        $names = $processor->attributeNamesWithPrefix(self::PREFIX);
 
-		if ( ! ctype_digit( $number ) || (int) $number < 1 ) {
-			return null;
-		}
+        if (! is_array($names) || $names === []) {
+            return null;
+        }
 
-		return (int) $number - 1;
-	}
+        $number = substr((string) $names[0], strlen(self::PREFIX));
+
+        if (! ctype_digit($number) || (int) $number < 1) {
+            return null;
+        }
+
+        return (int) $number - 1;
+    }
 }

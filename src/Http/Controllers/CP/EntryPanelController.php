@@ -1,9 +1,9 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http\Controllers\CP;
 
-use CloudCatch\StatamicTranslator\Connectors\ConnectorRegistrar;
 use CloudCatch\StatamicTranslator\Database\PageModeRepository;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Multisite\EntryTranslator;
@@ -46,10 +46,10 @@ class EntryPanelController extends CpController
 
     public function mode(Request $request, string $id): JsonResponse
     {
-        $entry  = $this->entry($id, 'edit');
-        $root   = $entry->root();
+        $entry = $this->entry($id, 'edit');
+        $root = $entry->root();
         $locale = (string) $request->input('locale');
-        $mode   = (string) $request->input('mode');
+        $mode = (string) $request->input('mode');
 
         abort_unless($this->config->isEnabled($locale), 422, 'That language is not one the site is translated into.');
         abort_unless($mode === PageModeRepository::AUTO || in_array($mode, PageModeRepository::MODES, true), 422);
@@ -70,9 +70,9 @@ class EntryPanelController extends CpController
 
     public function copy(Request $request, string $id): JsonResponse
     {
-        $entry  = $this->entry($id, 'edit');
+        $entry = $this->entry($id, 'edit');
         $locale = (string) $request->input('locale');
-        $site   = $this->sites->forEntry($entry, $locale);
+        $site = $this->sites->forEntry($entry, $locale);
 
         abort_unless($this->config->isEnabled($locale) && $site !== null, 422, 'This language has no site of its own.');
 
@@ -112,12 +112,12 @@ class EntryPanelController extends CpController
      */
     private function state(EntryContract $entry): array
     {
-        $root       = $entry->root();
-        $languages  = [];
-        $current    = '';
+        $root = $entry->root();
+        $languages = [];
+        $current = '';
 
         foreach ($this->config->enabled() as $code) {
-            $site  = $this->sites->forEntry($entry, $code);
+            $site = $this->sites->forEntry($entry, $code);
             $local = $site === null ? null : $root->in($site->handle());
 
             if ($local !== null && $local->id() === $root->id()) {
@@ -129,31 +129,31 @@ class EntryPanelController extends CpController
             }
 
             $languages[] = [
-                'code'         => $code,
-                'name'         => Locales::label($code),
-                'native'       => Locales::native($code),
-                'mode'         => $this->modes->modeFor('entry', (string) $root->id(), $code),
+                'code' => $code,
+                'name' => Locales::label($code),
+                'native' => Locales::native($code),
+                'mode' => $this->modes->modeFor('entry', (string) $root->id(), $code),
                 'canHandwrite' => $site !== null,
-                'site'         => $site?->handle(),
+                'site' => $site?->handle(),
                 'localization' => $local === null ? null : [
-                    'id'        => $local->id(),
-                    'editUrl'   => $local->editUrl(),
+                    'id' => $local->id(),
+                    'editUrl' => $local->editUrl(),
                     'published' => $local->published(),
                 ],
             ];
         }
 
         return [
-            'isRoot'    => $entry->isRoot(),
-            'rootId'    => $root->id(),
-            'source'    => Locales::label($this->config->source()),
-            'current'   => $current,
+            'isRoot' => $entry->isRoot(),
+            'rootId' => $root->id(),
+            'source' => Locales::label($this->config->source()),
+            'current' => $current,
             'languages' => $languages,
             'multisite' => $this->sites->available(),
-            'provider'  => $this->providerLabel(),
-            'urls'      => [
-                'mode'      => cp_route('translator.entry.mode', ['id' => $entry->id()]),
-                'copy'      => cp_route('translator.entry.copy', ['id' => $entry->id()]),
+            'provider' => $this->providerLabel(),
+            'urls' => [
+                'mode' => cp_route('translator.entry.mode', ['id' => $entry->id()]),
+                'copy' => cp_route('translator.entry.copy', ['id' => $entry->id()]),
                 'translate' => cp_route('translator.entry.translate', ['id' => $entry->id()]),
             ],
         ];

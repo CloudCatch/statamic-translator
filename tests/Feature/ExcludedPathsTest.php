@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
@@ -22,31 +23,31 @@ final class ExcludedPathsTest extends TestCase
         parent::setUp();
 
         $this->languages([]);
-        $this->config = new LanguageConfigRepository();
+        $this->config = new LanguageConfigRepository;
     }
 
     /** @param array<int, array<string, mixed>> $rules */
     private function languages(array $rules): void
     {
         Options::set(['source' => 'en', 'enabled' => ['es', 'fr'], 'excluded_paths' => $rules]);
-        $this->config = new LanguageConfigRepository();
+        $this->config = new LanguageConfigRepository;
     }
 
     /** @param array<string, mixed> $rule */
     private function rule(array $rule = []): array
     {
         return array_merge([
-            'operator'      => 'START_WITH',
-            'value'         => '/terms',
-            'languages'     => [],
-            'behavior'      => ExcludedPaths::NOT_FOUND,
+            'operator' => 'START_WITH',
+            'value' => '/terms',
+            'languages' => [],
+            'behavior' => ExcludedPaths::NOT_FOUND,
             'hide_switcher' => false,
         ], $rule);
     }
 
     private function rules(?SubjectResolver $resolver = null): ExcludedPaths
     {
-        return new ExcludedPaths(new LanguageConfigRepository(), $resolver ?? new FakeSubjectResolver());
+        return new ExcludedPaths(new LanguageConfigRepository, $resolver ?? new FakeSubjectResolver);
     }
 
     // -- Matching --------------------------------------------------------------------------
@@ -218,8 +219,8 @@ final class ExcludedPathsTest extends TestCase
         $this->collectionRule();
 
         $resolver = new FakeSubjectResolver([
-            '/shop/hat'  => ExclusionSubject::forEntry('products', '/shop/hat'),
-            '/shop'      => ExclusionSubject::forCollectionIndex('products', '/shop'),
+            '/shop/hat' => ExclusionSubject::forEntry('products', '/shop/hat'),
+            '/shop' => ExclusionSubject::forCollectionIndex('products', '/shop'),
             '/blog/post' => ExclusionSubject::forEntry('posts', '/blog/post'),
         ]);
 
@@ -243,7 +244,7 @@ final class ExcludedPathsTest extends TestCase
 
         $resolver = new FakeSubjectResolver([
             '/topics/php' => ExclusionSubject::forTerm('topics', '/topics/php'),
-            '/topics'     => ExclusionSubject::forTaxonomyIndex('topics', '/topics'),
+            '/topics' => ExclusionSubject::forTaxonomyIndex('topics', '/topics'),
         ]);
 
         $this->assertNotNull($this->rules($resolver)->matching('/topics/php', 'es'));
@@ -268,7 +269,7 @@ final class ExcludedPathsTest extends TestCase
 
         $resolver = new FakeSubjectResolver([
             '/shop/sale/hat' => ExclusionSubject::forEntry('products', '/shop/sale/hat'),
-            '/shop/boot'     => ExclusionSubject::forEntry('products', '/shop/boot'),
+            '/shop/boot' => ExclusionSubject::forEntry('products', '/shop/boot'),
         ]);
 
         $this->assertSame(ExcludedPaths::NOT_TRANSLATED, $this->rules($resolver)->matching('/shop/sale/hat', 'es')['behavior']);
@@ -292,13 +293,11 @@ final class ExcludedPathsTest extends TestCase
 final class FakeSubjectResolver extends SubjectResolver
 {
     /** @param array<string, ExclusionSubject> $subjects */
-    public function __construct(private readonly array $subjects = [])
-    {
-    }
+    public function __construct(private readonly array $subjects = []) {}
 
     public function fromUrl(string $url): ExclusionSubject
     {
-        $path = '/' . trim((string) parse_url($url, PHP_URL_PATH), '/');
+        $path = '/'.trim((string) parse_url($url, PHP_URL_PATH), '/');
 
         return $this->subjects[$path] ?? new ExclusionSubject($url);
     }

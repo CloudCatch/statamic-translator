@@ -1,11 +1,14 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
 use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
+use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Testing\TestResponse;
 
 /**
  * A first-time visitor lands in the language their browser asks for.
@@ -28,7 +31,7 @@ final class LanguageRedirectTest extends TestCase
         Options::set(array_merge(['source' => 'en', 'enabled' => ['es', 'fr'], 'auto_redirect' => true], $extra));
     }
 
-    private function visit(string $uri, string $acceptLanguage = 'es-MX,es;q=0.9,en;q=0.5', array $headers = [], array $cookies = []): \Illuminate\Testing\TestResponse
+    private function visit(string $uri, string $acceptLanguage = 'es-MX,es;q=0.9,en;q=0.5', array $headers = [], array $cookies = []): TestResponse
     {
         return $this->withHeaders(array_merge(['Accept-Language' => $acceptLanguage, 'User-Agent' => self::BROWSER], $headers))
             ->withUnencryptedCookies($cookies)
@@ -137,7 +140,7 @@ final class LanguageRedirectTest extends TestCase
 
     public function test_the_redirect_can_be_overridden(): void
     {
-        \CloudCatch\StatamicTranslator\Support\Hooks::addFilter('translator_redirect_locale', fn () => '');
+        Hooks::addFilter('translator_redirect_locale', fn () => '');
 
         $this->visit('/about')->assertOk();
     }

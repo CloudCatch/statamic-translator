@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Providers;
@@ -12,8 +13,7 @@ final class ProviderAlerts
     public function __construct(
         private readonly MachineTranslationProviderResolver $resolver,
         private readonly ProviderCircuit $circuit
-    ) {
-    }
+    ) {}
 
     /**
      * @return array<int, array{id:string, name:string, reason:string, message:string, until:int}>
@@ -27,7 +27,7 @@ final class ProviderAlerts
                 continue;
             }
 
-            $id     = $provider->getId();
+            $id = $provider->getId();
             $reason = $this->circuit->reason($id);
 
             if (! in_array($reason, [ProviderError::AUTH, ProviderError::QUOTA], true)) {
@@ -37,10 +37,10 @@ final class ProviderAlerts
             $name = $provider->getLabel();
 
             $out[] = [
-                'id'      => $id,
-                'name'    => $name,
-                'reason'  => $reason,
-                'until'   => (int) ($this->circuit->openAll([$id])[$id]['until'] ?? 0),
+                'id' => $id,
+                'name' => $name,
+                'reason' => $reason,
+                'until' => (int) ($this->circuit->openAll([$id])[$id]['until'] ?? 0),
                 'message' => $reason === ProviderError::AUTH
                     ? "{$name} rejected the API key. Check that it is correct, active and not expired. Pages are left untranslated until it works."
                     : "{$name} has run out of quota or credits. Add credit or raise the limit. New text is not translated until then; stored translations are still served.",

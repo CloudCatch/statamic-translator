@@ -1,12 +1,14 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Console;
 
-use Illuminate\Console\Command;
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Language\SlugService;
+use Illuminate\Console\Command;
+use Statamic\Facades\Data;
 use Statamic\Facades\Entry;
 
 /**
@@ -26,7 +28,7 @@ final class SlugCommand extends Command
         $locale = (string) $this->argument('locale');
 
         if (! $config->isEnabled($locale)) {
-            $this->error("'{$locale}' is not one of the languages this site is translated into (" . implode(', ', $config->enabled()) . ').');
+            $this->error("'{$locale}' is not one of the languages this site is translated into (".implode(', ', $config->enabled()).').');
 
             return self::FAILURE;
         }
@@ -51,7 +53,7 @@ final class SlugCommand extends Command
 
         $stored = $slugs->set($entry, $locale, (string) $new);
 
-        $this->info($stored === '' ? "Removed. {$locale} now uses /{$entry->slug()}." : "Saved: /{$locale}/{$stored}" . ($stored !== SlugService::clean((string) $new) ? ' (changed to stay unique)' : ''));
+        $this->info($stored === '' ? "Removed. {$locale} now uses /{$entry->slug()}." : "Saved: /{$locale}/{$stored}".($stored !== SlugService::clean((string) $new) ? ' (changed to stay unique)' : ''));
 
         return self::SUCCESS;
     }
@@ -59,7 +61,7 @@ final class SlugCommand extends Command
     private function findEntry(string $reference): ?\Statamic\Contracts\Entries\Entry
     {
         if (str_starts_with($reference, '/')) {
-            $found = \Statamic\Facades\Data::findByRequestUrl(url($reference));
+            $found = Data::findByRequestUrl(url($reference));
 
             return $found instanceof \Statamic\Contracts\Entries\Entry ? $found : null;
         }

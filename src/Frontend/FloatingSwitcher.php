@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Frontend;
@@ -32,8 +33,7 @@ final class FloatingSwitcher
     public function __construct(
         private readonly Switcher $switcher,
         private readonly LanguageConfigRepository $config
-    ) {
-    }
+    ) {}
 
     /**
      * The corner switcher's markup, or an empty string when it should not appear.
@@ -58,7 +58,7 @@ final class FloatingSwitcher
         }
 
         $switcher = $this->switcher->floating([
-            'layout'       => (string) $config['switcher_floating_layout'],
+            'layout' => (string) $config['switcher_floating_layout'],
             'showLandmark' => true,
         ]);
 
@@ -77,12 +77,12 @@ final class FloatingSwitcher
     /**
      * The wrapper's classes: the corner, and whether phones get it.
      *
-     * @param array<string, mixed> $config
+     * @param  array<string, mixed>  $config
      */
     private function classes(array $config): string
     {
         $position = (string) $config['switcher_floating_position'];
-        $classes  = ['translator-floating', 'translator-floating--' . str_replace('_', '-', $position)];
+        $classes = ['translator-floating', 'translator-floating--'.str_replace('_', '-', $position)];
 
         if (empty($config['switcher_floating_on_mobile'])) {
             $classes[] = 'translator-floating--desktop';
@@ -94,7 +94,7 @@ final class FloatingSwitcher
     /**
      * How far from the edges it sits, as a custom property the stylesheet reads.
      *
-     * @param array<string, mixed> $config
+     * @param  array<string, mixed>  $config
      */
     private function offset(array $config): string
     {

@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Listeners;
@@ -15,8 +16,7 @@ final class InvalidateTranslatedPages
     public function __construct(
         private readonly StaticPages $pages,
         private readonly LanguageConfigRepository $config
-    ) {
-    }
+    ) {}
 
     public function handle(UrlInvalidated $event): void
     {

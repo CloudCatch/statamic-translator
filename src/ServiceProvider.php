@@ -2,56 +2,50 @@
 
 namespace CloudCatch\StatamicTranslator;
 
-use Illuminate\Contracts\Http\Kernel;
+use CloudCatch\StatamicTranslator\Cache\Invalidator;
 use CloudCatch\StatamicTranslator\Cache\TranslationCache;
 use CloudCatch\StatamicTranslator\Connectors\ConnectorCredentials;
+use CloudCatch\StatamicTranslator\Console\SlugCommand;
+use CloudCatch\StatamicTranslator\Console\SlugsCommand;
+use CloudCatch\StatamicTranslator\Console\WarmCommand;
 use CloudCatch\StatamicTranslator\Contracts\Hasher;
 use CloudCatch\StatamicTranslator\Contracts\HttpTransport;
 use CloudCatch\StatamicTranslator\Contracts\Logger;
 use CloudCatch\StatamicTranslator\Contracts\Segmenter;
-use CloudCatch\StatamicTranslator\Database\SegmentRepository;
-use CloudCatch\StatamicTranslator\Database\TranslationRepository;
 use CloudCatch\StatamicTranslator\Database\PageModeRepository;
+use CloudCatch\StatamicTranslator\Database\SegmentRepository;
 use CloudCatch\StatamicTranslator\Database\SlugIndexRepository;
+use CloudCatch\StatamicTranslator\Database\TranslationRepository;
+use CloudCatch\StatamicTranslator\Fieldtypes\TranslatorPanel;
+use CloudCatch\StatamicTranslator\Frontend\ClientRedirect;
 use CloudCatch\StatamicTranslator\Frontend\Flags;
 use CloudCatch\StatamicTranslator\Frontend\FloatingSwitcher;
 use CloudCatch\StatamicTranslator\Frontend\Switcher;
 use CloudCatch\StatamicTranslator\Frontend\SwitcherAssets;
 use CloudCatch\StatamicTranslator\Frontend\SwitcherRenderer;
+use CloudCatch\StatamicTranslator\HTML\AutoRegions;
 use CloudCatch\StatamicTranslator\HTML\HtmlSegmenter;
 use CloudCatch\StatamicTranslator\HTML\LinkRewriter;
-use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
-use CloudCatch\StatamicTranslator\Routing\Router;
-use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
 use CloudCatch\StatamicTranslator\Http\LaravelTransport;
 use CloudCatch\StatamicTranslator\Http\Middleware\RedirectToPreferredLanguage;
 use CloudCatch\StatamicTranslator\Http\Middleware\TranslateResponse;
-use CloudCatch\StatamicTranslator\Console\SlugCommand;
-use CloudCatch\StatamicTranslator\Console\WarmCommand;
-use CloudCatch\StatamicTranslator\Listeners\WarmSavedEntry;
-use CloudCatch\StatamicTranslator\Queue\PageWarmer;
-use CloudCatch\StatamicTranslator\Console\SlugsCommand;
-use CloudCatch\StatamicTranslator\Language\SlugService;
-use CloudCatch\StatamicTranslator\Listeners\KeepSlugsInStep;
-use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
-use CloudCatch\StatamicTranslator\Listeners\InvalidateTranslatedPages;
-use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher;
-use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareFileCacher;
-use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
-use Statamic\Events\UrlInvalidated;
-use Statamic\Facades\StaticCache;
-use Statamic\StaticCaching\Cachers\Writer;
-use Statamic\Events\EntryDeleted;
-use Statamic\Events\EntrySaved;
-use Statamic\Events\TermDeleted;
-use Statamic\Events\TermSaved;
-use CloudCatch\StatamicTranslator\SEO\SeoManager;
-use CloudCatch\StatamicTranslator\Tags\Translator as TranslatorTag;
-use CloudCatch\StatamicTranslator\View\Components\Switcher as SwitcherComponent;
-use Illuminate\Cookie\Middleware\EncryptCookies;
-use Illuminate\Support\Facades\Blade;
-use Illuminate\Support\Facades\Route;
+use CloudCatch\StatamicTranslator\Json\JsonRules;
+use CloudCatch\StatamicTranslator\Json\JsonTranslator;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
+use CloudCatch\StatamicTranslator\Language\SlugService;
+use CloudCatch\StatamicTranslator\Listeners\AddTranslatorPanel;
+use CloudCatch\StatamicTranslator\Listeners\InvalidateTranslatedPages;
+use CloudCatch\StatamicTranslator\Listeners\KeepSlugsInStep;
+use CloudCatch\StatamicTranslator\Listeners\WarmSavedEntry;
+use CloudCatch\StatamicTranslator\Mail\InternalRecipients;
+use CloudCatch\StatamicTranslator\Mail\MailTranslator;
+use CloudCatch\StatamicTranslator\Mail\RecipientLocale;
+use CloudCatch\StatamicTranslator\Memory\MemoryDoctor;
+use CloudCatch\StatamicTranslator\Memory\MemoryExporter;
+use CloudCatch\StatamicTranslator\Memory\MemoryFormats;
+use CloudCatch\StatamicTranslator\Memory\MemoryImporter;
+use CloudCatch\StatamicTranslator\Multisite\EntryTranslator;
+use CloudCatch\StatamicTranslator\Multisite\LocalizedSites;
 use CloudCatch\StatamicTranslator\Providers\DeepLTranslationProvider;
 use CloudCatch\StatamicTranslator\Providers\GoogleCloudTranslationProvider;
 use CloudCatch\StatamicTranslator\Providers\MachineTranslationProviderResolver;
@@ -59,6 +53,16 @@ use CloudCatch\StatamicTranslator\Providers\MicrosoftTranslationProvider;
 use CloudCatch\StatamicTranslator\Providers\ProviderCircuit;
 use CloudCatch\StatamicTranslator\Providers\SpendGuard;
 use CloudCatch\StatamicTranslator\Providers\TranslationBatcher;
+use CloudCatch\StatamicTranslator\Queue\PageWarmer;
+use CloudCatch\StatamicTranslator\Routing\ExcludedPaths;
+use CloudCatch\StatamicTranslator\Routing\LanguageRedirector;
+use CloudCatch\StatamicTranslator\Routing\Router;
+use CloudCatch\StatamicTranslator\Routing\SubjectResolver;
+use CloudCatch\StatamicTranslator\SEO\SeoManager;
+use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareApplicationCacher;
+use CloudCatch\StatamicTranslator\StaticCaching\LanguageAwareFileCacher;
+use CloudCatch\StatamicTranslator\StaticCaching\StaticPages;
+use CloudCatch\StatamicTranslator\Support\CpAccess;
 use CloudCatch\StatamicTranslator\Support\LaravelLogger;
 use CloudCatch\StatamicTranslator\Support\MetricsCollector;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
@@ -66,16 +70,26 @@ use CloudCatch\StatamicTranslator\Support\SegmentDeduplicator;
 use CloudCatch\StatamicTranslator\Support\Sha256Hasher;
 use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 use CloudCatch\StatamicTranslator\Support\UsageTracker;
+use CloudCatch\StatamicTranslator\Tags\Translator as TranslatorTag;
+use CloudCatch\StatamicTranslator\Translation\DynamicResponses;
 use CloudCatch\StatamicTranslator\Translation\TranslationService;
-use CloudCatch\StatamicTranslator\Cache\Invalidator;
-use CloudCatch\StatamicTranslator\Memory\MemoryDoctor;
-use CloudCatch\StatamicTranslator\Memory\MemoryExporter;
-use CloudCatch\StatamicTranslator\Memory\MemoryFormats;
-use CloudCatch\StatamicTranslator\Memory\MemoryImporter;
-use CloudCatch\StatamicTranslator\Support\CpAccess;
+use CloudCatch\StatamicTranslator\View\Components\Switcher as SwitcherComponent;
+use Illuminate\Contracts\Http\Kernel;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Route;
+use Statamic\Events\EntryBlueprintFound;
+use Statamic\Events\EntryDeleted;
+use Statamic\Events\EntrySaved;
+use Statamic\Events\TermDeleted;
+use Statamic\Events\TermSaved;
+use Statamic\Events\UrlInvalidated;
 use Statamic\Facades\CP\Nav;
 use Statamic\Facades\Permission;
 use Statamic\Providers\AddonServiceProvider;
+use Statamic\StaticCaching\Cachers\Writer;
+use Statamic\StaticCaching\StaticCacheManager;
 
 class ServiceProvider extends AddonServiceProvider
 {
@@ -84,11 +98,11 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     protected $routes = [
-        'cp' => __DIR__ . '/../routes/cp.php',
+        'cp' => __DIR__.'/../routes/cp.php',
     ];
 
     protected $vite = [
-        'input'           => ['resources/js/addon.js'],
+        'input' => ['resources/js/addon.js'],
         'publicDirectory' => 'resources/dist',
     ];
 
@@ -99,17 +113,17 @@ class ServiceProvider extends AddonServiceProvider
     ];
 
     protected $fieldtypes = [
-        \CloudCatch\StatamicTranslator\Fieldtypes\TranslatorPanel::class,
+        TranslatorPanel::class,
     ];
 
     protected $listen = [
-        \Statamic\Events\EntryBlueprintFound::class => [\CloudCatch\StatamicTranslator\Listeners\AddTranslatorPanel::class],
-        EntrySaved::class   => [KeepSlugsInStep::class, WarmSavedEntry::class],
+        EntryBlueprintFound::class => [AddTranslatorPanel::class],
+        EntrySaved::class => [KeepSlugsInStep::class, WarmSavedEntry::class],
         EntryDeleted::class => [KeepSlugsInStep::class],
-        TermSaved::class    => [KeepSlugsInStep::class],
-        TermDeleted::class  => [KeepSlugsInStep::class],
+        TermSaved::class => [KeepSlugsInStep::class],
+        TermDeleted::class => [KeepSlugsInStep::class],
         UrlInvalidated::class => [InvalidateTranslatedPages::class],
-        \Illuminate\Mail\Events\MessageSending::class => [\CloudCatch\StatamicTranslator\Mail\MailTranslator::class],
+        MessageSending::class => [MailTranslator::class],
     ];
 
     public function register()
@@ -118,9 +132,9 @@ class ServiceProvider extends AddonServiceProvider
 
         // As soon as the manager exists, before anything asks it for a cacher: once a driver is built
         // it is kept, and a late registration would never be used.
-        $this->app->afterResolving(\Statamic\StaticCaching\StaticCacheManager::class, fn ($manager) => $this->registerStaticCaching($manager));
+        $this->app->afterResolving(StaticCacheManager::class, fn ($manager) => $this->registerStaticCaching($manager));
 
-        $this->mergeConfigFrom(__DIR__ . '/../config/translator.php', 'translator');
+        $this->mergeConfigFrom(__DIR__.'/../config/translator.php', 'translator');
 
         $this->app->singleton(Logger::class, LaravelLogger::class);
         $this->app->singleton(HttpTransport::class, LaravelTransport::class);
@@ -140,9 +154,9 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(Segmenter::class, HtmlSegmenter::class);
         $this->app->scoped(SlugIndexRepository::class);
         $this->app->scoped(PageModeRepository::class);
-        $this->app->singleton(\CloudCatch\StatamicTranslator\HTML\AutoRegions::class);
-        $this->app->singleton(\CloudCatch\StatamicTranslator\Multisite\LocalizedSites::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Multisite\EntryTranslator::class);
+        $this->app->singleton(AutoRegions::class);
+        $this->app->singleton(LocalizedSites::class);
+        $this->app->scoped(EntryTranslator::class);
         $this->app->scoped(SubjectResolver::class);
         $this->app->scoped(ExcludedPaths::class);
         $this->app->scoped(Router::class);
@@ -157,25 +171,25 @@ class ServiceProvider extends AddonServiceProvider
         $this->app->scoped(MemoryImporter::class);
         $this->app->scoped(MemoryDoctor::class);
         $this->app->scoped(LanguageRedirector::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Mail\InternalRecipients::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Mail\RecipientLocale::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Mail\MailTranslator::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Json\JsonRules::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Json\JsonTranslator::class);
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Translation\DynamicResponses::class);
+        $this->app->scoped(InternalRecipients::class);
+        $this->app->scoped(RecipientLocale::class);
+        $this->app->scoped(MailTranslator::class);
+        $this->app->scoped(JsonRules::class);
+        $this->app->scoped(JsonTranslator::class);
+        $this->app->scoped(DynamicResponses::class);
 
-        $this->app->scoped(\CloudCatch\StatamicTranslator\Frontend\ClientRedirect::class, fn ($app) => new \CloudCatch\StatamicTranslator\Frontend\ClientRedirect(
+        $this->app->scoped(ClientRedirect::class, fn ($app) => new ClientRedirect(
             $app->make(LanguageConfigRepository::class),
             $app->make(RequestContext::class),
             $app->make(Router::class),
             $app->make(ExcludedPaths::class),
-            __DIR__ . '/../resources/frontend'
+            __DIR__.'/../resources/frontend'
         ));
-        $this->app->scoped(SwitcherAssets::class, fn () => new SwitcherAssets(__DIR__ . '/../resources/frontend'));
+        $this->app->scoped(SwitcherAssets::class, fn () => new SwitcherAssets(__DIR__.'/../resources/frontend'));
         $this->app->scoped(Flags::class, fn ($app) => new Flags(
             $app->make(LanguageConfigRepository::class),
-            __DIR__ . '/../resources/flags/',
-            rtrim(url('/!/translator/flags'), '/') . '/'
+            __DIR__.'/../resources/flags/',
+            rtrim(url('/!/translator/flags'), '/').'/'
         ));
         $this->app->scoped(SwitcherRenderer::class, fn ($app) => new SwitcherRenderer(
             $app->make(SwitcherAssets::class),
@@ -191,11 +205,11 @@ class ServiceProvider extends AddonServiceProvider
 
         $this->app->scoped(MachineTranslationProviderResolver::class, function ($app) {
             $credentials = $app->make(ConnectorCredentials::class);
-            $batcher     = $app->make(TranslationBatcher::class);
-            $transport   = $app->make(HttpTransport::class);
-            $logger      = $app->make(Logger::class);
-            $circuit     = $app->make(ProviderCircuit::class);
-            $config      = $app->make(LanguageConfigRepository::class);
+            $batcher = $app->make(TranslationBatcher::class);
+            $transport = $app->make(HttpTransport::class);
+            $logger = $app->make(Logger::class);
+            $circuit = $app->make(ProviderCircuit::class);
+            $config = $app->make(LanguageConfigRepository::class);
 
             return new MachineTranslationProviderResolver(
                 [
@@ -228,11 +242,11 @@ class ServiceProvider extends AddonServiceProvider
     public function bootAddon()
     {
         $this->publishes([
-            __DIR__ . '/../config/translator.php' => config_path('translator.php'),
+            __DIR__.'/../config/translator.php' => config_path('translator.php'),
         ], 'translator-config');
 
-        $this->loadMigrationsFrom(__DIR__ . '/../database/migrations');
-        $this->loadRoutesFrom(__DIR__ . '/../routes/web.php');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         Blade::component('translator-switcher', SwitcherComponent::class);
 
@@ -301,10 +315,10 @@ class ServiceProvider extends AddonServiceProvider
     private function firstRoute(): string
     {
         return match (true) {
-            CpAccess::can(CpAccess::VIEW)     => 'translator.translations.index',
-            CpAccess::can(CpAccess::SLUGS)    => 'translator.urls.index',
+            CpAccess::can(CpAccess::VIEW) => 'translator.translations.index',
+            CpAccess::can(CpAccess::SLUGS) => 'translator.urls.index',
             CpAccess::can(CpAccess::SETTINGS) => 'translator.settings.show',
-            default                           => 'translator.tools.show',
+            default => 'translator.tools.show',
         };
     }
 

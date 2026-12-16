@@ -1,9 +1,9 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
-use Illuminate\Support\Facades\DB;
 use CloudCatch\StatamicTranslator\Cache\TranslationCache;
 use CloudCatch\StatamicTranslator\Database\SegmentRepository;
 use CloudCatch\StatamicTranslator\Database\Tables;
@@ -14,6 +14,7 @@ use CloudCatch\StatamicTranslator\Providers\SpendGuard;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\UsageTracker;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use Illuminate\Support\Facades\DB;
 
 final class InfrastructureTest extends TestCase
 {
@@ -27,7 +28,7 @@ final class InfrastructureTest extends TestCase
 
     public function test_a_machine_translation_is_stored_and_read_back_by_hash(): void
     {
-        $id   = $this->segment();
+        $id = $this->segment();
         $repo = $this->app->make(TranslationRepository::class);
 
         $repo->saveAutomaticMany('es', [$id => ['text' => 'Hola', 'provider' => 'deepl', 'model' => 'm', 'source_hash' => 'h1']]);
@@ -42,7 +43,7 @@ final class InfrastructureTest extends TestCase
 
     public function test_machine_output_never_replaces_a_manual_translation(): void
     {
-        $id   = $this->segment();
+        $id = $this->segment();
         $repo = $this->app->make(TranslationRepository::class);
 
         $repo->saveAutomaticMany('es', [$id => ['text' => 'Hola', 'provider' => 'deepl', 'model' => '', 'source_hash' => 'h1']]);
@@ -61,7 +62,7 @@ final class InfrastructureTest extends TestCase
 
     public function test_reverting_returns_to_the_machine_translation(): void
     {
-        $id   = $this->segment();
+        $id = $this->segment();
         $repo = $this->app->make(TranslationRepository::class);
 
         $repo->saveAutomaticMany('es', [$id => ['text' => 'Hola', 'provider' => 'deepl', 'model' => '', 'source_hash' => 'h1']]);
@@ -76,7 +77,7 @@ final class InfrastructureTest extends TestCase
 
     public function test_a_failure_marker_never_overwrites_existing_work(): void
     {
-        $id   = $this->segment();
+        $id = $this->segment();
         $repo = $this->app->make(TranslationRepository::class);
 
         $repo->saveAutomaticMany('es', [$id => ['text' => 'Hola', 'provider' => 'deepl', 'model' => '', 'source_hash' => 'h1']]);
@@ -106,7 +107,7 @@ final class InfrastructureTest extends TestCase
 
     public function test_deleting_a_segment_removes_its_translations(): void
     {
-        $id   = $this->segment();
+        $id = $this->segment();
         $repo = $this->app->make(TranslationRepository::class);
         $repo->saveAutomaticMany('es', [$id => ['text' => 'Hola', 'provider' => 'p', 'model' => '', 'source_hash' => 'h1']]);
 
@@ -163,7 +164,7 @@ final class InfrastructureTest extends TestCase
         $cache->put('es', 'h', 'Hola');
         $cache->flushRequestCache();
 
-        $first  = $cache->getMany('es', ['h']);
+        $first = $cache->getMany('es', ['h']);
         $second = $cache->getMany('es', ['h']);
 
         $this->assertSame(1, $first['object_hits']);
@@ -180,7 +181,7 @@ final class InfrastructureTest extends TestCase
         $this->app['config']->set('app.env', 'local');
         $this->app->detectEnvironment(fn () => 'local');
 
-        $guard = new SpendGuard(new LanguageConfigRepository(), new UsageTracker());
+        $guard = new SpendGuard(new LanguageConfigRepository, new UsageTracker);
 
         $this->assertSame(SpendGuard::REASON_ENVIRONMENT, $guard->reason());
     }
@@ -190,14 +191,14 @@ final class InfrastructureTest extends TestCase
         $this->app->detectEnvironment(fn () => 'local');
         $this->app['config']->set('translator.allow_provider_outside_production', true);
 
-        $this->assertNull((new SpendGuard(new LanguageConfigRepository(), new UsageTracker()))->reason());
+        $this->assertNull((new SpendGuard(new LanguageConfigRepository, new UsageTracker))->reason());
     }
 
     public function test_the_monthly_ceiling_pauses_spending_and_warns_first(): void
     {
         $this->app['config']->set('translator.monthly_character_limit', 1000);
-        $usage = new UsageTracker();
-        $guard = new SpendGuard(new LanguageConfigRepository(), $usage);
+        $usage = new UsageTracker;
+        $guard = new SpendGuard(new LanguageConfigRepository, $usage);
 
         $this->assertNull($guard->reason());
 
@@ -213,15 +214,15 @@ final class InfrastructureTest extends TestCase
 
     public function test_no_limit_means_no_ceiling(): void
     {
-        $usage = new UsageTracker();
+        $usage = new UsageTracker;
         $usage->record(['provider' => 'deepl', 'characters' => 9_999_999]);
 
-        $this->assertNull((new SpendGuard(new LanguageConfigRepository(), $usage))->reason());
+        $this->assertNull((new SpendGuard(new LanguageConfigRepository, $usage))->reason());
     }
 
     public function test_usage_accumulates_per_provider_and_month(): void
     {
-        $usage = new UsageTracker();
+        $usage = new UsageTracker;
         $usage->record(['provider' => 'deepl', 'characters' => 10, 'segments' => 1, 'requests' => 1]);
         $usage->record(['provider' => 'deepl', 'characters' => 5, 'segments' => 1, 'requests' => 1]);
 
@@ -234,9 +235,9 @@ final class InfrastructureTest extends TestCase
         $this->app['config']->set('translator.monthly_character_limit', 10);
         Hooks::addFilter('translator_monthly_character_limit', fn () => 5000);
 
-        $usage = new UsageTracker();
+        $usage = new UsageTracker;
         $usage->record(['provider' => 'deepl', 'characters' => 100]);
 
-        $this->assertNull((new SpendGuard(new LanguageConfigRepository(), $usage))->reason());
+        $this->assertNull((new SpendGuard(new LanguageConfigRepository, $usage))->reason());
     }
 }

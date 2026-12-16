@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Http;
@@ -11,7 +12,5 @@ namespace CloudCatch\StatamicTranslator\Http;
  */
 final class TransportError
 {
-    public function __construct(public readonly string $message, public readonly string $code = 'transport_error')
-    {
-    }
+    public function __construct(public readonly string $message, public readonly string $code = 'transport_error') {}
 }

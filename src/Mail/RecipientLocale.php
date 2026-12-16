@@ -1,14 +1,15 @@
 <?php
+
 declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Mail;
 
-use Illuminate\Http\Request;
 use CloudCatch\StatamicTranslator\Language\LanguageConfigRepository;
 use CloudCatch\StatamicTranslator\Routing\Router;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Support\Locales;
 use CloudCatch\StatamicTranslator\Support\RequestContext;
+use Illuminate\Http\Request;
 use Statamic\Facades\User;
 use Symfony\Component\Mime\Email;
 
@@ -30,8 +31,7 @@ final class RecipientLocale
         private readonly InternalRecipients $internal,
         private readonly RequestContext $context,
         private readonly Router $router
-    ) {
-    }
+    ) {}
 
     public function forMessage(Email $message): string
     {
@@ -54,7 +54,7 @@ final class RecipientLocale
 
         foreach ($message->getTo() as $recipient) {
             $address = strtolower($recipient->getAddress());
-            $locale  = $this->profileLocale($address);
+            $locale = $this->profileLocale($address);
 
             if ($locale === '' && ! $this->internal->isInternal($address)) {
                 $visitor ??= $this->visitorLocale($message);
@@ -107,7 +107,7 @@ final class RecipientLocale
         }
 
         $referer = (string) $request->headers->get('Referer', '');
-        $host    = parse_url($referer, PHP_URL_HOST);
+        $host = parse_url($referer, PHP_URL_HOST);
 
         if (! is_string($host) || strcasecmp($host, $request->getHost()) !== 0) {
             return '';
