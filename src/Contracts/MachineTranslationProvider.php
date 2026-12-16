@@ -12,8 +12,8 @@ use CloudCatch\StatamicTranslator\Dto\TranslationRequest;
  *
  * Machine translation is the synchronous path: it runs during the first request
  * for a page and must translate as many segments as possible per network call.
- * Implementations never handle credentials themselves; those come from the
- * WordPress Connectors registry.
+ * Credentials are supplied by the connector the provider is built with, never
+ * read by the provider itself.
  */
 interface MachineTranslationProvider
 {
@@ -25,8 +25,8 @@ interface MachineTranslationProvider
      * provider errors are reported on the returned batch result.
      *
      * @param  TranslationRequest[]  $segments  Requests keyed by segment id (hash).
-     * @param  string  $source_locale  Source locale (WordPress form, e.g. "en" or "en_US").
-     * @param  string  $target_locale  Target locale (WordPress form).
+     * @param  string  $source_locale  Source locale, e.g. "en" or "en_US".
+     * @param  string  $target_locale  Target locale.
      */
     public function translateBatch(array $segments, string $source_locale, string $target_locale): TranslationBatchResult;
 

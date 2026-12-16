@@ -69,7 +69,7 @@ final class Flags
         'cs' => 'cz',
         'da' => 'dk',
         'nl' => 'nl',
-        'en' => 'us',    // WordPress's own default is `en_US`. `en-gb` keeps the Union Jack.
+        'en' => 'us',    // `en-gb` keeps the Union Jack.
         'en-gb' => 'gb',
         'eo' => '',      // Esperanto belongs to no country.
         'et' => 'ee',
@@ -247,7 +247,7 @@ final class Flags
     /**
      * The flag a language shows when nobody has picked one.
      *
-     * The source language reads the country out of WordPress's own site locale
+     * The source language reads the country out of the application's locale
      * when that country has a flag we shipped: `en_US` is the United States,
      * `de_AT` is Austria, `en_AU` is Australia even though the catalog stores
      * that site as `en-gb`. A target language keeps the map below, because the
@@ -268,7 +268,7 @@ final class Flags
     }
 
     /**
-     * The country WordPress is set to, when it is this language.
+     * The country the application locale names, when it is this language.
      *
      * @param  string  $locale  Locale the flag is for, already normalized.
      */
@@ -386,7 +386,6 @@ final class Flags
             return $this->shipped;
         }
 
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Shipped manifest inside the plugin directory, which stays readable on VIP.
         $codes = json_decode((string) file_get_contents($path), true);
 
         if (! is_array($codes)) {

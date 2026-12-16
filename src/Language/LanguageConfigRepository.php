@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Reads/writes site-wide language configuration (low-volume, in wp_options).
+ * Reads/writes site-wide language configuration (low-volume, kept in the database).
  */
 final class LanguageConfigRepository
 {
@@ -82,7 +82,7 @@ final class LanguageConfigRepository
         'language_flags' => [],  // Per-language flag overrides: locale => region, or '' for none.
 
         // The switcher a site gets without placing anything: a corner of every
-        // page, for sites that do not want a block, a menu item or a shortcode.
+        // page, for sites that do not want to place a switcher themselves.
         'switcher_floating' => false,
         'switcher_floating_position' => 'bottom_right',
         'switcher_floating_offset' => 24,       // Pixels from both edges, so it can clear a chat bubble.
@@ -131,10 +131,10 @@ final class LanguageConfigRepository
     /**
      * Full configuration array (merged with defaults).
      *
-     * Reading the option is cheap -- WordPress caches it -- but turning it into
+     * Reading the setting is cheap, but turning it into
      * the shape callers expect is not: every exclusion rule is re-validated,
      * regex rules re-compiled, every locale re-normalized. Almost everything the
-     * plugin does asks this at least once, and the URL builder asks it for every
+     * addon does asks this at least once, and the URL builder asks it for every
      * internal link on the page, so the same work was being redone a few hundred
      * times a request. None of it shows up in a query count; it is pure CPU.
      *
@@ -365,7 +365,7 @@ final class LanguageConfigRepository
      * The source language to assume before anyone has chosen one.
      *
      * A site nobody has configured is almost certainly written in the language
-     * WordPress itself is set to. Guessing English matters more than it sounds:
+     * the application is set to. Guessing English matters more than it sounds:
      * the source is asserted to the translation service rather than detected by
      * it, so a German site left on the old default would pay to have German
      * mistranslated as English and then keep serving it from memory.

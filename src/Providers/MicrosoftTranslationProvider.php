@@ -73,7 +73,7 @@ final class MicrosoftTranslationProvider extends HttpTranslationProvider
      * @param  TranslationBatcher  $batcher  Packs segments into requests.
      * @param  HttpTransport  $transport  Sends the requests a page needs.
      * @param  Logger  $logger  Logger.
-     * @param  MicrosoftLocaleMapper  $locales  Maps WordPress locales onto Microsoft codes.
+     * @param  MicrosoftLocaleMapper  $locales  Maps locales onto Microsoft codes.
      * @param  ProviderCircuit|null  $circuit  Per-provider pause after quota or outage.
      * @param  LanguageConfigRepository|null  $config  Where the resource's region and the glossary are kept.
      */

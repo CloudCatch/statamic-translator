@@ -123,7 +123,7 @@ abstract class HttpTranslationProvider implements MachineTranslationProvider
     /**
      * Map a decoded provider response back onto the requested segment ids.
      *
-     * Implementations must be free of WordPress and HTTP concerns so response
+     * Implementations must be free of HTTP concerns so response
      * handling can be unit tested directly.
      *
      * @param  array<mixed>  $body  Decoded response body.

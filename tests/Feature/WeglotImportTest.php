@@ -255,7 +255,6 @@ final class WeglotImportTest extends TestCase
      */
     private function fixture(string $path): string
     {
-        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents, WordPressVIPMinimum.Performance.FetchingRemoteData.FileGetContentsUnknown -- Local test fixture.
         return (string) file_get_contents($path);
     }
 

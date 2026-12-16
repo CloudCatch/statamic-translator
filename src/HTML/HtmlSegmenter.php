@@ -11,9 +11,9 @@ use CloudCatch\StatamicTranslator\Support\MetricsCollector;
 use CloudCatch\StatamicTranslator\Support\TextNormalizer;
 
 /**
- * Segmenter built on the WordPress HTML API ({@see HtmlProcessor}).
+ * Segmenter built on the HTML tokenizer ({@see HtmlProcessor}).
  *
- * The MVP works at text-node and attribute granularity. It deliberately does not
+ * It works at text-node and attribute granularity. It deliberately does not
  * use regular expressions to rewrite HTML. Inline-markup-aware placeholder
  * segmentation can be added later behind the {@see Segmenter} contract without
  * changing persistence or translation APIs.
@@ -83,7 +83,7 @@ final class HtmlSegmenter implements Segmenter
     private string $planned_html = '';
 
     /**
-     * Segment documents using the WordPress HTML API.
+     * Segment documents using the HTML tokenizer.
      *
      * @param  TextNormalizer  $normalizer  Normalizer applied to every discovered string.
      * @param  MetricsCollector  $metrics  Request metrics store.

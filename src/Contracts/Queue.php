@@ -7,8 +7,7 @@ namespace CloudCatch\StatamicTranslator\Contracts;
 /**
  * Lightweight background job queue abstraction.
  *
- * The MVP implementation is backed by WP-Cron; Action Scheduler or a custom
- * runner can be substituted later behind this contract.
+ * Implementations decide how a job is run, for example on Laravel's queue.
  */
 interface Queue
 {

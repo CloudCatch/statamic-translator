@@ -93,11 +93,6 @@ The marked region is machine-translated with the same memory, glossary and prote
 
 **Static caching and sitemaps:** pages are cached under the address the visitor typed, source changes clear their translated copies, and corrections clear the language's pages. Sitemaps gain hreflang alternates and a listing per language. `php please translator:warm` translates the site ahead of visitors; set `warmup` to do it on save.
 
-Roadmap:
-
-- **Slugs on copy:** offer a translated slug when a hand-written version is made.
-- Not yet ported from the WordPress plugin: interpolation recipes, DeepL glossary sync, quality-upgrade pass, page inventories, AI refinement, PDF output.
-
 ## Configuration
 
 ```env
@@ -125,19 +120,15 @@ npm run build
 
 ## Development
 
-The addon is linked into the `statamic` DDEV playground project through a Composer path repository.
-
 ```bash
-cd ../statamic
-ddev exec 'cd /var/www/statamic-translator && composer install && vendor/bin/phpunit'
+composer install
+composer test
+composer lint
+composer analyse
 ```
 
 Requirements: Statamic 6, PHP 8.3 or higher, and a database.
 
 ## Performance
 
-Measured on a ddev site (median of eight requests, home page, translations already stored): the source page 27 ms, the Spanish page 26 ms, the French page 26 ms. Serving a translated page costs one memory lookup, not a provider call. A page that has never been translated pays the provider round trip once; `php please translator:warm` pays it ahead of visitors.
-
-## Selling it
-
-Before submitting to the Statamic Marketplace you need a seller account, a Stripe connection and a tagged `1.0.0` release in the repository the listing points at. The listing needs a name, description, screenshots of the control panel and the switcher, and the licence terms in `LICENSE`.
+Measured on a local site (median of eight requests, home page, translations already stored): the source page 27 ms, the Spanish page 26 ms, the French page 26 ms. Serving a translated page costs one memory lookup, not a provider call. A page that has never been translated pays the provider round trip once; `php please translator:warm` pays it ahead of visitors.
