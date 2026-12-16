@@ -13,7 +13,7 @@ use CloudCatch\StatamicTranslator\Support\RequestContext;
 /**
  * Keeps a visitor inside the language they are reading.
  *
- * WordPress renders every internal link in the source language, so on /es/ a menu
+ * Pages render every internal link in the source language, so on /es/ a menu
  * item still points at /about/ and one click drops the visitor back into English.
  * This pass runs over the finished HTML and prefixes internal links with the
  * current locale, the same job Weglot does with its regex link replacement.

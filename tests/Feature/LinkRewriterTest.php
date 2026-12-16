@@ -129,8 +129,8 @@ final class LinkRewriterTest extends TestCase
 
     public function test_a_slug_merely_starting_with_a_reserved_word_still_gets_rewritten(): void
     {
-        // /cp-tips/ is an ordinary page, not WordPress' admin; a
-        // substring match on "/wp-admin" used to leave it -- and its locale -- alone.
+        // /cp-tips/ is an ordinary page, not a reserved path; a
+        // substring match on a reserved prefix used to leave it -- and its locale -- alone.
         $this->assertSame(
             '<a href="/es/cp-tips/">Tips</a>',
             $this->rewrite('<a href="/cp-tips/">Tips</a>')

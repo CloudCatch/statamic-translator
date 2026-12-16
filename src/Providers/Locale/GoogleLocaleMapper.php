@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace CloudCatch\StatamicTranslator\Providers\Locale;
 
 /**
- * Maps WordPress locales to Google Cloud Translation (v2) language codes.
+ * Maps locales to Google Cloud Translation (v2) language codes.
  *
  * Google uses lowercase ISO-639-1 codes with a handful of legacy spellings and
  * two script-specific Chinese variants.
@@ -153,7 +153,7 @@ final class GoogleLocaleMapper
     /**
      * The Google code for a locale, or null when unsupported.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     public function code(string $locale): ?string
     {
@@ -185,7 +185,7 @@ final class GoogleLocaleMapper
     /**
      * Lowercase "language_region" form of a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     private function normalize(string $locale): string
     {
@@ -197,7 +197,7 @@ final class GoogleLocaleMapper
     /**
      * The bare language portion of a locale.
      *
-     * @param  string  $locale  WordPress locale.
+     * @param  string  $locale  Locale code.
      */
     private function language(string $locale): string
     {

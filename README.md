@@ -120,6 +120,12 @@ npm run build
 
 ## Development
 
+```bash
+composer install
+composer test
+composer lint
+composer analyse
+```
 
 Requirements: Statamic 6, PHP 8.3 or higher, and a database.
 

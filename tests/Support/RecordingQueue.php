@@ -10,7 +10,7 @@ use CloudCatch\StatamicTranslator\Contracts\Queue;
  * A queue that remembers what was handed to it instead of scheduling anything.
  *
  * Cron is a poor thing to assert against: a test would have to reach into the
- * options table and read WordPress's schedule back. What a test actually wants to
+ * options table and read the schedule back. What a test actually wants to
  * know is whether the code decided to queue work, and with what.
  */
 final class RecordingQueue implements Queue

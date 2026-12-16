@@ -15,7 +15,7 @@ use CloudCatch\StatamicTranslator\Support\UsageTracker;
  *
  * Everything else that withholds a provider is about the text: a search term,
  * a draft, a visitor's own input. These two are about the site. A database
- * copied to staging or a laptop carries the production keys in `wp_options`
+ * copied to staging or a laptop carries the production keys
  * with `immediate` on, and the first page load bills the production account
  * for strings nobody will ever read there. And a site with no ceiling is a
  * site whose translation bill is set by whoever links to a page nobody has
@@ -77,7 +77,7 @@ final class SpendGuard
     /**
      * The environment this site believes it is running in.
      *
-     * `wp_get_environment_type()` reads `WP_ENVIRONMENT_TYPE` and answers
+     * Laravel reads `APP_ENV` and answers
      * `production` when nothing is set, so a host that never says is treated
      * as live. Filterable for a host that knows better.
      */
