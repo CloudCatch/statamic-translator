@@ -39,6 +39,18 @@
     "description": "Automatic multilingual translation for Statamic. Translates final rendered HTML once, stores translations in your own database, serves them locally.",
     "type": "statamic-addon",
     "license": "proprietary",
+    "homepage": "https://github.com/CloudCatch/statamic-translator",
+    "authors": [
+        {
+            "name": "David Jensen",
+            "email": "david@dkjensen.com",
+            "homepage": "https://github.com/CloudCatch"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/CloudCatch/statamic-translator/issues",
+        "source": "https://github.com/CloudCatch/statamic-translator"
+    },
     "scripts": {
         "test": "phpunit"
     },
