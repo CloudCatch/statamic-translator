@@ -5,6 +5,7 @@
 - Email translation now uses only translations the site already holds. Message text is never sent to a provider or stored, and password reset, verification, invitation and sign-in mail is never translated.
 - "Use this version" on an entry's Translation panel publishes only for users who can publish that entry. Editors without the ability can still choose the version, which stays a draft.
 - A control panel served from a custom route (`config('statamic.cp.route')`) is never translated, so it gets no hreflang tags or floating switcher.
+- README: installation steps start with `composer require`, and a new "Data and costs" section says what is sent to a provider and what is stored.
 
 ## 1.0.0
 

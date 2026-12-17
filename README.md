@@ -6,6 +6,15 @@ Statamic Translator translates your site automatically.
 
 ![The Translations screen](https://raw.githubusercontent.com/CloudCatch/statamic-translator/main/docs/screenshots/translations.png)
 
+## Installation
+
+```bash
+composer require cloudcatch/statamic-translator
+php artisan migrate
+```
+
+Then set the languages and a provider key in `.env` (see [Configuration](#configuration)) and open **Translator** in the control panel.
+
 ## How it works
 
 A request for `/es/about` is rewritten to `/about` before Statamic routes it. Statamic renders the page as it always does, and the finished HTML is translated on the way out. Every string is looked up in a request dictionary, then the application cache, then the database. Only what none of them hold goes to a provider, in as few requests as possible, and the result is stored so nobody pays for it twice.
@@ -108,6 +117,15 @@ STATAMIC_TRANSLATOR_MONTHLY_CHARACTER_LIMIT=500000
 ```
 
 Publish the config with `php artisan vendor:publish --tag=translator-config` and run `php artisan migrate`.
+
+## Data and costs
+
+Statamic Translator is a bridge to the translation provider you choose (DeepL, Google Cloud Translation or Microsoft Translator). Those are separate paid services with their own accounts, keys, prices and terms.
+
+- **What is sent:** the text of a page that has no stored translation yet, with a short hint about the page for DeepL. A page is translated once, then served from your own database. Nothing is sent for a page that is already stored.
+- **What is stored:** the source text and its translation, in your database, visible on the Translations screen and in exports.
+- **What is not sent:** pages shown to signed-in users, pages built from a query string, live preview and tokenised previews only use stored translations. Email translation, like JSON responses, uses stored translations only (see above). Providers are not called outside production unless you allow it.
+- **Cost control:** a monthly character ceiling (`STATAMIC_TRANSLATOR_MONTHLY_CHARACTER_LIMIT`) and usage tracking on the Tools screen.
 
 ## Building the control panel
 
