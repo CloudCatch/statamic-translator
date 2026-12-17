@@ -13,6 +13,7 @@ use CloudCatch\StatamicTranslator\Tests\Support\MockProvider;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
 /**
  * A real Statamic page, through the real frontend, in other languages.
@@ -133,6 +134,20 @@ final class MultilingualPageTest extends TestCase
         $out = $this->app->make(SeoManager::class)->apply($html);
 
         $this->assertSame(1, substr_count($out, 'hreflang='));
+    }
+
+    public function test_a_control_panel_on_a_custom_route_is_never_translated(): void
+    {
+        $ignored = new \ReflectionMethod(TranslateResponse::class, 'isIgnoredPath');
+        $middleware = $this->app->make(TranslateResponse::class);
+
+        $this->assertFalse($ignored->invoke($middleware, Request::create('/backstage/dashboard')));
+
+        config()->set('statamic.cp.route', 'backstage');
+
+        $this->assertTrue($ignored->invoke($middleware, Request::create('/backstage')));
+        $this->assertTrue($ignored->invoke($middleware, Request::create('/backstage/dashboard')));
+        $this->assertFalse($ignored->invoke($middleware, Request::create('/backstagepass')));
     }
 
     public function test_a_fragment_without_a_head_is_not_touched(): void
