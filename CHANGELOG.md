@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Email translation now uses only translations the site already holds. Message text is never sent to a provider or stored, and password reset, verification, invitation and sign-in mail is never translated.
+
 ## 1.0.0
 
 First release.

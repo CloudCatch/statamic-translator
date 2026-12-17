@@ -110,6 +110,29 @@ final class TranslationService
     }
 
     /**
+     * Run work that may only use translations already stored.
+     *
+     * Nothing is sent to a provider, nothing is saved as a source segment and nothing is queued
+     * for later, so text that is unique to one visitor or one message stays where it is.
+     *
+     * @template T
+     *
+     * @param  callable(): T  $work
+     * @return T
+     */
+    public function fromStored(callable $work)
+    {
+        $previous = $this->readOnly;
+        $this->readOnly = true;
+
+        try {
+            return $work();
+        } finally {
+            $this->readOnly = $previous;
+        }
+    }
+
+    /**
      * Run work that has to wait for the provider, whatever the site's first-visit setting says.
      *
      * An editor who asks for a page to be translated is waiting for the answer on purpose.
