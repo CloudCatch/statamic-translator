@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Email translation now uses only translations the site already holds. Message text is never sent to a provider or stored, and password reset, verification, invitation and sign-in mail is never translated.
 - "Use this version" on an entry's Translation panel publishes only for users who can publish that entry. Editors without the ability can still choose the version, which stays a draft.
