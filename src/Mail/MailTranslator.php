@@ -30,6 +30,9 @@ use Throwable;
  *   page in the language the email was read in.
  * - A plain-text body is split into paragraphs and translated as strings, for the same escaping reason.
  *
+ * Only translations the site already holds are used, so nothing in a message is sent to a provider or
+ * stored. Authentication mail is never translated.
+ *
  * Mail sent from a queue worker has no page behind it, so it is translated only when it names its
  * own language with the {@see RecipientLocale::HEADER} header or the recipient has a profile language.
  */
@@ -51,7 +54,7 @@ final class MailTranslator
         $named = $message->getHeaders()->has(RecipientLocale::HEADER);
 
         try {
-            $this->translate($message);
+            $this->translate($message, $event->data);
         } catch (Throwable $e) {
             $this->logger->error('mail translation failed; sending the source', ['error' => $e->getMessage()]);
         } finally {
@@ -61,11 +64,18 @@ final class MailTranslator
         }
     }
 
-    private function translate(Email $message): void
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function translate(Email $message, array $data): void
     {
         $settings = $this->config->all();
 
         if (! $settings['translate_email'] || $settings['enabled'] === []) {
+            return;
+        }
+
+        if ($this->isAuthentication($data)) {
             return;
         }
 
@@ -83,6 +93,14 @@ final class MailTranslator
             return;
         }
 
+        // Only text the site already holds is substituted. What is unique to one message is a
+        // visitor's own words or a link with a token in it, and neither goes to a provider or
+        // into the translation memory.
+        $this->service->fromStored(fn () => $this->apply($message, $locale));
+    }
+
+    private function apply(Email $message, string $locale): void
+    {
         $subject = $message->getSubject();
 
         if ($subject !== null && trim($subject) !== '') {
@@ -100,6 +118,22 @@ final class MailTranslator
         if (is_string($text) && trim($text) !== '') {
             $message->text($this->textBody($text, $locale));
         }
+    }
+
+    /**
+     * Password reset, verification, invitation and sign-in mail carries a link that grants access.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    private function isAuthentication(array $data): bool
+    {
+        $notification = $data['__laravel_notification'] ?? null;
+
+        if (! is_string($notification)) {
+            return false;
+        }
+
+        return preg_match('/password|verif|activat|invit|login|otp|token|magic/i', class_basename($notification)) === 1;
     }
 
     private function line(string $text, string $locale): string

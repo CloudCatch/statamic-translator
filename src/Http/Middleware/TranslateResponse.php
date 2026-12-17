@@ -519,6 +519,13 @@ final class TranslateResponse
     {
         $path = ltrim($request->getPathInfo(), '/');
 
+        // A site may serve the control panel from any path, so the configured route is always ignored.
+        $cp = trim((string) config('statamic.cp.route', 'cp'), '/');
+
+        if ($cp !== '' && ($path === $cp || str_starts_with($path, $cp.'/'))) {
+            return true;
+        }
+
         foreach ((array) config('translator.ignore_paths', []) as $pattern) {
             $pattern = ltrim((string) $pattern, '/');
 

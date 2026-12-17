@@ -58,10 +58,15 @@ class EntryPanelController extends CpController
             abort_if($this->sites->forEntry($entry, $locale) === null, 422, 'This language has no site of its own to hold a hand-written page. Check that the collection is kept in that site.');
         }
 
+        // "Use this version" from the version itself: going live means being published too, and
+        // publishing is its own ability. Someone who may only edit is refused before anything changes.
+        $publishing = $mode === PageModeRepository::CUSTOM && $request->boolean('publish') && ! $entry->isRoot() && ! $entry->published();
+
+        abort_if($publishing && ! $this->canPublish($entry), 403);
+
         $this->modes->setMode('entry', (string) $root->id(), $locale, $mode);
 
-        // "Use this version" from the version itself: going live means being published too.
-        if ($mode === PageModeRepository::CUSTOM && $request->boolean('publish') && ! $entry->isRoot() && ! $entry->published()) {
+        if ($publishing) {
             $entry->published(true)->save();
         }
 
@@ -95,6 +100,11 @@ class EntryPanelController extends CpController
         $result = $this->translator->translate($entry, $locale);
 
         return response()->json($this->state(Entry::find($entry->id())) + ['result' => $result]);
+    }
+
+    private function canPublish(EntryContract $entry): bool
+    {
+        return (bool) User::current()?->can('publish', $entry);
     }
 
     private function entry(string $id, string $ability): EntryContract
@@ -145,6 +155,7 @@ class EntryPanelController extends CpController
 
         return [
             'isRoot' => $entry->isRoot(),
+            'canPublish' => $this->canPublish($entry),
             'rootId' => $root->id(),
             'source' => Locales::label($this->config->source()),
             'current' => $current,

@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace CloudCatch\StatamicTranslator\Tests\Feature;
 
+use CloudCatch\StatamicTranslator\Database\Tables;
 use CloudCatch\StatamicTranslator\Mail\RecipientLocale;
 use CloudCatch\StatamicTranslator\Support\Hooks;
 use CloudCatch\StatamicTranslator\Tests\Support\Options;
 use CloudCatch\StatamicTranslator\Tests\TestCase;
+use CloudCatch\StatamicTranslator\Translation\TranslationService;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Events\MessageSending;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Statamic\Facades\User;
 use Symfony\Component\Mime\Email;
@@ -25,6 +28,22 @@ final class MailTranslationTest extends TestCase
 
         $this->useMockProvider();
         $this->settings();
+        $this->learn(['Your message', 'Thanks for writing', 'See https://localhost/about.']);
+    }
+
+    /**
+     * What the site's pages have already taught it. Mail only ever uses what is stored.
+     *
+     * @param  string[]  $strings
+     */
+    private function learn(array $strings): void
+    {
+        $service = $this->app->make(TranslationService::class);
+
+        foreach (['es', 'fr'] as $locale) {
+            $service->translateStrings($strings, $locale);
+            $service->translateHtml('<p>Thanks for writing</p>', $locale);
+        }
     }
 
     private function settings(array $extra = []): void
@@ -66,6 +85,30 @@ final class MailTranslationTest extends TestCase
     {
         $this->assertFalse($this->send('visitor@example.test', 'es')->getHeaders()->has(RecipientLocale::HEADER));
         $this->assertFalse($this->send('visitor@example.test', 'xx')->getHeaders()->has(RecipientLocale::HEADER));
+    }
+
+    public function test_what_is_unique_to_a_message_never_reaches_a_provider_or_the_memory(): void
+    {
+        $before = DB::table(Tables::segments())->count();
+
+        $email = $this->send('visitor@example.test', 'es', '<p>My name is Zebulon Quux</p>', "My name is Zebulon Quux\n\nReset: https://localhost/reset/tok3n-9f8e7d");
+
+        $this->assertSame('<p>My name is Zebulon Quux</p>', $email->getHtmlBody());
+        $this->assertStringContainsString('Zebulon Quux', (string) $email->getTextBody());
+        $this->assertSame($before, DB::table(Tables::segments())->count());
+        $this->assertFalse(DB::table(Tables::segments())->where('source_text', 'like', '%Zebulon%')->exists());
+        $this->assertFalse(DB::table(Tables::segments())->where('source_text', 'like', '%tok3n%')->exists());
+    }
+
+    public function test_authentication_mail_is_never_translated(): void
+    {
+        $email = (new Email)->from('site@example.test')->to('visitor@example.test')->subject('Your message')->html('<p>Thanks for writing</p>');
+        $email->getHeaders()->addTextHeader(RecipientLocale::HEADER, 'es');
+
+        event(new MessageSending($email, ['__laravel_notification' => 'Illuminate\\Auth\\Notifications\\ResetPassword']));
+
+        $this->assertSame('Your message', $email->getSubject());
+        $this->assertSame('<p>Thanks for writing</p>', $email->getHtmlBody());
     }
 
     public function test_it_is_off_by_default(): void

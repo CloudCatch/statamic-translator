@@ -114,4 +114,43 @@ final class EntryPanelTest extends TestCase
 
         $this->putJson($this->url('/mode'), ['locale' => 'es', 'mode' => 'source'])->assertForbidden();
     }
+
+    private function draftSpanish(): \Statamic\Contracts\Entries\Entry
+    {
+        $es = $this->about->makeLocalization('es')->published(false);
+        $es->save();
+
+        return $es;
+    }
+
+    public function test_someone_who_may_edit_but_not_publish_cannot_put_a_version_live(): void
+    {
+        $es = $this->draftSpanish();
+        $this->actAsWith(['access en site', 'access es site', 'view pages entries', 'edit pages entries']);
+
+        $this->putJson($this->url('/mode', $es->id()), ['locale' => 'es', 'mode' => 'custom', 'publish' => true])->assertForbidden();
+
+        $this->assertFalse(Entry::find($es->id())->published());
+        $this->assertNotSame('custom', app(PageModeRepository::class)->modeFor('entry', (string) $this->about->id(), 'es'));
+    }
+
+    public function test_an_editor_can_still_choose_the_version_as_a_draft(): void
+    {
+        $es = $this->draftSpanish();
+        $this->actAsWith(['access en site', 'access es site', 'view pages entries', 'edit pages entries']);
+
+        $this->putJson($this->url('/mode', $es->id()), ['locale' => 'es', 'mode' => 'custom'])->assertOk()->assertJsonPath('canPublish', false);
+
+        $this->assertFalse(Entry::find($es->id())->published());
+    }
+
+    public function test_someone_who_may_publish_puts_the_version_live(): void
+    {
+        $es = $this->draftSpanish();
+        $this->actAsWith(['access en site', 'access es site', 'view pages entries', 'edit pages entries', 'publish pages entries']);
+
+        $this->putJson($this->url('/mode', $es->id()), ['locale' => 'es', 'mode' => 'custom', 'publish' => true])->assertOk()->assertJsonPath('canPublish', true);
+
+        $this->assertTrue(Entry::find($es->id())->published());
+    }
 }

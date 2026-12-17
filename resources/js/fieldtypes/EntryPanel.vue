@@ -95,7 +95,8 @@ const translate = () => {
     });
 };
 
-const useThisVersion = () => setMode(current.value, 'custom', true);
+// Someone who may edit but not publish can still choose this version; it stays a draft until a publisher goes live.
+const useThisVersion = () => setMode(current.value, 'custom', !!state.value.canPublish);
 
 onMounted(load);
 watch(url, () => {
@@ -153,7 +154,8 @@ watch(url, () => {
                         :disabled="!!busy"
                         @click="setMode(current, 'auto')"
                     />
-                    <p v-if="!liveNow" class="translator-panel__hint">Publishes it and shows it to visitors instead of the automatic translation.</p>
+                    <p v-if="!liveNow && state.canPublish" class="translator-panel__hint">Publishes it and shows it to visitors instead of the automatic translation.</p>
+                    <p v-else-if="!liveNow" class="translator-panel__hint">Chooses it for visitors. It stays a draft until someone who may publish it makes it live.</p>
                 </div>
             </template>
 

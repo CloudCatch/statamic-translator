@@ -6,6 +6,15 @@ Statamic Translator translates your site automatically.
 
 ![The Translations screen](https://raw.githubusercontent.com/CloudCatch/statamic-translator/main/docs/screenshots/translations.png)
 
+## Installation
+
+```bash
+composer require cloudcatch/statamic-translator
+php artisan migrate
+```
+
+Then set the languages and a provider key in `.env` (see [Configuration](#configuration)) and open **Translator** in the control panel.
+
 ## How it works
 
 A request for `/es/about` is rewritten to `/about` before Statamic routes it. Statamic renders the page as it always does, and the finished HTML is translated on the way out. Every string is looked up in a request dictionary, then the application cache, then the database. Only what none of them hold goes to a provider, in as few requests as possible, and the result is stored so nobody pays for it twice.
@@ -89,7 +98,7 @@ The marked region is machine-translated with the same memory, glossary and prote
 
 - **Cached pages:** with static caching on and `auto_redirect` enabled, each page carries a small script that does what the server redirect cannot do on a cache hit: remember the visitor's language and send a first-time visitor to their browser's language. The cached HTML is the same for everyone.
 - **API, GraphQL and other JSON** (`dynamic`, off by default): a caller names its language with an `X-Translator-Locale` header, or by the page it is called from (`Referer`). Only keys that hold prose, markup or a site URL are translated: `title`, `content`, `url` and the like. A person's `name`, slugs, statuses and every key nobody vouched for are left alone. Answered from stored translations only, so a caller can never spend your provider quota; a response with one string memory cannot answer goes out whole in the source language. Extend the key lists with the `translator_json_*_keys` filters.
-- **Email** (`translate_email`, off by default): a form confirmation reaches a visitor in the language they were reading. A message can name its own language with an `X-Translator-Locale` header (removed before sending), a Statamic user's profile language wins for that user, and your team's own addresses never inherit a visitor's language. Mail sent from a queue worker has no page behind it, so it needs the header. Bard and Replicator content is covered by the page translation already: it is HTML by the time it is rendered.
+- **Email** (`translate_email`, off by default): a form confirmation reaches a visitor in the language they were reading. Email translation only substitutes translations your site already holds from its pages, such as a footer or a standard greeting. Nothing in a message is sent to a translation provider, and nothing from a message is stored or shown on the Translations screen, so a visitor's own words and any links in the message stay exactly as written. Password reset, verification, invitation and sign-in mail is never translated. A message can name its own language with an `X-Translator-Locale` header (removed before sending), a Statamic user's profile language wins for that user, and your team's own addresses never inherit a visitor's language. Mail sent from a queue worker has no page behind it, so it needs the header. Bard and Replicator content is covered by the page translation already: it is HTML by the time it is rendered.
 
 **Static caching and sitemaps:** pages are cached under the address the visitor typed, source changes clear their translated copies, and corrections clear the language's pages. Sitemaps gain hreflang alternates and a listing per language. `php please translator:warm` translates the site ahead of visitors; set `warmup` to do it on save.
 
@@ -108,6 +117,15 @@ STATAMIC_TRANSLATOR_MONTHLY_CHARACTER_LIMIT=500000
 ```
 
 Publish the config with `php artisan vendor:publish --tag=translator-config` and run `php artisan migrate`.
+
+## Data and costs
+
+Statamic Translator is a bridge to the translation provider you choose (DeepL, Google Cloud Translation or Microsoft Translator). Those are separate paid services with their own accounts, keys, prices and terms.
+
+- **What is sent:** the text of a page that has no stored translation yet, with a short hint about the page for DeepL. A page is translated once, then served from your own database. Nothing is sent for a page that is already stored.
+- **What is stored:** the source text and its translation, in your database, visible on the Translations screen and in exports.
+- **What is not sent:** pages shown to signed-in users, pages built from a query string, live preview and tokenised previews only use stored translations. Email translation, like JSON responses, uses stored translations only (see above). Providers are not called outside production unless you allow it.
+- **Cost control:** a monthly character ceiling (`STATAMIC_TRANSLATOR_MONTHLY_CHARACTER_LIMIT`) and usage tracking on the Tools screen.
 
 ## Building the control panel
 
